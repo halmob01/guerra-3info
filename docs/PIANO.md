@@ -77,15 +77,13 @@ Gate: avvio su più telefoni, riavvio, ripresa, riepilogo e conclusione entro la
 Gate: prodotto finito, giocabilità verificata con umani, contenuti verificati, URL funzionante e autorizzato, documentazione e test riproducibili. Fino a quel momento lo stato è prototipo o candidato al rilascio.
 
 ## Ordine delle PR
-1. Specifica gameplay e inventario tecnico (G1).
-2. Import minimo del kit e modello economico con test (G2).
-3. Prototipo completo mobile (G3).
-4. Simulazioni, bilanciamento, playtest e correzioni (G4; eventuali PR aggiuntive).
-5. Tabellone, tema e animazioni (G5).
-6. Fonti, testi, debrief e verifiche (G6).
-7. Flusso classe e guida docente (G7).
-8. Consolidamento, verifiche e rilascio autorizzato (G8).
-Ogni PR indica cosa cambia, file riusati e provenienza, test realmente eseguiti, rischi, evidenze e gate aperti. Non dichiarare una fase completata se mancano verifiche.
+
+Il prototipo va chiuso in due PR secondo [RIUSO.md](RIUSO.md), che contiene il manifest di importazione dal kit LAIKA e gli asset già pronti. Le otto fasi restano gate qualitativi, non otto PR obbligatorie.
+
+1. Kit riusato, specifica gameplay, motore e partita verticale già completa con player e asset esistenti (G1–G3, bilanciamento preliminare).
+2. Bilanciamento, regressioni, prova mobile, affinamento con asset esistenti, debrief minimo e candidato al playtest (G4 e parti di G5–G7). Prova umana indispensabile per approvare G4; se manca, dichiarare candidato, non prodotto finito.
+
+Dopo il prototipo completare soltanto i gate di rilascio mancanti G5–G8. Nessuna grafica su misura prima di G4; gli asset esistenti possono essere usati fin dalla PR1 senza ritardare la partita. Ogni PR indica provenienza, test realmente eseguiti, rischi, evidenze e gate aperti.
 
 ## Riferimenti
 - https://github.com/halmob01/autocorso/blob/main/docs/INVENTARIO-RIUSO.md
