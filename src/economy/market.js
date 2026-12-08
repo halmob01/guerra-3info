@@ -1,4 +1,4 @@
-// Feudo II 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/market.js, blob 0caece9a6a5df6949b789ee58184ff23ff8bc949; UMD to ESM only.
+// Source provenance: see README.md; revision 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/market.js, blob 0caece9a6a5df6949b789ee58184ff23ff8bc949; UMD to ESM only.
 /* Pure bounded exchange, no domain or IO. Quantities and monetary units are integers. */
 const nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
 function quote({supply,demand,minPrice,maxPrice,spread,importFloor,exportCapacity,importCapacity,fee=0}){

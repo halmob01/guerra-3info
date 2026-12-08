@@ -1,4 +1,4 @@
-// Feudo II 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/workforce.js, blob 234343cb6ced27d04b0265295e74538275fd1c3e; UMD to ESM only.
+// Source provenance: see README.md; revision 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/workforce.js, blob 234343cb6ced27d04b0265295e74538275fd1c3e; UMD to ESM only.
 /* Pure integer allocation of a finite workforce. Inspired by Laika's
  * workersOf/targetsOf/recount; aggregated headcounts, not individual tokens.
  * Domain supplies role IDs, requested shares, caps, and a fallback role. */

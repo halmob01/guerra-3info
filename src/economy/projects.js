@@ -1,4 +1,4 @@
-// Feudo II 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/projects.js, blob a0a0583e2ab21f5e46b3fc136bf087c29fb16990; UMD to ESM only.
+// Source provenance: see README.md; revision 5d11f18f7da6e50ae033226e54fd14ad3243d156, core/projects.js, blob a0a0583e2ab21f5e46b3fc136bf087c29fb16990; UMD to ESM only.
 /* Pure construction lifecycle. Domain supplies project catalogue and eligibility. */
 const nn=x=>Number.isSafeInteger(x)&&x>=0;
 function validate(defs){
