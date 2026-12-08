@@ -73,5 +73,21 @@
   "action.peace-production": "Riconverti la produzione civile",
   "crisis.food": "Scarsità alimentare",
   "crisis.strike": "Tensione operaia",
-  "crisis.debt": "Debito elevato"
+  "crisis.debt": "Debito elevato",
+  "title": "Guerra totale",
+  "ledger": "Bilancio delle risorse",
+  "resource": "Risorsa",
+  "saveWarning": "Salvataggio non disponibile o incompatibile.",
+  "finished": "La guerra è finita",
+  "debrief": "Confronta la società prima e dopo la guerra.",
+  "restart": "Ricomincia",
+  "restartConfirm": "Vuoi cancellare questa partita?",
+  "tutorial": "Scegli due ordini diversi. Controlla l’anteprima e conferma. Le conseguenze rimangono nei turni successivi.",
+  "buildingStatus": "Funzione dell’edificio scolastico",
+  "lastTurn": "Bilancio del turno precedente",
+  "orders": "Scegli due ordini",
+  "unavailable": "Questa combinazione non è disponibile con le risorse attuali.",
+  "gap.food": "Cibo mancante",
+  "gap.front": "Rifornimenti mancanti",
+  "gap.civil": "Beni civili mancanti"
 }
