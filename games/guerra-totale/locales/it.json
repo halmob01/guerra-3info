@@ -121,5 +121,10 @@
   "reason.health": "Le strutture sanitarie sostengono il consenso e i soldati.",
   "reason.project": "Un investimento è stato completato.",
   "reason.stable": "I fabbisogni di questo turno sono coperti.",
-  "ordersSelected": "Ordini selezionati: {n}/2"
+  "ordersSelected": "Ordini selezionati: {n}/2",
+  "guide.step": "Primo turno · {n}/4",
+  "guide.0": "Decidi come mobilitare la popolazione.",
+  "guide.1": "Tocca un settore della società per vedere gli ordini disponibili.",
+  "guide.2": "Scegli due ordini diversi. Puoi cambiare settore.",
+  "guide.3": "Controlla le conseguenze previste e conferma il turno."
 }
