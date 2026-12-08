@@ -30,3 +30,6 @@ Testata anno/turno; fascia compatta con cibo, rifornimenti, denaro, consenso, te
 5. Screenshot comparativi, Playwright Chromium/WebKit, 20 turni, IT/AR, errori console, focus e contrasto. Playtest umano prima di dichiarare validata la giocabilità.
 
 Supabase e verifica restano successivi alla validazione del gioco. Non pubblicare asset con licenza incerta.
+
+## Decisione approvata
+Direzione B — manifesto espressionista; palette confermata. Non servono altri tre concept concorrenti: produrre una schermata campione B. Riutilizzare Bottega LAIKA (figure, pose, simboli, composizione e motion), non il layout del player. Nuovo layout mobile-first: testata compatta, cinque indicatori, scena con hotspot, pannello decisioni nel flusso e conferma raggiungibile senza sovrapposizioni. Nessuna altezza fissa per testo, nessun overflow orizzontale, nessuna scala globale della UI; SVG responsivo con proporzioni preservate, testi HTML esterni, safe-area, target touch >=44px, CSS logical properties. Test 360x800, 390x844, desktop, RTL, zoom testo 200%, testi lunghi, tastiera e reduced motion. Screenshot a ogni breakpoint e verifica manuale di leggibilità. Audit dei problemi effettivi LAIKA prima di riutilizzare CSS; non assumere che siano già identificati. Separare componenti visuali riusabili da layout specifico. Il prototipo grafico deve usare dati reali del motore.
