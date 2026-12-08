@@ -89,5 +89,8 @@
   "unavailable": "Questa combinazione non è disponibile con le risorse attuali.",
   "gap.food": "Cibo mancante",
   "gap.front": "Rifornimenti mancanti",
-  "gap.civil": "Beni civili mancanti"
+  "gap.civil": "Beni civili mancanti",
+  "board": "La società in guerra",
+  "allOrders": "Tutti gli ordini",
+  "state": "Stato"
 }
