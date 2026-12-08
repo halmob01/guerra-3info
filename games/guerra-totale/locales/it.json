@@ -126,5 +126,18 @@
   "guide.0": "Decidi come mobilitare la popolazione.",
   "guide.1": "Tocca un settore della società per vedere gli ordini disponibili.",
   "guide.2": "Scegli due ordini diversi. Puoi cambiare settore.",
-  "guide.3": "Controlla le conseguenze previste e conferma il turno."
+  "guide.3": "Controlla le conseguenze previste e conferma il turno.",
+  "scene.harvest": "Raccolto",
+  "scene.scarcity": "Scarsità alimentare",
+  "scene.military": "Produzione bellica",
+  "scene.civil": "Produzione civile",
+  "scene.reconversion": "Riconversione",
+  "scene.mobilization": "Mobilitazione",
+  "scene.return": "Ritorno dei lavoratori",
+  "scene.protest": "Conflitto sociale",
+  "scene.administration": "Amministrazione",
+  "scene.front": "Fronte",
+  "scene.demobilization": "Smobilitazione",
+  "scene.school": "Scuola aperta",
+  "scene.hospital": "Ospedale"
 }

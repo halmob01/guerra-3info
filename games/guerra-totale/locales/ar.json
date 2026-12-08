@@ -126,5 +126,18 @@
   "guide.0": "قرر كيفية تعبئة السكان.",
   "guide.1": "اضغط على أحد قطاعات المجتمع لرؤية الأوامر المتاحة.",
   "guide.2": "اختر أمرين مختلفين. يمكنك تغيير القطاع.",
-  "guide.3": "راجع النتائج المتوقعة وأكد الدور."
+  "guide.3": "راجع النتائج المتوقعة وأكد الدور.",
+  "scene.harvest": "الحصاد",
+  "scene.scarcity": "نقص الغذاء",
+  "scene.military": "إنتاج حربي",
+  "scene.civil": "إنتاج مدني",
+  "scene.reconversion": "إعادة التحويل",
+  "scene.mobilization": "التعبئة",
+  "scene.return": "عودة العمال",
+  "scene.protest": "صراع اجتماعي",
+  "scene.administration": "الإدارة",
+  "scene.front": "الجبهة",
+  "scene.demobilization": "التسريح",
+  "scene.school": "مدرسة مفتوحة",
+  "scene.hospital": "مستشفى"
 }
