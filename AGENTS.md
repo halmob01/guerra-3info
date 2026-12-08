@@ -1,0 +1,3 @@
+# Istruzioni — guerra-3info
+
+Leggere docs/PIANO.md e docs/RIUSO.md. Prototipo in due PR. Prima gameplay completo e bilanciamento, poi rifinitura. Riusare il kit LAIKA importato senza duplicarne motore, rendering o bottega. Contenuti nel pack del gioco, core puro e neutro. Scene JSON con catalogo esistente, niente SVG disegnato a mano. Provenienza e test documentati; distinguere fatti e simulazione. Non modificare gli originali, non pubblicare asset non autorizzati. Non dichiarare test o playtest non effettuati. La PR1 rimane aperta fino alla partita verticale completa. Usare la skill verifiche didattiche per gli item finali.

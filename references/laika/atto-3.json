@@ -1,0 +1,3525 @@
+{
+  "id": "atto-3",
+  "actors": [
+    {
+      "id": "famiglia"
+    },
+    {
+      "id": "corte"
+    }
+  ],
+  "roles": [
+    {
+      "id": "antenati",
+      "label": "La famiglia",
+      "actorId": "famiglia",
+      "mandate": "Far durare il raccolto fino al prossimo, sotto un padrone."
+    },
+    {
+      "id": "osservatore",
+      "label": "Un osservatore della corte",
+      "actorId": "corte",
+      "mandate": "Guardare da vicino la corte e ricordare che cosa succede intanto nei villaggi."
+    },
+    {
+      "id": "figlio",
+      "label": "Il figlio in città",
+      "actorId": "famiglia",
+      "mandate": "Sopravvivere in città senza perdere il legame con il villaggio."
+    },
+    {
+      "id": "capofamiglia",
+      "label": "Il capofamiglia ascoltato",
+      "actorId": "famiglia",
+      "mandate": "Tenere insieme il villaggio senza che nessuno resti senza terra o senza pane."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "pane_citta",
+      "label": "Pane in città",
+      "min": 0,
+      "max": 100,
+      "start": 50,
+      "good": "high"
+    },
+    {
+      "id": "scarto",
+      "label": "Scarto fra carta e realtà",
+      "min": 0,
+      "max": 100,
+      "start": 0,
+      "good": "low"
+    },
+    {
+      "id": "soldati",
+      "label": "Soldati con gli operai",
+      "min": 0,
+      "max": 100,
+      "start": 20,
+      "good": "high"
+    },
+    {
+      "id": "operai",
+      "label": "Operai in piazza",
+      "min": 0,
+      "max": 100,
+      "start": 40,
+      "good": "high"
+    },
+    {
+      "id": "ordine",
+      "label": "Forza del vecchio ordine",
+      "min": 0,
+      "max": 100,
+      "start": 70,
+      "good": "low"
+    },
+    {
+      "id": "voci",
+      "label": "Voci che girano",
+      "min": 0,
+      "max": 100,
+      "start": 20
+    },
+    {
+      "id": "gelo",
+      "label": "Gelo",
+      "min": 0,
+      "max": 3,
+      "start": 0,
+      "hidden": true
+    }
+  ],
+  "resources": [
+    {
+      "id": "grano",
+      "label": "Grano della famiglia",
+      "min": 0,
+      "max": 150,
+      "start": 60,
+      "good": "high"
+    }
+  ],
+  "relations": [],
+  "flags": [
+    "coda_lunga",
+    "arsenale_aperto",
+    "verso_tauride",
+    "troppo_tardi"
+  ],
+  "episodes": [
+    {
+      "id": "a3-pane-guerra-ginocchio",
+      "type": "narrative",
+      "roleId": "capofamiglia",
+      "title": "In ginocchio sulla stessa piazza",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "agosto 1914",
+        "placeLabel": "Pietroburgo"
+      },
+      "text": "Il 2 agosto 1914 (20 luglio nel calendario russo) lo zar annuncia la guerra dal Palazzo d'Inverno e la folla si inginocchia sulla piazza. È la stessa piazza del 22 gennaio 1905 (9 gennaio nel calendario russo).\n\nPoi vengono la sconfitta di Tannenberg e la ritirata. Nicola prende il comando supremo dell'esercito.\n\nPerché una folla che dieci anni prima è stata colpita torna a inginocchiarsi?",
+      "stageId": "pane-guerra-ginocchio",
+      "motionId": "ingresso",
+      "exposes": [
+        "a1-ginocchio"
+      ],
+      "visualExplanation": "Una folla si inginocchia sulla piazza. La scena riprende l'inquadratura della domenica del 1905 con il gesto opposto.",
+      "shows": [],
+      "editorial": {
+        "sources": [
+          "scheda III.1-e1"
+        ],
+        "scheda": "III.1-e1"
+      }
+    },
+    {
+      "id": "a3-pane-guerra-grano",
+      "type": "turn_game",
+      "roleId": "capofamiglia",
+      "title": "Il grano, i treni, la città",
+      "context": {
+        "kind": "simulation",
+        "dateLabel": "1915–1917",
+        "placeLabel": "Russia"
+      },
+      "text": "Il grano c'è: sta nei campi e negli ammassi. Ma per arrivare in città deve passare dai treni. I treni sono pochi. Cinque stagioni di guerra: ogni stagione hai quattro punti. Sulla carta il ministero dichiara quanto grano dovrebbe arrivare; nella realtà conta solo quello che arriva.",
+      "goal": "Fai arrivare il pane in città senza che lo scarto fra la carta e la realtà esploda.",
+      "stageId": "pane-guerra-treni",
+      "motionId": "ingresso",
+      "exposes": [
+        "a1-guerra-pane"
+      ],
+      "visualExplanation": "Una stazione d'inverno: sacchi di grano sulla banchina e un treno fermo sui binari. Gli indicatori sono indici della simulazione: non sono dati storici né voti.",
+      "turnWord": "stagione",
+      "nextLabel": "La stagione dopo",
+      "leaveLabel": "Finire la stagione",
+      "pointsLabel": "Punti azione",
+      "phaseLabels": {
+        "event": "Il fronte",
+        "market": "I punti azione"
+      },
+      "shows": [
+        "pane_citta",
+        "scarto",
+        "voci"
+      ],
+      "chain": {
+        "label": "Il grano verso la città",
+        "goodsLabel": "grano",
+        "links": [
+          {
+            "id": "campi",
+            "label": "I campi",
+            "capacity": 8,
+            "stock": 24
+          },
+          {
+            "id": "ammassi",
+            "label": "Gli ammassi dello Stato",
+            "capacity": 8,
+            "jamText": "è pieno e il grano aspetta"
+          },
+          {
+            "id": "treni",
+            "label": "I treni",
+            "capacity": 3,
+            "jamText": "sono carichi e passano meno vagoni"
+          },
+          {
+            "id": "citta",
+            "label": "Le città"
+          }
+        ],
+        "paper": {
+          "start": 20
+        },
+        "deliver": {
+          "metric": "pane_citta",
+          "per": 2
+        },
+        "gap": {
+          "metric": "scarto"
+        },
+        "jam": {
+          "at": 14,
+          "factor": 0.5
+        }
+      },
+      "queue": {
+        "label": "La fila davanti ai forni",
+        "patienceLabel": "Pazienza",
+        "groups": [
+          {
+            "id": "fila",
+            "label": "La fila davanti ai forni",
+            "size": 12,
+            "patience": 6,
+            "exit": "casa"
+          }
+        ],
+        "signals": [
+          {
+            "at": 4,
+            "label": "si stringono nello scialle",
+            "pose": "si_stringe"
+          },
+          {
+            "at": 2,
+            "label": "guardano l'orologio",
+            "pose": "guarda_orologio"
+          },
+          {
+            "at": 1,
+            "label": "battono i piedi",
+            "pose": "batte_piedi"
+          }
+        ],
+        "drain": {
+          "base": 1,
+          "factors": [
+            {
+              "id": "fame",
+              "label": "La fame",
+              "when": {
+                "op": "lte",
+                "kind": "metric",
+                "id": "pane_citta",
+                "value": 30
+              },
+              "extra": 1
+            }
+          ]
+        },
+        "exits": [
+          {
+            "id": "casa",
+            "label": "A casa",
+            "text": "tornano a casa senza pane e raccontano quello che hanno visto.",
+            "effects": [
+              {
+                "kind": "metric",
+                "id": "voci",
+                "delta": 6
+              },
+              {
+                "kind": "flag",
+                "id": "coda_lunga",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "crises": [
+        {
+          "id": "code",
+          "when": {
+            "op": "lte",
+            "kind": "metric",
+            "id": "pane_citta",
+            "value": 10
+          },
+          "text": "Il pane manca: le code cominciano di notte e non si sciolgono più.",
+          "effects": [
+            {
+              "kind": "flag",
+              "id": "coda_lunga",
+              "value": true
+            },
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": 15
+            }
+          ]
+        },
+        {
+          "id": "smentita",
+          "when": {
+            "op": "gte",
+            "kind": "metric",
+            "id": "scarto",
+            "value": 70
+          },
+          "text": "Un giornale smentisce il rapporto ufficiale: nessuno crede più ai numeri dello Stato.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "voci",
+              "delta": 8
+            }
+          ]
+        }
+      ],
+      "feedback": "Cinque stagioni sono passate. Sulla carta il grano bastava; in città contava solo quello che arrivava. Le code per il pane precedono i giorni di marzo. Le persone, i treni e i numeri sono simulazione.",
+      "turns": [
+        {
+          "label": "Autunno 1915",
+          "event": {
+            "who": "Il quartier generale",
+            "text": "Il fronte chiede i treni per le munizioni.",
+            "choices": [
+              {
+                "id": "cede",
+                "label": "Cedere i treni al fronte",
+                "text": "I treni del grano passano meno carri.",
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": -1
+                  }
+                ]
+              },
+              {
+                "id": "rifiuta",
+                "label": "Rifiutare",
+                "text": "I generali protestano e in città se ne parla.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "market": {
+            "who": "Il ministero",
+            "text": "Hai quattro punti da spendere.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "prezzo",
+                "label": "Alzare il prezzo fissato del grano",
+                "short": "Il prezzo",
+                "at": {
+                  "x": 0.18,
+                  "y": 0.7
+                },
+                "text": "I contadini vendono di più allo Stato, ma con i rubli di oggi non comprano niente.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 6
+                  }
+                ]
+              },
+              {
+                "id": "quota",
+                "label": "Imporre una quota di consegna ai villaggi",
+                "short": "La quota",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.62
+                },
+                "text": "Arriva più grano agli ammassi, ma i contadini ricordano l'obbligo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 5
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 10
+                  }
+                ]
+              },
+              {
+                "id": "precedenza",
+                "label": "Dare la precedenza ai treni del grano",
+                "short": "I treni",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "text": "I treni del grano passano di più; il fronte se ne accorge.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": 1
+                  }
+                ]
+              },
+              {
+                "id": "prezzopane",
+                "label": "Fissare il prezzo del pane",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.45,
+                  "y": 0.78
+                },
+                "text": "La fila si calma, ma i fornai tengono il pane per il mercato nero.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "rapporto",
+                "label": "Mandare un rapporto ottimista",
+                "short": "Il rapporto",
+                "at": {
+                  "x": 0.1,
+                  "y": 0.5
+                },
+                "repeat": true,
+                "text": "Sulla carta il grano basta: nessuno al ministero ha bisogno di sapere altro.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "chain": [
+                  {
+                    "paper": 15
+                  }
+                ]
+              },
+              {
+                "id": "ispettore",
+                "label": "Mandare un ispettore sui treni",
+                "short": "L'ispettore",
+                "at": {
+                  "x": 0.85,
+                  "y": 0.7
+                },
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "L'ispettore trova vagoni fermi e li fa ripartire. Il rapporto si corregge.",
+                  "chain": [
+                    {
+                      "link": "treni",
+                      "capacity": 1
+                    },
+                    {
+                      "paper": -5
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "L'ispettore non trova niente di utile e in città si parla di corruzione.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il pane della città",
+                "short": "Dividere",
+                "at": {
+                  "x": 0.55,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo più piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -5
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ],
+          "chain": {
+            "supply": 12
+          }
+        },
+        {
+          "label": "Inverno 1915–1916",
+          "event": {
+            "who": "Il quartier generale",
+            "text": "Il fronte chiede i treni per le munizioni.",
+            "choices": [
+              {
+                "id": "cede",
+                "label": "Cedere i treni al fronte",
+                "text": "I treni del grano passano meno carri.",
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": -1
+                  }
+                ]
+              },
+              {
+                "id": "rifiuta",
+                "label": "Rifiutare",
+                "text": "I generali protestano e in città se ne parla.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "market": {
+            "who": "Il ministero",
+            "text": "Hai quattro punti da spendere.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "prezzo",
+                "label": "Alzare il prezzo fissato del grano",
+                "short": "Il prezzo",
+                "at": {
+                  "x": 0.18,
+                  "y": 0.7
+                },
+                "text": "I contadini vendono di più allo Stato, ma con i rubli di oggi non comprano niente.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 6
+                  }
+                ]
+              },
+              {
+                "id": "quota",
+                "label": "Imporre una quota di consegna ai villaggi",
+                "short": "La quota",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.62
+                },
+                "text": "Arriva più grano agli ammassi, ma i contadini ricordano l'obbligo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 5
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 10
+                  }
+                ]
+              },
+              {
+                "id": "precedenza",
+                "label": "Dare la precedenza ai treni del grano",
+                "short": "I treni",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "text": "I treni del grano passano di più; il fronte se ne accorge.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": 1
+                  }
+                ]
+              },
+              {
+                "id": "prezzopane",
+                "label": "Fissare il prezzo del pane",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.45,
+                  "y": 0.78
+                },
+                "text": "La fila si calma, ma i fornai tengono il pane per il mercato nero.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "rapporto",
+                "label": "Mandare un rapporto ottimista",
+                "short": "Il rapporto",
+                "at": {
+                  "x": 0.1,
+                  "y": 0.5
+                },
+                "repeat": true,
+                "text": "Sulla carta il grano basta: nessuno al ministero ha bisogno di sapere altro.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "chain": [
+                  {
+                    "paper": 15
+                  }
+                ]
+              },
+              {
+                "id": "ispettore",
+                "label": "Mandare un ispettore sui treni",
+                "short": "L'ispettore",
+                "at": {
+                  "x": 0.85,
+                  "y": 0.7
+                },
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "L'ispettore trova vagoni fermi e li fa ripartire. Il rapporto si corregge.",
+                  "chain": [
+                    {
+                      "link": "treni",
+                      "capacity": 1
+                    },
+                    {
+                      "paper": -5
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "L'ispettore non trova niente di utile e in città si parla di corruzione.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il pane della città",
+                "short": "Dividere",
+                "at": {
+                  "x": 0.55,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo più piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -5
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ],
+          "chain": {
+            "supply": 2
+          },
+          "queue": {
+            "drain": 1
+          }
+        },
+        {
+          "label": "Primavera 1916",
+          "event": {
+            "who": "Il quartier generale",
+            "text": "Il fronte chiede i treni per le munizioni.",
+            "choices": [
+              {
+                "id": "cede",
+                "label": "Cedere i treni al fronte",
+                "text": "I treni del grano passano meno carri.",
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": -1
+                  }
+                ]
+              },
+              {
+                "id": "rifiuta",
+                "label": "Rifiutare",
+                "text": "I generali protestano e in città se ne parla.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "market": {
+            "who": "Il ministero",
+            "text": "Hai quattro punti da spendere.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "prezzo",
+                "label": "Alzare il prezzo fissato del grano",
+                "short": "Il prezzo",
+                "at": {
+                  "x": 0.18,
+                  "y": 0.7
+                },
+                "text": "I contadini vendono di più allo Stato, ma con i rubli di oggi non comprano niente.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 6
+                  }
+                ]
+              },
+              {
+                "id": "quota",
+                "label": "Imporre una quota di consegna ai villaggi",
+                "short": "La quota",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.62
+                },
+                "text": "Arriva più grano agli ammassi, ma i contadini ricordano l'obbligo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 5
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 10
+                  }
+                ]
+              },
+              {
+                "id": "precedenza",
+                "label": "Dare la precedenza ai treni del grano",
+                "short": "I treni",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "text": "I treni del grano passano di più; il fronte se ne accorge.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": 1
+                  }
+                ]
+              },
+              {
+                "id": "prezzopane",
+                "label": "Fissare il prezzo del pane",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.45,
+                  "y": 0.78
+                },
+                "text": "La fila si calma, ma i fornai tengono il pane per il mercato nero.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "rapporto",
+                "label": "Mandare un rapporto ottimista",
+                "short": "Il rapporto",
+                "at": {
+                  "x": 0.1,
+                  "y": 0.5
+                },
+                "repeat": true,
+                "text": "Sulla carta il grano basta: nessuno al ministero ha bisogno di sapere altro.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "chain": [
+                  {
+                    "paper": 15
+                  }
+                ]
+              },
+              {
+                "id": "ispettore",
+                "label": "Mandare un ispettore sui treni",
+                "short": "L'ispettore",
+                "at": {
+                  "x": 0.85,
+                  "y": 0.7
+                },
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "L'ispettore trova vagoni fermi e li fa ripartire. Il rapporto si corregge.",
+                  "chain": [
+                    {
+                      "link": "treni",
+                      "capacity": 1
+                    },
+                    {
+                      "paper": -5
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "L'ispettore non trova niente di utile e in città si parla di corruzione.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il pane della città",
+                "short": "Dividere",
+                "at": {
+                  "x": 0.55,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo più piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -5
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ],
+          "chain": {
+            "supply": 2
+          }
+        },
+        {
+          "label": "Autunno 1916",
+          "event": {
+            "who": "Il quartier generale",
+            "text": "Il fronte chiede i treni per le munizioni.",
+            "choices": [
+              {
+                "id": "cede",
+                "label": "Cedere i treni al fronte",
+                "text": "I treni del grano passano meno carri.",
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": -1
+                  }
+                ]
+              },
+              {
+                "id": "rifiuta",
+                "label": "Rifiutare",
+                "text": "I generali protestano e in città se ne parla.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "market": {
+            "who": "Il ministero",
+            "text": "Hai quattro punti da spendere.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "prezzo",
+                "label": "Alzare il prezzo fissato del grano",
+                "short": "Il prezzo",
+                "at": {
+                  "x": 0.18,
+                  "y": 0.7
+                },
+                "text": "I contadini vendono di più allo Stato, ma con i rubli di oggi non comprano niente.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 6
+                  }
+                ]
+              },
+              {
+                "id": "quota",
+                "label": "Imporre una quota di consegna ai villaggi",
+                "short": "La quota",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.62
+                },
+                "text": "Arriva più grano agli ammassi, ma i contadini ricordano l'obbligo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 5
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 10
+                  }
+                ]
+              },
+              {
+                "id": "precedenza",
+                "label": "Dare la precedenza ai treni del grano",
+                "short": "I treni",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "text": "I treni del grano passano di più; il fronte se ne accorge.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": 1
+                  }
+                ]
+              },
+              {
+                "id": "prezzopane",
+                "label": "Fissare il prezzo del pane",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.45,
+                  "y": 0.78
+                },
+                "text": "La fila si calma, ma i fornai tengono il pane per il mercato nero.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "rapporto",
+                "label": "Mandare un rapporto ottimista",
+                "short": "Il rapporto",
+                "at": {
+                  "x": 0.1,
+                  "y": 0.5
+                },
+                "repeat": true,
+                "text": "Sulla carta il grano basta: nessuno al ministero ha bisogno di sapere altro.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "chain": [
+                  {
+                    "paper": 15
+                  }
+                ]
+              },
+              {
+                "id": "ispettore",
+                "label": "Mandare un ispettore sui treni",
+                "short": "L'ispettore",
+                "at": {
+                  "x": 0.85,
+                  "y": 0.7
+                },
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "L'ispettore trova vagoni fermi e li fa ripartire. Il rapporto si corregge.",
+                  "chain": [
+                    {
+                      "link": "treni",
+                      "capacity": 1
+                    },
+                    {
+                      "paper": -5
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "L'ispettore non trova niente di utile e in città si parla di corruzione.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il pane della città",
+                "short": "Dividere",
+                "at": {
+                  "x": 0.55,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo più piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -5
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ],
+          "chain": {
+            "supply": 12
+          }
+        },
+        {
+          "label": "Inverno 1916–1917",
+          "event": {
+            "who": "Il quartier generale",
+            "text": "Il fronte chiede i treni per le munizioni.",
+            "choices": [
+              {
+                "id": "cede",
+                "label": "Cedere i treni al fronte",
+                "text": "I treni del grano passano meno carri.",
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": -1
+                  }
+                ]
+              },
+              {
+                "id": "rifiuta",
+                "label": "Rifiutare",
+                "text": "I generali protestano e in città se ne parla.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "market": {
+            "who": "Il ministero",
+            "text": "Hai quattro punti da spendere.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "prezzo",
+                "label": "Alzare il prezzo fissato del grano",
+                "short": "Il prezzo",
+                "at": {
+                  "x": 0.18,
+                  "y": 0.7
+                },
+                "text": "I contadini vendono di più allo Stato, ma con i rubli di oggi non comprano niente.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 3
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 6
+                  }
+                ]
+              },
+              {
+                "id": "quota",
+                "label": "Imporre una quota di consegna ai villaggi",
+                "short": "La quota",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.62
+                },
+                "text": "Arriva più grano agli ammassi, ma i contadini ricordano l'obbligo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 5
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "ammassi",
+                    "stock": 10
+                  }
+                ]
+              },
+              {
+                "id": "precedenza",
+                "label": "Dare la precedenza ai treni del grano",
+                "short": "I treni",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "text": "I treni del grano passano di più; il fronte se ne accorge.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "chain": [
+                  {
+                    "link": "treni",
+                    "capacity": 1
+                  }
+                ]
+              },
+              {
+                "id": "prezzopane",
+                "label": "Fissare il prezzo del pane",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.45,
+                  "y": 0.78
+                },
+                "text": "La fila si calma, ma i fornai tengono il pane per il mercato nero.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "rapporto",
+                "label": "Mandare un rapporto ottimista",
+                "short": "Il rapporto",
+                "at": {
+                  "x": 0.1,
+                  "y": 0.5
+                },
+                "repeat": true,
+                "text": "Sulla carta il grano basta: nessuno al ministero ha bisogno di sapere altro.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "chain": [
+                  {
+                    "paper": 15
+                  }
+                ]
+              },
+              {
+                "id": "ispettore",
+                "label": "Mandare un ispettore sui treni",
+                "short": "L'ispettore",
+                "at": {
+                  "x": 0.85,
+                  "y": 0.7
+                },
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "L'ispettore trova vagoni fermi e li fa ripartire. Il rapporto si corregge.",
+                  "chain": [
+                    {
+                      "link": "treni",
+                      "capacity": 1
+                    },
+                    {
+                      "paper": -5
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "L'ispettore non trova niente di utile e in città si parla di corruzione.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il pane della città",
+                "short": "Dividere",
+                "at": {
+                  "x": 0.55,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo più piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -5
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "fila",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ],
+          "chain": {
+            "supply": 2
+          },
+          "queue": {
+            "drain": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "a3-pane-guerra-gioielli",
+      "type": "source_comparison",
+      "roleId": "capofamiglia",
+      "title": "Gioielli e pane",
+      "context": {
+        "kind": "source",
+        "dateLabel": "1915–1916",
+        "placeLabel": "Pietroburgo"
+      },
+      "text": "Nell'inverno 1915–1916 in città mancano pane e combustibile. Intorno alla corte circolano voci. Apri le tre schede e confrontale.",
+      "stageId": "pane-guerra-pane",
+      "exposes": [
+        "a1-voci"
+      ],
+      "visualExplanation": "Una coda per il pane, il cartello del pane e il manifesto di un prestito di guerra, vuoto. Gli indicatori sono indici della simulazione.",
+      "sources": [
+        {
+          "id": "gioielli",
+          "title": "I gioielli",
+          "text": "Secondo Trockij, che riporta il ricordo di una dama di corte, nell'inverno 1915–1916 il gioielliere della corte non aveva mai venduto tanto. Nella stessa città mancavano pane e combustibile. È la testimonianza di un autore ostile al regime.",
+          "provenance": "Trockij, Storia della rivoluzione russa; atlante C39 (parafrasi)."
+        },
+        {
+          "id": "ballerina",
+          "title": "La ballerina",
+          "text": "Rodzjanko, riferito da Trockij, racconta che il granduca Nikolaj Nikolaevič, comandante supremo fino al 1915, si preoccupava dell'influenza di una ballerina sulle commesse d'artiglieria. È un'accusa riferita: non dimostra che le commesse le decidesse lei. Mostra il clima di sospetto.",
+          "provenance": "Trockij, Storia della rivoluzione russa; atlante C42 (parafrasi)."
+        },
+        {
+          "id": "duma",
+          "title": "La domanda alla Duma",
+          "text": "Alla Duma il deputato Miljukov chiede dalla tribuna: stupidità o tradimento? Intanto circola la voce che l'imperatrice sia una spia.",
+          "provenance": "Scheda dell'atto e appunti «La Rivoluzione Russa» (sintesi per il gioco)."
+        }
+      ],
+      "choices": [
+        {
+          "id": "fatto",
+          "label": "Il fatto vero è che manca il pane: le voci vengono dopo",
+          "feedback": "Il pane che manca è il fatto. Le voci lo riempiono di colpevoli e questo è ciò che le rende più forti.",
+          "effects": []
+        },
+        {
+          "id": "voci",
+          "label": "Le voci contano come i fatti perché la gente ci crede",
+          "feedback": "Una voce falsa può pesare quanto un fatto vero se spiega una sofferenza reale. Resta una voce.",
+          "effects": []
+        },
+        {
+          "id": "distinguere",
+          "label": "Bisogna distinguere ciò che si sa da ciò che si mormora",
+          "feedback": "La risposta più utile: separare i fatti dalle voci è il lavoro dello storico.",
+          "effects": []
+        }
+      ],
+      "shows": [],
+      "editorial": {
+        "sources": [
+          "C39",
+          "C42"
+        ],
+        "scheda": "III.1-e3"
+      }
+    },
+    {
+      "id": "a3-pane-guerra-famiglia",
+      "type": "narrative",
+      "roleId": "capofamiglia",
+      "title": "La fine dello zar comincia in famiglia",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "dicembre 1916",
+        "placeLabel": "Pietrogrado"
+      },
+      "text": "Nel dicembre 1916 Rasputin viene ucciso da un principe e da un granduca. Una granduchessa, secondo il racconto riferito, propone a un deputato di eliminare l'imperatrice; lui chiede di considerare la frase come non detta.\n\nAll'ambasciatore britannico che lo invita a riconquistare la fiducia del suo popolo, lo zar risponde che dovrebbe essere il popolo a riconquistare la sua.\n\nIl palazzo è isolato e attorno c'è il vuoto. Può sopravvivere un potere sacro quando non ci crede più nemmeno la sua famiglia?",
+      "shows": [],
+      "stageId": "pane-guerra-famiglia",
+      "motionId": "ingresso",
+      "visualExplanation": "Un palazzo imperiale d'inverno con il vuoto intorno: tre figure della famiglia, minuscole, lo attraversano.",
+      "editorial": {
+        "sources": [
+          "C43",
+          "Buchanan"
+        ],
+        "scheda": "III.1-e4"
+      }
+    },
+    {
+      "id": "a3-pane-guerra-ricorda",
+      "type": "narrative",
+      "roleId": "capofamiglia",
+      "title": "Cosa ti devi ricordare",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "1914–1916"
+      },
+      "text": "Tra il 1914 e il 1916 le città russe restano senza pane anche se il grano non manca del tutto: i treni sono pochi, i prezzi sono fissati e la guerra assorbe tutto. Sulla carta lo Stato conta il grano; in città conta quello che arriva.\n\nIntanto circolano voci sulla corte: i gioielli, la ballerina, l'imperatrice spia. Una voce può diventare più forte di un fatto perché dà un colpevole a chi ha fame.\n\nA dicembre 1916 anche la famiglia dei Romanov non crede più allo zar: secondo un racconto riferito una granduchessa parla di eliminare l'imperatrice. Un potere che perde il sostegno della famiglia e delle élite è già debole.",
+      "stageId": "pane-guerra-famiglia",
+      "motionId": "ingresso",
+      "visualExplanation": "Un palazzo imperiale d'inverno con il vuoto intorno. Gli indicatori sotto la scena sono indici della simulazione: non sono dati storici né voti.",
+      "editorial": {
+        "sources": [
+          "C39",
+          "C42",
+          "C43"
+        ],
+        "scheda": "III.1 ricordo"
+      },
+      "shows": []
+    },
+    {
+      "id": "a3-pane-guerra-v5",
+      "type": "assessment",
+      "roleId": "capofamiglia",
+      "title": "Perché manca il pane",
+      "questionRef": "a1-v5",
+      "context": {
+        "kind": "assessment"
+      },
+      "text": "Una domanda sul pane nelle città. Non valuta le scelte che hai fatto nella partita.",
+      "stageId": "pane-guerra-trincea",
+      "shows": [],
+      "motionId": "ingresso",
+      "visualExplanation": "Una trincea d'inverno: la guerra e il fronte che consumano uomini e treni. La domanda riguarda il pane nelle città."
+    },
+    {
+      "id": "a3-otto-giorni-donna",
+      "type": "narrative",
+      "roleId": "figlio",
+      "title": "La Giornata della donna",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "8 marzo 1917",
+        "placeLabel": "Pietrogrado"
+      },
+      "text": "Neve e gelo fermano i treni e le code per il pane cominciano di notte. L'8 marzo (23 febbraio nel calendario russo) le tessili del quartiere di Vyborg escono dalle fabbriche e chiamano i metallurgici.\n\nI partiti socialisti avevano pensato a quel giorno come alla Giornata internazionale della donna: discorsi e volantini. Trockij ricorda che nessuno aveva previsto che proprio quel giorno aprisse una rivoluzione.\n\nChi fa davvero una rivoluzione? La coda si scioglie e le stesse persone diventano un corteo.",
+      "stageId": "otto-giorni-donna",
+      "motionId": "ingresso",
+      "exposes": [
+        "a1-donna"
+      ],
+      "visualExplanation": "Una coda per il pane si scioglie e diventa un corteo: stesse figure e nuova formazione.",
+      "shows": [],
+      "editorial": {
+        "sources": [
+          "R88"
+        ],
+        "scheda": "III.2-e1"
+      }
+    },
+    {
+      "id": "a3-otto-giorni-coda",
+      "type": "turn_game",
+      "roleId": "figlio",
+      "title": "La coda per il pane",
+      "context": {
+        "kind": "simulation",
+        "dateLabel": "8–11 marzo 1917",
+        "placeLabel": "Pietrogrado"
+      },
+      "text": "Quattro giornate dalla coda per il pane. Ogni giornata hai quattro punti da spendere fra la fila, il forno e le voci che girano. Ogni gruppo in fila ha una pazienza che scende a ogni giornata e prima di andarsene dà dei segnali. Quando la pazienza finisce la coda non scompare: porta il suo malcontento altrove.",
+      "goal": "Tieni la coda in fila il più a lungo che puoi: ma guarda dove va chi se ne va.",
+      "stageId": "otto-giorni-coda",
+      "motionId": "ingresso",
+      "exposes": [
+        "a1-coda"
+      ],
+      "visualExplanation": "Una coda di donne davanti al cartello del pane, con la tessera in mano; a destra le tessili escono dalla fabbrica. Gli indicatori sono indici della simulazione: non sono dati storici né voti.",
+      "turnWord": "giornata",
+      "nextLabel": "La giornata dopo",
+      "leaveLabel": "Finire la giornata",
+      "pointsLabel": "Punti azione",
+      "phaseLabels": {
+        "cards": "La giornata",
+        "market": "I punti azione"
+      },
+      "shows": [
+        "pane_citta",
+        "voci",
+        "operai"
+      ],
+      "queue": {
+        "label": "La coda del pane",
+        "patienceLabel": "Pazienza",
+        "groups": [
+          {
+            "id": "tessili",
+            "label": "Le tessili di Vyborg",
+            "size": 8,
+            "patience": 6,
+            "exit": [
+              {
+                "when": {
+                  "op": "all",
+                  "items": [
+                    {
+                      "op": "not",
+                      "item": {
+                        "op": "flag",
+                        "id": "troppo_tardi",
+                        "value": true
+                      }
+                    },
+                    {
+                      "op": "gte",
+                      "kind": "metric",
+                      "id": "voci",
+                      "value": 40
+                    }
+                  ]
+                },
+                "to": "fabbrica"
+              },
+              {
+                "to": "casa"
+              }
+            ]
+          },
+          {
+            "id": "madri",
+            "label": "Le madri con i bambini",
+            "size": 6,
+            "patience": 5,
+            "exit": [
+              {
+                "when": {
+                  "op": "all",
+                  "items": [
+                    {
+                      "op": "not",
+                      "item": {
+                        "op": "flag",
+                        "id": "troppo_tardi",
+                        "value": true
+                      }
+                    },
+                    {
+                      "op": "gte",
+                      "kind": "metric",
+                      "id": "operai",
+                      "value": 50
+                    }
+                  ]
+                },
+                "to": "corteo"
+              },
+              {
+                "to": "casa"
+              }
+            ]
+          },
+          {
+            "id": "anziani",
+            "label": "I vecchi e gli invalidi",
+            "size": 5,
+            "patience": 6,
+            "exit": "casa"
+          }
+        ],
+        "signals": [
+          {
+            "at": 4,
+            "label": "si stringono nello scialle",
+            "pose": "si_stringe"
+          },
+          {
+            "at": 2,
+            "label": "guardano l'orologio",
+            "pose": "guarda_orologio"
+          },
+          {
+            "at": 1,
+            "label": "battono i piedi",
+            "pose": "batte_piedi"
+          }
+        ],
+        "drain": {
+          "base": 1,
+          "factors": [
+            {
+              "id": "gelo",
+              "label": "Il gelo",
+              "when": {
+                "op": "gte",
+                "kind": "metric",
+                "id": "gelo",
+                "value": 1
+              },
+              "extra": 1
+            },
+            {
+              "id": "fame",
+              "label": "La fame",
+              "when": {
+                "op": "lte",
+                "kind": "metric",
+                "id": "pane_citta",
+                "value": 30
+              },
+              "extra": 1
+            },
+            {
+              "id": "voci",
+              "label": "Le voci",
+              "when": {
+                "op": "gte",
+                "kind": "metric",
+                "id": "voci",
+                "value": 60
+              },
+              "extra": 1
+            },
+            {
+              "id": "coda-lunga",
+              "label": "La coda già lunga dei mesi scorsi",
+              "when": {
+                "op": "flag",
+                "id": "coda_lunga",
+                "value": true
+              },
+              "extra": 1
+            }
+          ]
+        },
+        "exits": [
+          {
+            "id": "fabbrica",
+            "label": "In fabbrica",
+            "text": "tornano in fabbrica e portano fuori le compagne.",
+            "effects": [
+              {
+                "kind": "metric",
+                "id": "operai",
+                "delta": 14
+              },
+              {
+                "kind": "metric",
+                "id": "ordine",
+                "delta": -4
+              },
+              {
+                "kind": "metric",
+                "id": "voci",
+                "delta": 6
+              }
+            ]
+          },
+          {
+            "id": "corteo",
+            "label": "Nel corteo",
+            "text": "si uniscono al corteo.",
+            "effects": [
+              {
+                "kind": "metric",
+                "id": "operai",
+                "delta": 10
+              },
+              {
+                "kind": "metric",
+                "id": "ordine",
+                "delta": -6
+              }
+            ]
+          },
+          {
+            "id": "casa",
+            "label": "A casa",
+            "text": "tornano a casa e raccontano quello che hanno visto.",
+            "effects": [
+              {
+                "kind": "metric",
+                "id": "voci",
+                "delta": 6
+              }
+            ]
+          }
+        ]
+      },
+      "crises": [
+        {
+          "id": "fabbriche-si-fermano",
+          "when": {
+            "op": "gte",
+            "kind": "metric",
+            "id": "operai",
+            "value": 45
+          },
+          "text": "In piazza ci sono tanti operai che le fabbriche si fermano.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "operai",
+              "delta": 10
+            },
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": -6
+            }
+          ]
+        }
+      ],
+      "feedback": "Le quattro giornate sono finite e la coda non c'è più. Chi aspetta il pane non sparisce: va in fabbrica, in corteo o a casa. Dove va dipende da quello che si è detto e fatto in fila. Le persone, i gruppi e i numeri sono simulazione.",
+      "turns": [
+        {
+          "label": "8 marzo (23 febbraio)",
+          "cards": [
+            {
+              "kind": "documented",
+              "text": "L'8 marzo (23 febbraio nel calendario russo) a Pietrogrado le operaie scendono in piazza per il pane.",
+              "editorial": {
+                "fonti": [
+                  "R88"
+                ]
+              }
+            }
+          ],
+          "market": {
+            "who": "La coda",
+            "text": "La fila è già lunga. Oggi i gruppi sono alla pazienza massima: calmarli non serve a niente. Hai quattro punti.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "tessili",
+                "label": "Parlare alle tessili",
+                "short": "Le tessili",
+                "at": {
+                  "x": 0.2,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "Una parola buona: le tessili aspettano ancora un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "madri",
+                "label": "Far passare le madri con i bambini",
+                "short": "Le madri",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.7
+                },
+                "text": "Le madri passano avanti: la fila lo accetta.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -3
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "madri",
+                    "patience": 3
+                  }
+                ]
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il poco pane che c'è",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.42,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -6
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "*",
+                    "patience": 1
+                  }
+                ]
+              },
+              {
+                "id": "forno",
+                "label": "Andare al forno a chiedere",
+                "short": "Il forno",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "Al forno ce n'è ancora un poco: arriva altro pane.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "pane_citta",
+                      "delta": 12
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": 1
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Il fornaio non ha niente e si è perso tempo: la fila si innervosisce.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 6
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": -1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "vyborg",
+                "label": "Dire alle tessili che a Vyborg si è già usciti dalle fabbriche",
+                "short": "Vyborg",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "La voce corre lungo la fila: le tessili vogliono uscire.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": -2
+                  }
+                ]
+              },
+              {
+                "id": "ascolta",
+                "label": "Ascoltare le voci della fila",
+                "short": "Le voci",
+                "at": {
+                  "x": 0.12,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si parla di tutto: del pane che manca e di chi esce dalle fabbriche.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "anziani",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ]
+        },
+        {
+          "label": "9 marzo",
+          "cards": [
+            {
+              "kind": "simulation",
+              "text": "La notte è gelida e la fila si stringe. Nel gioco il gelo fa scendere la pazienza più in fretta; non è un dato storico."
+            }
+          ],
+          "market": {
+            "who": "La coda",
+            "text": "Il gelo si sente. Hai quattro punti.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "tessili",
+                "label": "Parlare alle tessili",
+                "short": "Le tessili",
+                "at": {
+                  "x": 0.2,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "Una parola buona: le tessili aspettano ancora un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "madri",
+                "label": "Far passare le madri con i bambini",
+                "short": "Le madri",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.7
+                },
+                "text": "Le madri passano avanti: la fila lo accetta.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -3
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "madri",
+                    "patience": 3
+                  }
+                ]
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il poco pane che c'è",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.42,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -6
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "*",
+                    "patience": 1
+                  }
+                ]
+              },
+              {
+                "id": "forno",
+                "label": "Andare al forno a chiedere",
+                "short": "Il forno",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "Al forno ce n'è ancora un poco: arriva altro pane.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "pane_citta",
+                      "delta": 12
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": 1
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Il fornaio non ha niente e si è perso tempo: la fila si innervosisce.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 6
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": -1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "vyborg",
+                "label": "Dire alle tessili che a Vyborg si è già usciti dalle fabbriche",
+                "short": "Vyborg",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "La voce corre lungo la fila: le tessili vogliono uscire.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": -2
+                  }
+                ]
+              },
+              {
+                "id": "ascolta",
+                "label": "Ascoltare le voci della fila",
+                "short": "Le voci",
+                "at": {
+                  "x": 0.12,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si parla di tutto: del pane che manca e di chi esce dalle fabbriche.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "anziani",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            },
+            {
+              "kind": "metric",
+              "id": "gelo",
+              "delta": 1
+            }
+          ]
+        },
+        {
+          "label": "10 marzo",
+          "cards": [
+            {
+              "kind": "simulation",
+              "text": "Ogni notte arriva meno pane. Chi aspetta lo sa."
+            }
+          ],
+          "market": {
+            "who": "La coda",
+            "text": "Il pane cala. Hai quattro punti.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "tessili",
+                "label": "Parlare alle tessili",
+                "short": "Le tessili",
+                "at": {
+                  "x": 0.2,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "Una parola buona: le tessili aspettano ancora un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "madri",
+                "label": "Far passare le madri con i bambini",
+                "short": "Le madri",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.7
+                },
+                "text": "Le madri passano avanti: la fila lo accetta.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -3
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "madri",
+                    "patience": 3
+                  }
+                ]
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il poco pane che c'è",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.42,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -6
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "*",
+                    "patience": 1
+                  }
+                ]
+              },
+              {
+                "id": "forno",
+                "label": "Andare al forno a chiedere",
+                "short": "Il forno",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "Al forno ce n'è ancora un poco: arriva altro pane.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "pane_citta",
+                      "delta": 12
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": 1
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Il fornaio non ha niente e si è perso tempo: la fila si innervosisce.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 6
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": -1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "vyborg",
+                "label": "Dire alle tessili che a Vyborg si è già usciti dalle fabbriche",
+                "short": "Vyborg",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "La voce corre lungo la fila: le tessili vogliono uscire.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": -2
+                  }
+                ]
+              },
+              {
+                "id": "ascolta",
+                "label": "Ascoltare le voci della fila",
+                "short": "Le voci",
+                "at": {
+                  "x": 0.12,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si parla di tutto: del pane che manca e di chi esce dalle fabbriche.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "anziani",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            }
+          ]
+        },
+        {
+          "label": "11 marzo",
+          "cards": [
+            {
+              "kind": "simulation",
+              "text": "Ultima giornata. La fila è stanca: chi esce oggi non ha più la forza di tornare in fabbrica o in piazza. È un'ipotesi del gioco."
+            }
+          ],
+          "market": {
+            "who": "La coda",
+            "text": "Ultima giornata della coda. Hai quattro punti.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "tessili",
+                "label": "Parlare alle tessili",
+                "short": "Le tessili",
+                "at": {
+                  "x": 0.2,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "Una parola buona: le tessili aspettano ancora un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": -2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": 2
+                  }
+                ]
+              },
+              {
+                "id": "madri",
+                "label": "Far passare le madri con i bambini",
+                "short": "Le madri",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.7
+                },
+                "text": "Le madri passano avanti: la fila lo accetta.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -3
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "madri",
+                    "patience": 3
+                  }
+                ]
+              },
+              {
+                "id": "dividere",
+                "label": "Dividere il poco pane che c'è",
+                "short": "Il pane",
+                "at": {
+                  "x": 0.42,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si divide il pane: a ciascuno un pezzo piccolo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "pane_citta",
+                    "delta": -6
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "*",
+                    "patience": 1
+                  }
+                ]
+              },
+              {
+                "id": "forno",
+                "label": "Andare al forno a chiedere",
+                "short": "Il forno",
+                "at": {
+                  "x": 0.5,
+                  "y": 0.55
+                },
+                "cost": 2,
+                "chance": {
+                  "base": 0.5
+                },
+                "success": {
+                  "text": "Al forno ce n'è ancora un poco: arriva altro pane.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "pane_citta",
+                      "delta": 12
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": 1
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Il fornaio non ha niente e si è perso tempo: la fila si innervosisce.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "voci",
+                      "delta": 6
+                    }
+                  ],
+                  "queue": [
+                    {
+                      "group": "*",
+                      "patience": -1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "vyborg",
+                "label": "Dire alle tessili che a Vyborg si è già usciti dalle fabbriche",
+                "short": "Vyborg",
+                "at": {
+                  "x": 0.8,
+                  "y": 0.62
+                },
+                "repeat": true,
+                "text": "La voce corre lungo la fila: le tessili vogliono uscire.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 4
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "tessili",
+                    "patience": -2
+                  }
+                ]
+              },
+              {
+                "id": "ascolta",
+                "label": "Ascoltare le voci della fila",
+                "short": "Le voci",
+                "at": {
+                  "x": 0.12,
+                  "y": 0.78
+                },
+                "repeat": true,
+                "text": "Si parla di tutto: del pane che manca e di chi esce dalle fabbriche.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "voci",
+                    "delta": 2
+                  }
+                ],
+                "queue": [
+                  {
+                    "group": "anziani",
+                    "patience": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "pane_citta",
+              "delta": -8
+            },
+            {
+              "kind": "flag",
+              "id": "troppo_tardi",
+              "value": true
+            }
+          ],
+          "queue": {
+            "drain": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "a3-otto-giorni-soldato",
+      "type": "turn_game",
+      "roleId": "figlio",
+      "title": "Il soldato che non spara",
+      "context": {
+        "kind": "simulation",
+        "dateLabel": "marzo 1917",
+        "placeLabel": "Pietrogrado"
+      },
+      "text": "Il punto di svolta è il soldato che non spara. Qui scegli che cosa viene dopo: ogni giornata hai quattro punti da spendere sulla scena. Le voci e la fame delle giornate della coda arrivano fino alle caserme.",
+      "goal": "Trasforma un gesto di disobbedienza in qualcosa che regge: soldati con gli operai e il vecchio ordine che perde forza.",
+      "stageId": "otto-giorni-soldato",
+      "motionId": "ingresso",
+      "exposes": [
+        "a1-soldato"
+      ],
+      "visualExplanation": "In una caserma un soldato abbassa il fucile e lo posa a terra davanti agli operai. Gli indicatori sono indici della simulazione: non sono dati storici né voti.",
+      "turnWord": "giornata",
+      "nextLabel": "La giornata dopo",
+      "phaseLabels": {
+        "cards": "La giornata",
+        "market": "I punti azione"
+      },
+      "shows": [
+        "soldati",
+        "operai",
+        "ordine"
+      ],
+      "crises": [
+        {
+          "id": "disperso",
+          "when": {
+            "op": "lte",
+            "kind": "metric",
+            "id": "operai",
+            "value": 10
+          },
+          "text": "Gli operai in piazza sono pochi e si disperdono.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "operai",
+              "delta": 20
+            },
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": -5
+            }
+          ]
+        },
+        {
+          "id": "spara",
+          "when": {
+            "op": "gte",
+            "kind": "metric",
+            "id": "ordine",
+            "value": 95
+          },
+          "text": "Il vecchio ordine riprende il controllo della piazza.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": -25
+            },
+            {
+              "kind": "metric",
+              "id": "soldati",
+              "delta": -10
+            }
+          ]
+        },
+        {
+          "id": "voci-nelle-caserme",
+          "when": {
+            "op": "gte",
+            "kind": "metric",
+            "id": "voci",
+            "value": 60
+          },
+          "text": "Le voci che giravano in fila sono arrivate nelle caserme: i soldati ascoltano.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "soldati",
+              "delta": 6
+            },
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": -6
+            }
+          ]
+        },
+        {
+          "id": "fame-spinge",
+          "when": {
+            "op": "lte",
+            "kind": "metric",
+            "id": "pane_citta",
+            "value": 20
+          },
+          "text": "In città il pane è finito: anche i soldati hanno parenti in coda.",
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "soldati",
+              "delta": 6
+            },
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": -6
+            }
+          ]
+        },
+        {
+          "id": "due-poteri",
+          "when": {
+            "op": "flag",
+            "id": "verso_tauride",
+            "value": true
+          },
+          "text": "Al Palazzo di Tauride ci sono due poteri. Il Comitato provvisorio della Duma è fatto di deputati della vecchia Duma. Il soviet di Pietrogrado è fatto di delegati di operai e soldati e decide per alzata di mano.",
+          "effects": []
+        }
+      ],
+      "feedback": "Hai deciso tre giorni. Disobbedire è un gesto: diventa una rivoluzione quando altri lo seguono e quando nasce qualcosa che regge. Nessuna scelta riguardava lo sparare.",
+      "turns": [
+        {
+          "label": "12 marzo (27 febbraio)",
+          "cards": [
+            {
+              "kind": "documented",
+              "title": "12 marzo (27 febbraio), mattina",
+              "text": "Il 12 marzo (27 febbraio nel calendario russo) il reggimento Volynskij si rifiuta di sparare sulla folla. Le persone e le scelte che seguono sono simulazione."
+            }
+          ],
+          "market": {
+            "who": "Il reparto",
+            "text": "Hai quattro punti. Tocca un luogo della scena per spendere un punto.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "caserma",
+                "label": "Tornare in caserma e tenere unito il reparto",
+                "short": "La caserma",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.55
+                },
+                "text": "Il reparto resta unito ma da solo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 4
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "convincere",
+                "label": "Convincere un'altra caserma",
+                "short": "Altra caserma",
+                "at": {
+                  "x": 0.16,
+                  "y": 0.45
+                },
+                "repeat": true,
+                "chance": {
+                  "base": 0.4,
+                  "metric": "soldati",
+                  "factor": 0.004
+                },
+                "success": {
+                  "text": "Un altro reggimento passa con voi.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": 10
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": -6
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Gli ufficiali sorvegliano e nessuno si muove.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": -4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": 4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "arsenale",
+                "label": "Aprire l'arsenale agli operai",
+                "short": "L'arsenale",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.45
+                },
+                "cost": 2,
+                "text": "Gli operai si armano: la piazza si riempie.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 12
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "arsenale_aperto",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "piazza",
+                "label": "Restare in piazza con gli operai",
+                "short": "La piazza",
+                "at": {
+                  "x": 0.86,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "La piazza si riempie un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 7
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "tauride",
+                "label": "Marciare verso il Palazzo di Tauride",
+                "short": "Tauride",
+                "at": {
+                  "x": 0.52,
+                  "y": 0.28
+                },
+                "cost": 2,
+                "text": "Il corteo arriva al Palazzo di Tauride. Quel giorno stesso nascono due poteri: il Comitato provvisorio della Duma e il soviet di Pietrogrado.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "verso_tauride",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "label": "13 marzo",
+          "cards": [
+            {
+              "kind": "simulation",
+              "title": "13 marzo",
+              "text": "Nella notte gli ufficiali hanno minacciato e qualche soldato è tornato in caserma. Gli operai aspettano in piazza."
+            }
+          ],
+          "market": {
+            "who": "Il reparto",
+            "text": "Hai quattro punti. Tocca un luogo della scena per spendere un punto.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "caserma",
+                "label": "Tornare in caserma e tenere unito il reparto",
+                "short": "La caserma",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.55
+                },
+                "text": "Il reparto resta unito ma da solo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 4
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "convincere",
+                "label": "Convincere un'altra caserma",
+                "short": "Altra caserma",
+                "at": {
+                  "x": 0.16,
+                  "y": 0.45
+                },
+                "repeat": true,
+                "chance": {
+                  "base": 0.4,
+                  "metric": "soldati",
+                  "factor": 0.004
+                },
+                "success": {
+                  "text": "Un altro reggimento passa con voi.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": 10
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": -6
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Gli ufficiali sorvegliano e nessuno si muove.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": -4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": 4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "arsenale",
+                "label": "Aprire l'arsenale agli operai",
+                "short": "L'arsenale",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.45
+                },
+                "cost": 2,
+                "text": "Gli operai si armano: la piazza si riempie.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 12
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "arsenale_aperto",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "piazza",
+                "label": "Restare in piazza con gli operai",
+                "short": "La piazza",
+                "at": {
+                  "x": 0.86,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "La piazza si riempie un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 7
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "tauride",
+                "label": "Marciare verso il Palazzo di Tauride",
+                "short": "Tauride",
+                "at": {
+                  "x": 0.52,
+                  "y": 0.28
+                },
+                "cost": 2,
+                "text": "Il corteo cerca la Duma.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "verso_tauride",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": 5
+            },
+            {
+              "kind": "metric",
+              "id": "soldati",
+              "delta": -4
+            }
+          ]
+        },
+        {
+          "label": "14 marzo",
+          "cards": [
+            {
+              "kind": "simulation",
+              "title": "14 marzo",
+              "text": "Alla Duma arrivano soldati e operai insieme. Un deputato chiede che cosa devono fare. Il vecchio ordine cerca di riprendersi la piazza."
+            }
+          ],
+          "market": {
+            "who": "Il reparto",
+            "text": "Hai quattro punti. Tocca un luogo della scena per spendere un punto.",
+            "points": 4,
+            "offers": [
+              {
+                "id": "caserma",
+                "label": "Tornare in caserma e tenere unito il reparto",
+                "short": "La caserma",
+                "at": {
+                  "x": 0.3,
+                  "y": 0.55
+                },
+                "text": "Il reparto resta unito ma da solo.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 4
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "convincere",
+                "label": "Convincere un'altra caserma",
+                "short": "Altra caserma",
+                "at": {
+                  "x": 0.16,
+                  "y": 0.45
+                },
+                "repeat": true,
+                "chance": {
+                  "base": 0.4,
+                  "metric": "soldati",
+                  "factor": 0.004
+                },
+                "success": {
+                  "text": "Un altro reggimento passa con voi.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": 10
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": -6
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                },
+                "failure": {
+                  "text": "Gli ufficiali sorvegliano e nessuno si muove.",
+                  "effects": [
+                    {
+                      "kind": "metric",
+                      "id": "soldati",
+                      "delta": -4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "ordine",
+                      "delta": 4
+                    },
+                    {
+                      "kind": "metric",
+                      "id": "operai",
+                      "delta": -2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "arsenale",
+                "label": "Aprire l'arsenale agli operai",
+                "short": "L'arsenale",
+                "at": {
+                  "x": 0.72,
+                  "y": 0.45
+                },
+                "cost": 2,
+                "text": "Gli operai si armano: la piazza si riempie.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 12
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "arsenale_aperto",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "piazza",
+                "label": "Restare in piazza con gli operai",
+                "short": "La piazza",
+                "at": {
+                  "x": 0.86,
+                  "y": 0.55
+                },
+                "repeat": true,
+                "text": "La piazza si riempie un poco.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 7
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 3
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -3
+                  }
+                ]
+              },
+              {
+                "id": "tauride",
+                "label": "Marciare verso il Palazzo di Tauride",
+                "short": "Tauride",
+                "at": {
+                  "x": 0.52,
+                  "y": 0.28
+                },
+                "cost": 2,
+                "text": "Il corteo cerca la Duma.",
+                "effects": [
+                  {
+                    "kind": "metric",
+                    "id": "operai",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "soldati",
+                    "delta": 5
+                  },
+                  {
+                    "kind": "metric",
+                    "id": "ordine",
+                    "delta": -8
+                  },
+                  {
+                    "kind": "flag",
+                    "id": "verso_tauride",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "kind": "metric",
+              "id": "ordine",
+              "delta": 6
+            },
+            {
+              "kind": "metric",
+              "id": "operai",
+              "delta": -4
+            }
+          ]
+        }
+      ],
+      "leaveLabel": "Finire la giornata",
+      "pointsLabel": "Punti azione",
+      "editorial": {
+        "sources": [
+          "R88"
+        ],
+        "scheda": "III.2-e2"
+      }
+    },
+    {
+      "id": "a3-otto-giorni-treno",
+      "type": "narrative",
+      "roleId": "figlio",
+      "title": "Il treno fermo nella neve",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "12–16 marzo 1917",
+        "placeLabel": "Pietrogrado e Pskov"
+      },
+      "text": "Il 12 marzo (27 febbraio) al Palazzo di Tauride nascono lo stesso giorno due poteri. Il Comitato provvisorio della Duma è fatto di deputati della vecchia Duma. Il soviet di Pietrogrado è fatto di delegati di operai e soldati e decide per alzata di mano.\n\nIl 15 marzo (2 marzo) il treno dello zar è fermo a Pskov. Mentre arrivano i telegrammi Nicola continua ad annotare nel diario la vita del treno. Poi abdica.\n\nDopo l'abdicazione saluta, si tocca i baffi per abitudine e torna nel suo vagone. Il 16 marzo (3 marzo) rinuncia al trono anche suo fratello Michele.\n\nChe cosa resta di uno zar quando smette di esserlo? Un uomo con un'abitudine.",
+      "exposes": [
+        "a1-treno"
+      ],
+      "shows": [],
+      "stageId": "otto-giorni-treno",
+      "motionId": "ingresso",
+      "visualExplanation": "Un treno fermo nella neve e un uomo in cappotto che gli si avvicina e poi si allontana.",
+      "editorial": {
+        "sources": [
+          "R15",
+          "R08"
+        ],
+        "scheda": "III.2-e3"
+      }
+    },
+    {
+      "id": "a3-otto-giorni-ricorda",
+      "type": "narrative",
+      "roleId": "figlio",
+      "title": "Cosa ti devi ricordare",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "8–16 marzo 1917"
+      },
+      "text": "L'8 marzo 1917 (23 febbraio nel calendario russo) le operaie escono dalle fabbriche di Pietrogrado per il pane. Nessun partito aveva deciso che quel giorno cominciasse una rivoluzione. In pochi giorni le code, le fabbriche e le caserme si muovono insieme.\n\nIl 12 marzo (27 febbraio) i soldati che non sparano cambiano tutto: senza soldati che difendano il vecchio ordine la protesta diventa una rivoluzione.\n\nLo stesso giorno al Palazzo di Tauride nascono due poteri diversi. Il Comitato provvisorio della Duma è fatto di deputati della vecchia Duma. Il soviet di Pietrogrado è fatto di delegati di operai e soldati e decide per alzata di mano. Il 15 marzo (2 marzo) lo zar abdica e il giorno dopo rinuncia anche suo fratello Michele.",
+      "stageId": "otto-giorni-treno",
+      "motionId": "ingresso",
+      "visualExplanation": "Un treno fermo nella neve: la fine dello zar vista da fuori. Gli indicatori sotto la scena sono indici della simulazione: non sono dati storici né voti.",
+      "editorial": {
+        "sources": [
+          "R88",
+          "R15",
+          "R08"
+        ],
+        "scheda": "III.2 ricordo"
+      },
+      "shows": []
+    },
+    {
+      "id": "a3-otto-giorni-v6",
+      "type": "assessment",
+      "roleId": "figlio",
+      "title": "Dalla protesta alla rivoluzione",
+      "questionRef": "a1-v6",
+      "context": {
+        "kind": "assessment"
+      },
+      "text": "Una domanda sul passaggio dalla protesta alla rivoluzione. Non valuta le scelte che hai fatto nella partita.",
+      "stageId": "otto-giorni-soldato",
+      "shows": [],
+      "visualExplanation": "In una caserma un soldato abbassa il fucile davanti agli operai. La domanda riguarda gli otto giorni che hai appena visto."
+    },
+    {
+      "id": "a3-otto-giorni-confronto",
+      "type": "narrative",
+      "roleId": "figlio",
+      "title": "Confronto di fine atto",
+      "display": "cards",
+      "context": {
+        "kind": "documented",
+        "dateLabel": "1861–1917",
+        "placeLabel": "Russia"
+      },
+      "text": "La terra aveva preparato il villaggio e il mir. La fabbrica aveva preparato gli operai. Il 1905 aveva mostrato il soviet. La guerra aveva tolto il pane. Alla fine decisero la piazza e i soldati; gli alti ufficiali non risposero più allo zar.\n\nIl potere dello zar cadde perché nessuno più lo difese. Quello che veniva dopo era ancora da decidere.",
+      "shows": [],
+      "stageId": "otto-giorni-confronto",
+      "motionId": "ingresso",
+      "visualExplanation": "Dal Palazzo d'Inverno al Palazzo di Tauride: una bandiera rossa passa da un palazzo all'altro mentre la folla si raduna nella piazza in mezzo."
+    }
+  ],
+  "reconciliation": "Fine dell'Atto III (1914–marzo 1917). La guerra ha tolto il pane alle città; a marzo 1917 le donne in coda sono uscite in strada, i soldati non hanno sparato e lo zar è caduto perché nessuno lo difendeva più. Le tue scelte hanno cambiato soltanto la simulazione, non questi fatti. Che cosa sarebbe venuto dopo era ancora da decidere.",
+  "units": [
+    {
+      "id": "pane-guerra",
+      "question": "Il grano c'è. Ma arriva in città?",
+      "summary": "La guerra, i treni e le code per il pane.",
+      "game": "Quanto serve e quanto c'è: grano, treni e città.",
+      "concepts": [
+        "guerra",
+        "grano",
+        "treni",
+        "code per il pane",
+        "voci"
+      ],
+      "episodes": [
+        "a3-pane-guerra-ginocchio",
+        "a3-pane-guerra-grano",
+        "a3-pane-guerra-gioielli",
+        "a3-pane-guerra-famiglia",
+        "a3-pane-guerra-ricorda",
+        "a3-pane-guerra-v5"
+      ],
+      "closing": {
+        "did": "Hai deciso come lo Stato usava grano e treni in cinque stagioni di guerra.",
+        "fact": "Nella guerra le città restarono senza pane anche se il grano non mancava del tutto: contavano i trasporti e i prezzi fissati. Le code per il pane precedettero le giornate di febbraio.",
+        "simulation": "Le persone e i numeri sono simulazione. Le scelte non hanno cambiato la storia."
+      }
+    },
+    {
+      "id": "otto-giorni",
+      "question": "Chi fa davvero una rivoluzione?",
+      "summary": "Le code diventano un corteo.",
+      "game": "La coda che si scioglie in corteo e il soldato che non spara.",
+      "concepts": [
+        "8 marzo 1917",
+        "soldato che non spara",
+        "Comitato della Duma",
+        "soviet",
+        "abdicazione"
+      ],
+      "episodes": [
+        "a3-otto-giorni-donna",
+        "a3-otto-giorni-coda",
+        "a3-otto-giorni-soldato",
+        "a3-otto-giorni-treno",
+        "a3-otto-giorni-ricorda",
+        "a3-otto-giorni-v6",
+        "a3-otto-giorni-confronto"
+      ],
+      "closing": {
+        "did": "Hai guidato il passaggio dalla coda per il pane alla fine dello zar.",
+        "fact": "Fra l'8 e il 16 marzo 1917 una protesta per il pane diventò una rivoluzione quando i soldati si rifiutarono di sparare. Lo zar abdicò. Al Palazzo di Tauride nacquero il Comitato provvisorio della Duma e il soviet di Pietrogrado.",
+        "simulation": "I giorni, i personaggi e le scelte sono simulazione."
+      }
+    }
+  ],
+  "editorial": {
+    "canone": "games/laika/canone.json",
+    "schede": "docs/laika/atti/atto-3.md"
+  }
+}

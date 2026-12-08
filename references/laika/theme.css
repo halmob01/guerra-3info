@@ -1,0 +1,499 @@
+/* Player LAIKA: stessa identità della home (docs/laika/BRAND-DESIGN.md §5 e §5ter).
+   Scena grande a tutta larghezza, lastra scura con didascalia e indicatori, titolo su fascia nera,
+   testo su una colonna di lettura. Il rosso è un piano e un segnale, mai una sfumatura.
+   Questo file lavora solo sul DOM generico del player: nessuna regola del gioco sta qui. */
+@font-face{font-family:"Propaganda";src:url("./fonts/propaganda.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-ext-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PT Serif";src:url("./fonts/pt-serif-latin-ext-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"PT Mono";src:url("./fonts/pt-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"PT Mono";src:url("./fonts/pt-mono-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+ --paper:#ece3cf;--paper2:#e0d5bd;--foglio:#f5efe1;--ink:#1d1b17;--slab:#201e1b;--slab2:#3a3630;
+ --concrete:#a09684;--mute:#5d5649;--line:#c4b9a3;--red:#cf2a1f;--on-slab:#ece3cf;
+ --accent:var(--red);--highlight:#ece3cf;
+ --display:"Propaganda","Arial Narrow",Impact,sans-serif;
+ --sans:"PT Serif",Georgia,"Times New Roman",serif;
+ --serif:"PT Serif",Georgia,"Times New Roman",serif;
+ --mono:"PT Mono",ui-monospace,Menlo,monospace;
+ --gut:clamp(16px,4vw,64px);
+ font-family:var(--serif);color:var(--ink);background:var(--paper);line-height:1.55
+}
+body{background:var(--paper);font-size:1.0625rem;overflow-x:hidden}
+a{color:inherit}
+:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button{border-radius:0}
+
+/* Testata come la home: marchio, riga di protocollo, nessun menu delle demo. */
+header{display:flex;align-items:center;gap:1.25rem;min-height:68px;padding:0 var(--gut);border-bottom:1px solid var(--line);font-size:1rem}
+#home-link{font-family:var(--display);font-size:34px;line-height:1;letter-spacing:.02em;text-decoration:none;color:var(--ink);padding:.5rem 0}
+#home-link:hover{color:var(--red)}
+#game-title{display:none}
+header::after{content:"Sezione storica · Prot. n. 1700/1991";font-family:var(--mono);font-size:.8rem;color:var(--mute);padding-left:1.25rem;border-left:1px solid var(--line)}
+main{max-width:none;margin:0;padding:0}
+[data-standalone] #packs{display:none}
+#notice:empty{display:none}
+#notice:not(:empty){margin:0;max-width:none;padding:14px var(--gut);background:var(--on-slab);color:var(--ink);font-family:var(--mono);font-size:.85rem}
+
+/* Scena grande; quando lo schermo è basso si taglia il cielo. */
+#workspace{display:block;margin:0}
+.visual-column{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:0 var(--gut);background:var(--slab);color:var(--on-slab)}
+#stage{grid-column:1/-1;position:relative;margin:0 calc(var(--gut) * -1);border:0;border-radius:0;box-shadow:none;background:var(--paper);overflow:hidden;height:min(56.25vw,80vh)}
+/* Allineata in basso: l'azione sta a terra, si taglia solo il cielo. */
+#stage svg{position:absolute;left:0;bottom:0;width:100%;height:auto}
+#stage[data-motion=paused]{outline:0;box-shadow:inset 0 -4px 0 var(--red)}
+
+/* Lastra scura: didascalia e comandi a sinistra, indicatori come le date della home a destra. */
+#caption{grid-column:1/8;grid-row:3;margin:0;padding:24px 0 8px;min-height:0;max-width:62ch;font-size:1.02rem;line-height:1.45;color:var(--on-slab)}
+.motion-controls{grid-column:1/8;grid-row:4;align-self:start;gap:1.6rem;padding:0 0 24px}
+.motion-controls button{min-height:36px;padding:0;border:0;background:none;color:var(--concrete);font-family:var(--mono);font-size:.8rem;text-decoration:underline;text-underline-offset:4px}
+.motion-controls button:hover,.motion-controls button[aria-pressed=true]{background:none;color:var(--on-slab)}
+.motion-controls button:disabled{opacity:.45}
+#metrics{grid-column:8/13;grid-row:2/5;display:flex;flex-wrap:wrap;align-content:stretch;margin:0 calc(var(--gut) * -1) 0 0}
+#metrics .eyebrow{flex:0 0 100%;max-width:none;margin:0;padding:18px 0 0 20px;border-left:1px solid var(--slab2);font-family:var(--mono);font-size:.72rem;font-weight:400;letter-spacing:.06em;color:var(--concrete)}
+.metric{flex:1 1 0;margin:0;padding:14px 20px 22px;border-left:1px solid var(--slab2);display:grid;align-content:start;gap:10px}
+.metric>span{display:grid;gap:8px;font-size:inherit}
+.metric>span>span{order:2;font-family:var(--mono);font-size:.72rem;line-height:1.35;color:var(--concrete)}
+.metric>span>b{order:1;font-family:var(--display);font-weight:400;font-size:clamp(34px,3.6vw,56px);line-height:.9;color:var(--on-slab)}
+.meter{height:4px;background:var(--slab2)}
+.meter i{background:var(--red)}
+
+/* Pannello: etichetta e titolo in una colonna a sinistra, testo e gioco su una colonna di lettura a destra.
+   Colonna flottante, non griglia: un testo lungo a destra non sposta il titolo a sinistra. */
+#panel{display:flow-root;padding:clamp(40px,5vw,80px) var(--gut) clamp(32px,4vw,56px)}
+#panel>.eyebrow,#panel>.episode-context,#panel>h1{float:left;clear:left;max-width:calc(33.3% - 24px)}
+#panel>:not(.eyebrow):not(.episode-context):not(h1){margin-left:41.6%}
+#panel>.eyebrow{margin:0;font-family:var(--mono);font-size:.78rem;font-weight:400;letter-spacing:.06em;color:var(--mute)}
+#panel>.episode-context{margin:12px 0 0;padding-left:.7rem;border-left:3px solid var(--red);font-family:var(--mono);font-size:.82rem;font-weight:400;color:var(--ink)}
+#panel>h1{margin:22px 0 24px;padding:.12em .22em .06em;background:var(--ink);color:var(--paper);font-family:var(--sans);font-weight:700;font-size:clamp(2rem,3.3vw,3.6rem);line-height:.98;letter-spacing:-.005em;text-transform:uppercase;overflow-wrap:anywhere}
+#panel .lead{margin:0;max-width:62ch;font-size:1.2rem;line-height:1.55}
+
+/* Scelte come gli articoli della home: righe con il quadrato rosso. */
+#interaction{margin:28px 0 0;gap:0}
+#interaction>p:not(.lead){margin:0 0 14px;font-family:var(--mono);font-size:.82rem;color:var(--mute)}
+#interaction>p.lead{margin:0 0 22px}
+#interaction button[data-choice],#interaction button[data-answer],#interaction button[data-role]{position:relative;width:100%;min-height:58px;margin:0;padding:18px 12px 18px 38px;border:0;border-top:1px solid var(--line);background:none;font-size:1.08rem;line-height:1.35}
+#interaction button[data-choice]::before,#interaction button[data-answer]::before,#interaction button[data-role]::before{content:"";position:absolute;left:0;top:24px;width:14px;height:14px;background:var(--red)}
+#interaction button[data-choice]:hover,#interaction button[data-answer]:hover,#interaction button[data-role]:hover{background:var(--paper2)}
+#interaction button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#interaction h2{margin:0 0 16px;font-size:1.35rem;line-height:1.25}
+
+/* Documenti: fogli di carta chiara, provenienza in monospazio. */
+#interaction button[data-source]{width:100%;min-height:52px;margin:10px 0 0;padding:14px 18px;border:0;border-left:4px solid var(--ink);background:var(--paper2);font-weight:700}
+#interaction button[data-source][aria-expanded=true]{border-left-color:var(--red)}
+.source{margin:0;padding:22px 24px;border:1px solid var(--line);border-top:0;border-left:4px solid var(--red);background:var(--foglio)}
+.source p{margin:0;font-size:1.04rem}
+.source small{display:block;margin-top:14px;font-family:var(--mono);font-size:.76rem;line-height:1.45;color:var(--mute)}
+
+/* Allocazione: numeri grandi su una riga di base. */
+#interaction form{display:grid;gap:4px}
+#interaction label{margin:10px 0;font-weight:700}
+#interaction input[type=number]{max-width:7ch;margin-top:6px;padding:4px 0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;font-family:var(--sans);font-weight:700;font-size:2rem}
+#interaction form button{justify-self:start;min-height:52px;margin-top:18px;padding:0 1.4rem;border:0;background:var(--ink);color:var(--paper);font-weight:700}
+#interaction form button:hover{background:var(--red)}
+#interaction output,#interaction .total{font-family:var(--mono);font-size:.85rem}
+
+/* Esito su lastra scura. */
+.outcome{margin:28px 0 0;padding:26px 28px;border:0;background:var(--slab);color:var(--on-slab)}
+.outcome::before{content:"Esito della simulazione";display:block;margin-bottom:12px;font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;color:var(--concrete)}
+#panel[data-type=assessment] .outcome::before{content:"La risposta"}
+.outcome p{margin:8px 0 0;max-width:62ch}
+.outcome p:first-of-type{margin-top:0;font-size:1.1rem}
+.outcome p+p{font-family:var(--mono);font-size:.82rem;color:var(--on-slab)}
+
+/* Pulsanti principali come la CTA della home. */
+#panel button{min-height:46px;border:1px solid var(--ink);background:none}
+#panel button.primary,#panel button[data-action=advance]{min-height:52px;margin-top:26px;padding:0 1.4rem;border:0;background:var(--ink);color:var(--paper);font-weight:700;font-size:1.05rem}
+#panel button.primary:hover{background:var(--red)}
+#panel button:disabled{opacity:.35}
+
+/* Racconto a card: un paragrafo per card, barre di avanzamento come nei prologhi. */
+.cards{display:grid;gap:16px;align-content:start}
+.card-count{margin:0;font-family:var(--mono);font-size:.76rem;color:var(--mute)}
+#panel .card-text{min-height:6.5em;font-size:clamp(1.3rem,1.9vw,1.65rem);line-height:1.38;max-width:36ch}
+.card-text:focus{outline:0}
+.card-bar{display:flex;gap:4px}
+.card-bar i{flex:1;height:6px;background:var(--line)}
+.card-bar i.done{background:var(--ink)}
+.card-bar i.now{background:var(--red)}
+.card-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.card-nav button{margin-top:6px!important}
+#panel .card-nav button[data-card=prev]{min-height:52px;padding:0 1.2rem;margin-top:6px}
+
+/* Partita a turni: l'anno in grande, i posti come timbri rossi sulla scena, rischi e scelte come gli articoli. */
+.turn-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin:0 0 18px}
+.turn-year{font-family:var(--display);font-size:clamp(44px,5vw,72px);line-height:.85;color:var(--ink)}
+.turn-count{font-family:var(--mono);font-size:.78rem;color:var(--mute)}
+.card-kind{margin:0;padding-left:.6rem;border-left:3px solid var(--concrete);font-family:var(--mono);font-size:.74rem;color:var(--mute)}
+.card-kind[data-kind=documented],.card-kind[data-kind=source]{border-left-color:var(--red)}
+.card-title{margin:0;font-family:var(--sans);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.02em}
+.turn-pool{margin:0;font-family:var(--mono);font-size:.82rem;color:var(--ink)}
+.turn-tokens{display:flex;gap:6px;margin:8px 0 14px}
+.turn-tokens i{width:22px;height:22px;border:2px solid var(--ink);background:none}
+.turn-tokens i.used{background:var(--ink)}
+.turn-places{border-bottom:1px solid var(--line)}
+.turn-place{grid-template-columns:1fr 48px 3ch 48px;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.turn-place strong{display:block;font-size:1.05rem}
+.turn-place span{font-family:var(--mono);font-size:.76rem;color:var(--mute);margin-top:4px}
+.turn-place b{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1}
+#panel .turn-place button{width:48px;min-height:48px;padding:0;text-align:center;font-size:1.4rem;font-weight:700;border:2px solid var(--ink);background:none}
+#panel .turn-place button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.turn-risk{margin:16px 0 0;padding:14px 18px;background:var(--paper2);font-family:var(--mono);font-size:.8rem;line-height:1.5}
+.turn-risk p{margin:0}.turn-risk p+p{margin-top:6px}
+.turn-warning{padding-left:20px;position:relative}
+.turn-warning::before{content:"";position:absolute;left:0;top:.35em;width:10px;height:10px;background:var(--red)}
+.turn-preview{margin:16px 0 0;padding-left:.7rem;border-left:3px solid var(--red);font-family:var(--mono);font-size:.82rem}
+.turn-who{margin:0 0 10px;font-family:var(--mono);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.turn-changes{margin:12px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:.82rem}
+.turn-changes li+li{margin-top:4px}
+.turn-crisis{font-weight:700}
+#interaction button[data-turn-choice]{position:relative;width:100%;min-height:58px;margin:0;padding:18px 12px 18px 38px;border:0;border-top:1px solid var(--line);background:none;font-size:1.08rem;line-height:1.35;text-align:left}
+#interaction button[data-turn-choice]::before{content:"";position:absolute;left:0;top:24px;width:14px;height:14px;background:var(--red)}
+#interaction button[data-turn-choice]:hover{background:var(--paper2)}
+/* Gestione: persone, posti, lavori lunghi, granaio, fiera */
+.turn-workers{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 18px}
+#panel .turn-workers button{min-height:76px;padding:10px 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-family:var(--sans,inherit)}
+#panel .turn-workers button strong{font-size:1.02rem}
+#panel .turn-workers button small{font-family:var(--mono);font-size:.72rem;color:var(--mute)}
+#panel .turn-workers button[aria-pressed=true]{background:var(--ink);color:var(--paper);outline:0}
+#panel .turn-workers button[aria-pressed=true] small{color:var(--paper)}
+.turn-dots{color:var(--red);letter-spacing:2px;font-size:.9rem}
+#panel .turn-target{position:relative;padding:14px 0 14px 30px;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:1rem;opacity:1}
+#panel .turn-target::before{content:"";position:absolute;left:4px;top:19px;width:12px;height:12px;border:2px solid var(--ink)}
+#panel .turn-target:disabled{opacity:1;color:var(--ink);cursor:default}
+#panel .turn-target:not(:disabled):hover{background:var(--paper2)}
+#panel .turn-target:not(:disabled)::before{background:var(--red);border-color:var(--red)}
+#panel .turn-target strong{font-size:1.05rem}
+#panel .turn-target span{font-family:var(--mono);font-size:.76rem;color:var(--mute);line-height:1.45}
+#panel .turn-target .turn-there{font-family:var(--mono);font-size:.78rem;color:var(--ink)}
+#panel .turn-target.project strong::after{content:"  lavoro lungo";font-family:var(--mono);font-size:.66rem;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.turn-progress{height:8px;margin-top:6px;background:var(--paper2);max-width:320px}.turn-progress i{background:#c8302a55}.turn-progress i.done{background:var(--red)}
+.turn-reserve{margin:18px 0 0;padding:16px 18px;border:0;background:var(--slab);color:var(--paper)}
+.turn-reserve strong{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.turn-reserve p{margin:6px 0 0;font-size:.92rem;line-height:1.45;max-width:none}
+.turn-reserve-ctl b{font-family:var(--display);font-weight:400;font-size:2.4rem;line-height:1}
+#panel .turn-reserve-ctl button{width:48px;min-height:48px;padding:0;text-align:center;font-size:1.4rem;font-weight:700;border:2px solid var(--paper);background:none;color:var(--paper)}
+#panel .turn-reserve-ctl button:disabled{opacity:.35}
+.turn-reserve .turn-warning::before{background:var(--red)}
+.turn-built{font-weight:700}.turn-built::before{content:"■ ";color:var(--red)}
+#panel .turn-market button{min-height:60px;padding:12px 14px 12px 38px;position:relative;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:1.02rem}
+#panel .turn-market button::before{content:"";position:absolute;left:4px;top:18px;width:14px;height:14px;background:var(--red)}
+#panel .turn-market button:disabled::before{background:var(--line)}
+#panel .turn-market button span,#panel .turn-market button small{font-family:var(--mono);font-size:.76rem;color:var(--mute)}
+.turn-overlay .turn-stamp{border:3px solid var(--paper);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 6px 18px #1b1c1c33}
+.turn-overlay .turn-stamp.work{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.turn-overlay button{font-family:var(--sans)!important;font-weight:700;font-size:17px!important;padding:0 12px!important;white-space:nowrap}
+.turn-overlay button.project{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.turn-overlay button:disabled{background:var(--paper)!important;color:var(--ink);border-color:var(--ink);opacity:.85!important;box-shadow:none}
+.turn-overlay button{min-width:52px;min-height:52px;border:3px solid var(--paper);border-radius:0;background:var(--red);color:var(--paper);font-family:var(--display);font-size:26px;line-height:1;box-shadow:0 6px 18px #1b1c1c33}
+.turn-overlay button:disabled{background:var(--slab);opacity:.9}
+.turn-overlay button:hover:not(:disabled){background:var(--ink)}
+
+/* Diario: una voce per decisione */
+.journal-entry>p{margin:6px 0 0}
+.journal-changes{margin:8px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:.8rem;color:var(--mute)}
+.journal-changes li+li{margin-top:2px}
+
+/* Riepilogo, diario e strumenti: registro e piede della home. */
+#summary{max-width:none;padding:clamp(40px,5vw,80px) var(--gut)}
+#summary h1{font-family:var(--sans);font-weight:700;text-transform:uppercase;letter-spacing:-.005em;width:fit-content;padding:.12em .22em .06em;background:var(--ink);color:var(--paper)}
+#summary article{border-bottom:1px solid var(--line)}
+#journal{padding:0 var(--gut)}
+#journal details{border-top:1px solid var(--line);padding:18px 0}
+#journal summary{font-family:var(--mono);font-size:.82rem;font-weight:400;letter-spacing:.04em;text-transform:uppercase}
+.journal-entry{padding:14px 0;border-bottom:1px solid var(--line)}
+.journal-entry p{margin:6px 0 0;font-size:.98rem}
+#tools{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;align-items:center;margin:0;padding:24px var(--gut) 8px;border-top:1px solid var(--line)}
+#tools button,#tools .import{min-height:40px;padding:0;border:0;background:none;font-family:var(--mono);font-size:.8rem;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+#tools button:hover,#tools .import:hover{background:none;color:var(--red)}
+#tools .import input{display:block;margin-top:4px;font-family:var(--mono);font-size:.72rem;text-decoration:none}
+.privacy{max-width:none;margin:0;padding:8px var(--gut) 40px;font-family:var(--mono);font-size:.74rem;color:var(--mute)}
+
+/* Telefono e tablet: la scena non si rimpicciolisce, si ingrandisce e si centra sull'azione
+   (come il hero della home). Centro e zoom arrivano dalla scheda scena ("telefono"). */
+@media (max-width:980px){
+ header{flex-direction:row}
+ header::after{display:none}
+ .visual-column{display:grid;grid-template-columns:minmax(0,1fr)}
+ #stage{order:0;aspect-ratio:auto;height:min(calc(100vw * var(--stage-zoom,1.4) * 9 / 16),58vh);max-height:none}
+ #stage svg{width:calc(100% * var(--stage-zoom,1.4));left:clamp(calc(100% - 100% * var(--stage-zoom,1.4)),calc(50% - var(--stage-center,.5) * 100% * var(--stage-zoom,1.4)),0%)}
+ #metrics{order:1;grid-column:1/-1;grid-row:auto;margin:0 calc(var(--gut) * -1);border-top:1px solid var(--slab2)}
+ #metrics .eyebrow{padding:12px var(--gut) 0;border-left:0}
+ .metric{padding:8px 12px 16px var(--gut);border-left:0}
+ .metric+.metric{border-left:1px solid var(--slab2);padding-left:14px}
+ .metric>span>b{font-size:34px}
+ #caption{order:2;grid-column:1/-1;grid-row:auto;padding:16px 0 4px;border-top:1px solid var(--slab2);font-size:.98rem}
+ .motion-controls{order:3;grid-column:1/-1;grid-row:auto;padding-bottom:16px}
+ #panel{padding:28px var(--gut) 32px}
+ #panel>.eyebrow,#panel>.episode-context,#panel>h1{float:none;max-width:100%}
+ #panel>:not(.eyebrow):not(.episode-context):not(h1){margin-left:0}
+ #panel>h1{width:fit-content;margin:16px 0 22px;font-size:clamp(1.9rem,8vw,2.6rem)}
+ #panel .lead{font-size:1.1rem}
+ #panel .card-text{min-height:7em;font-size:1.28rem}
+}
+@media (max-width:560px){
+ #home-link{font-size:30px}
+ .motion-controls{gap:1.1rem}
+ #interaction button[data-choice],#interaction button[data-answer],#interaction button[data-role]{font-size:1.02rem}
+}
+@media (prefers-reduced-motion:reduce){
+ #panel>*,#scene-title,.lead,#interaction,.outcome{animation:none}
+}
+
+@media (max-width:640px){.turn-overlay button{min-width:0;min-height:28px;font-size:11px!important;padding:0 6px!important;border-width:2px}.turn-overlay button::after{content:"";position:absolute;inset:-8px -4px}.turn-overlay .turn-stamp{font-size:9px;padding:1px 5px;border-width:2px}
+ .turn-workers{grid-template-columns:1fr 1fr;gap:8px}#panel .turn-workers button{min-height:64px}}
+.turn-steps{margin:14px 0 0;padding:0;list-style:none;font-family:var(--mono);font-size:.8rem;border-top:1px solid #ffffff33}
+.turn-steps li{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid #ffffff22}.turn-steps b{font-weight:400;text-align:right}
+/* Nel corso il progresso resta nel browser: niente esporta/importa, niente backup e niente nota sul file. */
+#export,#raw,#tools .import,.privacy{display:none}
+
+/* Obiettivo dell'unità: una riga sempre accanto alla scena. */
+.visual-column .goal{grid-column:1/8;grid-row:2;margin:20px 0 0;padding:0;font-family:var(--sans);font-weight:700;font-size:1.08rem;line-height:1.35;color:var(--on-slab)}
+/* Verso dell'indicatore: a parole, il colore della barra lo conferma. */
+.metric-dir{order:3;font-family:var(--mono);font-size:.68rem;line-height:1.3;color:var(--concrete)}
+.metric[data-ok=true] .meter i{background:var(--on-slab)}
+.metric[data-ok=false] .meter i{background:var(--red)}
+.metric[data-ok=mid] .meter i{background:var(--concrete)}
+/* Barra dei passi dell'anno */
+.turn-steps-bar{display:flex;gap:4px;margin:0 0 20px;padding:0;list-style:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.02em;color:var(--mute)}
+.turn-steps-bar li{flex:1 1 0;padding-top:8px;border-top:4px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.turn-steps-bar li.done{border-color:var(--ink)}
+.turn-steps-bar li.now{border-color:var(--red);color:var(--ink);font-weight:700}
+/* Persone e posti: forza in parole, obbligo del signore distinto dall'effetto. */
+.turn-force{font-family:var(--mono);font-size:.78rem}
+#panel .turn-workers button[aria-pressed=true] .turn-dots{color:var(--paper)}
+#panel .turn-target .turn-due{display:block;margin-top:2px;color:var(--ink)}
+#panel button.primary:disabled{background:var(--paper2);color:var(--ink);opacity:1;font-weight:400}
+/* Esito: prima il giudizio, poi il perché, i numeri a richiesta. */
+.turn-verdict{margin:0 0 12px;font-family:var(--sans);font-weight:700;font-size:1.35rem;line-height:1.25}
+.turn-verdict[data-tone=bad]{padding-left:22px;position:relative}
+.turn-verdict[data-tone=bad]::before{content:"";position:absolute;left:0;top:.35em;width:12px;height:12px;background:var(--red)}
+.turn-why{margin:0;padding:0 0 0 1.1em;font-size:1rem;line-height:1.45}
+.turn-why li+li{margin-top:6px}
+.turn-numbers{margin-top:16px;border-top:1px solid #ffffff33;padding-top:10px}
+.turn-numbers summary{font-family:var(--mono);font-size:.8rem;cursor:pointer;min-height:44px;display:flex;align-items:center}
+@media (max-width:980px){
+ /* Durante la partita la scena resta in vista mentre si sceglie: scena, obiettivo e indicatori compatti in alto. */
+ #workspace[data-play]:not([data-play=cards]) .visual-column{position:sticky;top:0;z-index:30}
+ #workspace[data-play]:not([data-play=cards]) #stage{height:min(calc(100vw * var(--stage-zoom,1.4) * 9 / 16),36vh)}
+ #workspace[data-play]:not([data-play=cards]) #caption,#workspace[data-play]:not([data-play=cards]) .motion-controls,#workspace[data-play] #metrics .eyebrow{display:none}
+ #workspace[data-play] .metric{padding:6px 8px 8px var(--gut);gap:4px}
+ #workspace[data-play] .metric+.metric{padding-left:8px}
+ #workspace[data-play] .metric>span{gap:2px}
+ #workspace[data-play] .metric>span>b{font-size:22px}
+ #workspace[data-play] .metric>span>span,#workspace[data-play] .metric-dir{font-size:.6rem}
+ .visual-column .goal{order:1;grid-column:1/-1;grid-row:auto;margin:0 calc(var(--gut) * -1);padding:8px var(--gut);border-top:1px solid var(--slab2);font-size:.92rem}
+ #workspace[data-play] .goal{font-size:.84rem;padding:6px var(--gut)}
+ #metrics{order:2}
+ :root:has(#workspace[data-play]:not([data-play=cards])){scroll-padding-top:calc(36vh + 120px)}
+}
+@media (max-width:980px){
+ /* In partita il racconto dell'episodio è già passato: titolo e anno più compatti, si arriva prima alla mossa. */
+ #workspace[data-play] #panel{padding-top:18px}
+ #workspace[data-play] #panel>.episode-context{display:none}
+ #workspace[data-play] #panel>h1{margin:8px 0 12px;font-size:1.5rem}
+ #workspace[data-play] .turn-year{font-size:40px}
+ #workspace[data-play] .turn-label{margin-bottom:10px}
+}
+@media (min-width:981px){
+ /* Sul computer, durante la partita, mappa a sinistra (ferma) e mosse a destra: si vedono insieme. */
+ #workspace[data-play]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr);align-items:start}
+ #workspace[data-play] .visual-column{position:sticky;top:0;grid-template-columns:minmax(0,1fr);max-height:100vh;overflow:auto}
+ #workspace[data-play] #stage{height:auto;aspect-ratio:16/9}
+ #workspace[data-play] .goal,#workspace[data-play] #caption,#workspace[data-play] .motion-controls,#workspace[data-play] #metrics{grid-column:1/-1;grid-row:auto}
+ #workspace[data-play] #metrics{margin:0 calc(var(--gut) * -1)}
+ #workspace[data-play] #metrics .eyebrow,#workspace[data-play] .metric:first-of-type{border-left:0}
+ #workspace[data-play] #caption{display:none}
+ #workspace[data-play] #panel{padding:28px var(--gut) 40px}
+ #workspace[data-play] #panel>.eyebrow,#workspace[data-play] #panel>.episode-context,#workspace[data-play] #panel>h1{float:none;max-width:100%}
+ #workspace[data-play] #panel>:not(.eyebrow):not(.episode-context):not(h1){margin-left:0}
+ #workspace[data-play] #panel>h1{font-size:2rem;margin:12px 0 16px;width:fit-content}
+}
+
+/* ======================================================================
+   Carta stampata (25 ottobre 2026). Riferimenti del docente: la prima pagina
+   delle «Izvestija» del 27 ottobre 1917 e le etichette di fiammiferi degli anni
+   Sessanta. Crema, nero, un solo rosso; titoli condensati, testo da giornale,
+   numeri come timbri; dettagli di stampa: doppio filetto, registro sfasato,
+   timbri, ritagli, piccolo testo di servizio sui bordi.
+   ====================================================================== */
+:root{
+ --ease:cubic-bezier(.16,1,.3,1);
+ --grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+ --retino:radial-gradient(circle at 1px 1px,#ffffff14 1px,transparent 1.4px) 0 0/6px 6px;
+}
+body{background:var(--paper) var(--grana);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+::selection{background:var(--red);color:var(--foglio)}
+
+/* Testata da giornale: marchio, doppio filetto (spesso + sottile), riga di servizio. */
+header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--ink),inset 0 -5px 0 var(--paper),inset 0 -8px 0 var(--ink)}
+header::after{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);border-left:1px solid var(--ink)}
+#home-link{letter-spacing:.04em}
+
+/* Lastre scure: retino tipografico appena visibile, come la stampa a mezzatinta. */
+.visual-column,.outcome,.turn-reserve{background:var(--slab) var(--retino)}
+
+/* Titolo dell'episodio: fascia nera con il rosso fuori registro dietro, come una stampa a due colori. */
+#panel>h1{font-family:var(--sans);font-weight:600;letter-spacing:.005em;box-shadow:6px 6px 0 var(--red)}
+#panel>.eyebrow{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;font-size:.72rem;color:var(--ink)}
+#panel>.eyebrow::before{content:"№ ";color:var(--red)}
+#panel>.episode-context{font-family:var(--mono);font-size:.78rem}
+#panel .lead,#panel .card-text{font-family:var(--serif)}
+/* Piccolo testo di servizio sul bordo, come sulle etichette dei fiammiferi. */
+#panel{position:relative}
+#panel::after{content:"MOD. 1917-S · FOGLIO DI SIMULAZIONE · NON È UN DOCUMENTO D'EPOCA";position:absolute;top:clamp(40px,5vw,80px);right:10px;writing-mode:vertical-rl;font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;color:var(--mute);opacity:.75;pointer-events:none}
+
+/* Racconto a card: capolettera rosso in Propaganda, colonna di giornale. */
+#panel .card-text::first-letter{float:left;margin:.06em .12em 0 0;font-family:var(--sans);font-weight:700;font-size:3.3em;line-height:.8;color:var(--red)}
+.card-kind{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;border-left:0;padding:2px 6px;border:1px solid currentColor;width:fit-content}
+.card-kind[data-kind=documented]{color:var(--ink)}
+.card-kind[data-kind=simulation]{color:var(--red)}
+.card-title{font-family:var(--sans);font-weight:600;font-size:1.25rem;letter-spacing:.01em}
+
+/* Pulsanti: blocco nero, maiuscolo condensato, freccia; il rosso entra da sinistra. */
+#panel button.primary,#panel button[data-action=advance],#interaction form button{position:relative;overflow:hidden;font-family:var(--sans);font-weight:600;text-transform:uppercase;letter-spacing:.06em;background:linear-gradient(var(--red),var(--red)) 0 0/0% 100% no-repeat var(--ink);transition:background-size .4s var(--ease),transform .15s var(--ease)}
+#panel button.primary:not(:disabled)::after,#panel button[data-action=advance]::after{content:"→";margin-left:.7em;display:inline-block;transition:transform .4s var(--ease)}
+#panel button.primary:hover:not(:disabled),#panel button[data-action=advance]:hover,#interaction form button:hover{background-size:100% 100%}
+#panel button.primary:hover:not(:disabled)::after,#panel button[data-action=advance]:hover::after{transform:translateX(5px)}
+#panel button.primary:active:not(:disabled),#panel button[data-action=advance]:active{transform:scale(.98)}
+#panel button.primary:disabled{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:.85rem;border:1px dashed var(--mute);background:transparent}
+
+/* Barra dei passi: numerati come le serie di etichette. */
+.turn-steps-bar{counter-reset:passo}
+.turn-steps-bar li{counter-increment:passo;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.66rem}
+.turn-steps-bar li::before{content:counter(passo,decimal-leading-zero)" ";color:var(--mute)}
+.turn-steps-bar li.now::before{color:var(--red)}
+.turn-year{letter-spacing:.02em}
+.turn-count{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem}
+
+/* Persone come etichette: doppio bordo, nome condensato, forza in quadrati rossi. */
+#panel .turn-workers button{background:var(--foglio);box-shadow:inset 0 0 0 3px var(--foglio),inset 0 0 0 4px var(--ink);text-align:left;transition:transform .15s var(--ease),background-color .2s}
+#panel .turn-workers button strong{font-family:var(--sans);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+#panel .turn-workers button:active{transform:scale(.97)}
+#panel .turn-workers button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 4px var(--foglio),5px 5px 0 var(--red)}
+.turn-dots{font-size:0;letter-spacing:0}
+.turn-dots::before{content:"";display:inline-block;vertical-align:-1px;width:calc(var(--n,1) * 12px);height:9px;background:repeating-linear-gradient(90deg,var(--red) 0 9px,transparent 9px 12px)}
+#panel .turn-workers button[aria-pressed=true] .turn-dots::before{background:repeating-linear-gradient(90deg,var(--foglio) 0 9px,transparent 9px 12px)}
+.turn-force{font-family:var(--mono);font-size:.74rem}
+#panel .turn-target strong,#panel .turn-market button strong{font-family:var(--sans);font-weight:600;letter-spacing:.01em}
+#panel .turn-target span{font-family:var(--mono)}
+
+/* Indicatori come le tabelline delle etichette: numeri tondi, barra a dieci tacche. */
+.meter{position:relative;height:7px;background:var(--slab2)}
+.meter i{display:block;height:100%}
+.meter::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),var(--slab) calc(10% - 3px) 10%)}
+.metric>span>span{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.64rem}
+.metric-dir{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.6rem}
+.visual-column .goal{font-family:var(--sans);font-weight:600;letter-spacing:.01em}
+
+/* Esito: il timbro dell'anno, inchiostrato e storto; poi la frase e il perché. */
+.outcome::before{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+.turn-stamp-verdict{display:inline-block;margin:2px 0 16px;padding:.16em .5em .1em;border:3px solid currentColor;outline:1px solid currentColor;outline-offset:3px;font-family:var(--sans);font-weight:600;font-size:clamp(1.6rem,4vw,2.2rem);line-height:1;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-3deg);transform-origin:left center;animation:timbro .45s var(--ease) both}
+.turn-stamp-verdict[data-tone=good]{color:var(--on-slab)}
+.turn-stamp-verdict[data-tone=neutral]{color:var(--concrete)}
+.turn-stamp-verdict[data-tone=bad]{color:#ff5a4c}
+@keyframes timbro{0%{transform:rotate(-3deg) scale(1.6);opacity:0}60%{opacity:1}100%{transform:rotate(-3deg) scale(1)}}
+.outcome p.turn-verdict{margin:0 0 10px;font-family:var(--serif);font-weight:700;font-size:1.25rem;line-height:1.3;color:var(--on-slab)}
+.turn-verdict[data-tone=bad]{padding-left:0}.turn-verdict[data-tone=bad]::before{display:none}
+.turn-why{font-family:var(--serif)}
+.turn-why li::marker{color:var(--red)}
+.turn-numbers summary{font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.turn-numbers summary::marker{color:var(--red)}
+
+/* «Si dice in giro»: un ritaglio di carta, storto, fermato con un pezzo di nastro rosso; bordo strappato in basso. */
+.turn-preview{position:relative;max-width:30rem;margin:30px 0 8px 6px;padding:22px 22px 30px;border:0;background:var(--foglio) var(--grana);color:var(--ink);transform:rotate(-1.2deg);box-shadow:0 1px 0 #0000000d,0 10px 22px -12px #3b2a1466;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 9px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 9px repeat-x;animation:ritaglio .6s var(--ease) .15s both}
+.turn-preview::before{content:"";position:absolute;top:-6px;left:28px;width:78px;height:20px;background:var(--red);opacity:.88;transform:rotate(-6deg)}
+.turn-preview-k{margin:0 0 8px;font-family:var(--sans);font-weight:600;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.turn-preview-k::after{content:"";display:block;height:0;margin-top:6px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding-top:2px}
+.turn-preview-t{margin:0;font-family:var(--serif);font-style:italic;font-size:1.12rem;line-height:1.45}
+.turn-preview-t::before{content:"— "}
+@keyframes ritaglio{from{opacity:0;transform:rotate(2deg) translateY(10px)}to{opacity:1;transform:rotate(-1.2deg)}}
+
+/* Chi bussa: l'intestazione come una scheda d'archivio. */
+.turn-who{font-family:var(--mono);letter-spacing:.1em;color:var(--red)}
+.turn-who::before{content:"■ "}
+
+/* Fonti: fogli con filetto doppio in alto e provenienza come nota a piè di pagina. */
+.source{border-top:0;box-shadow:inset 0 3px 0 var(--ink),inset 0 6px 0 var(--foglio),inset 0 7px 0 var(--ink)}
+.source p{font-family:var(--serif)}
+#interaction button[data-source],#interaction button[data-choice],#interaction button[data-answer],#interaction button[data-role]{font-family:var(--serif)}
+#interaction button[data-source]{font-family:var(--sans);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+
+/* Etichette sulla mappa: cartellini di carta con filetto, il rosso solo per i posti dove si può andare. */
+.turn-overlay button{font-family:var(--sans)!important;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-width:2px}
+.turn-overlay .turn-stamp{font-family:var(--mono)}
+
+@media (prefers-reduced-motion:reduce){
+ .turn-stamp-verdict,.turn-preview{animation:none}
+ #panel button.primary,#panel button[data-action=advance]{transition:none}
+}
+@media (max-width:640px){
+ #panel::after{display:none}
+ .turn-preview{margin-left:2px;margin-right:6px}
+}
+
+/* Tre famiglie sole. Propaganda solo per marchio e numeri (la sua G sembra un 6 e la sua Z un 2: mai per parole da leggere). PT Serif per testi e titoli (grassetto maiuscolo). PT Mono per timbri e date. */
+html{font-synthesis:none}
+.visual-column .goal,.turn-verdict{font-family:var(--serif);font-weight:700;letter-spacing:0}
+#panel>h1,#summary h1,.card-title,.turn-stamp-verdict,#panel button.primary,#panel button[data-action=advance],#interaction form button,.turn-overlay button{font-weight:700}
+
+/* Pagine dell'atto, dell'unità e di chiusura. */
+#panel>.eyebrow-back::before{content:none}
+#panel>.eyebrow-back{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left;letter-spacing:.06em}
+#panel>.eyebrow-back:hover{color:var(--red)}
+#hub{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) var(--gut) 72px}
+.hub-crumb{margin:0 0 12px;font-family:var(--mono);font-size:.8rem;color:var(--mute);letter-spacing:.04em}
+.hub-crumb a{text-underline-offset:4px}
+#hub h1{margin:0 0 8px;padding:0;background:none;color:var(--ink);font-family:var(--sans);font-weight:700;font-size:clamp(1.9rem,6.4vw,3.2rem);line-height:1.04;letter-spacing:.01em;text-transform:uppercase}
+.hub-num{color:var(--red);font-family:var(--display);font-weight:400}
+.hub-period{margin:0 0 16px;font-family:var(--mono);font-size:.85rem;color:var(--mute)}
+.hub-question{margin:18px 0;padding:2px 0 2px 16px;border-left:4px solid var(--red);font-family:var(--serif);font-style:italic;font-size:1.2rem;line-height:1.45;max-width:none}
+.hub-block{margin:30px 0 0}
+.hub-block h2{margin:0 0 10px;padding-top:10px;border-top:1px solid var(--ink);font-family:var(--mono);font-size:.78rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.hub-block p{max-width:62ch}
+.hub-box{padding:14px 16px;background:var(--on-slab);border:1px solid var(--ink)}
+.hub-box p{margin:0;max-width:none}
+.hub-box-k{margin:0 0 4px!important;font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hub-pair{display:grid;gap:12px}
+.hub-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.hub-chip{padding:5px 12px;border:1px solid var(--ink);font-family:var(--mono);font-size:.85rem}
+.hub-note{margin:0;font-family:var(--mono);font-size:.85rem;color:var(--mute)}
+.hub-progress{display:flex;gap:4px;margin:20px 0 6px}
+.hub-progress i{flex:1;height:8px;background:var(--line)}
+.hub-progress i.done{background:var(--ink)}.hub-progress i.current{background:var(--red)}
+.hub-count{margin:0 0 6px;font-family:var(--mono);font-size:.8rem;color:var(--mute)}
+#hub .hub-cta{display:block;width:100%;min-height:56px;margin:22px 0 10px;padding:14px 18px;font-family:var(--sans);font-size:1.1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+#hub .hub-back{display:block;width:100%;min-height:52px;padding:12px 18px;border:2px solid var(--ink);background:none;color:var(--ink);font-family:var(--sans);font-size:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+#hub .hub-back:hover{background:var(--ink);color:var(--paper)}
+.hub-units{list-style:none;margin:24px 0 0;padding:0}
+.hub-unit{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.hub-n{font-family:var(--display);font-size:2.1rem;line-height:1}
+.hub-unit h3{margin:0;font-family:var(--sans);font-weight:700;font-size:1.3rem;line-height:1.1;text-transform:uppercase;letter-spacing:.01em}
+.hub-unit p{margin:4px 0 8px;max-width:60ch}
+.hub-unit .hub-period{margin:4px 0 6px}
+.hub-stamp{display:inline-block;padding:2px 8px;border:2px solid currentColor;font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg)}
+.hub-unit.current{margin:0 -12px;padding:18px 12px;background:var(--on-slab);border-top:3px solid var(--red)}
+.hub-unit.current .hub-stamp{color:var(--red)}
+.hub-unit.later{color:var(--mute)}.hub-unit.later .hub-stamp{border-style:dashed}
+.hub-unit.open{color:var(--ink)}.hub-unit.open .hub-stamp{border-style:solid;color:var(--red)}
+.hub-open{display:inline-block;margin-left:10px;min-height:48px;margin-top:6px;padding:10px 16px;font-family:var(--sans);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hub-seal{display:inline-block;margin:6px 0 16px;padding:4px 14px;border:4px solid var(--red);color:var(--red);font-family:var(--sans);font-weight:700;font-size:1.4rem;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-3deg)}
+@media(min-width:680px){.hub-pair{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){
+ #hub:has(.hub-units){max-width:1180px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:72px;align-items:start}
+ #hub:has(.hub-units)>:not(.hub-units){grid-column:1}
+ #hub:has(.hub-units)>.hub-units{grid-column:2;grid-row:1/9;margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference){.hub-seal{animation:timbro .5s ease-out both}}
+#hub-title:focus{outline:none}
+/* Etichette della mappa sul telefono: il serif è più largo del condensato di prima, quindi più piccole e senza spaziatura. */
+@media (max-width:640px){.turn-overlay button{font-size:10px!important;letter-spacing:0!important;padding:0 5px!important}}
+
+/* Le note tecniche sul salvataggio non fanno parte dell'esperienza narrativa. */
+.privacy{display:none}

@@ -1,0 +1,21 @@
+{
+  "name": "guerra-3info",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "npm run validate && node --test tests/kit.test.js tests/turns.test.js tests/chain.test.js tests/queue.test.js tests/visual.test.js tests/rig.test.js tests/choreography.test.js tests/legacy/*.test.cjs tests/guerra-economy.test.js tests/guerra-i18n.test.js tests/guerra-campaign.test.js",
+    "test:browser": "node tests/browser.cjs",
+    "serve": "python3 -m http.server 4173",
+    "validate": "node scripts/validate-games.js",
+    "create:game": "node scripts/create-game.js",
+    "bottega:importa": "node bottega/strumenti/importa-studi.js",
+    "bottega:verifica": "node bottega/strumenti/importa-studi.js --check",
+    "scena": "node bottega/strumenti/componi.js",
+    "build:home": "node scripts/build-home.js",
+    "test:economy": "node --test tests/guerra-economy.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}
