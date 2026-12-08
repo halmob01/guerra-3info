@@ -110,5 +110,8 @@
   "dilemma.exhaustion.front": "Sostieni il fronte",
   "dilemma.peace": "La guerra è finita. Come gestire il ritorno dei soldati?",
   "dilemma.peace.return": "Smobilitazione rapida",
-  "dilemma.peace.gradual": "Transizione graduale"
+  "dilemma.peace.gradual": "Transizione graduale",
+  "action.maintenance": "Migliora la logistica",
+  "action.tax": "Aumenta le imposte",
+  "action.ration": "Raziona il cibo"
 }

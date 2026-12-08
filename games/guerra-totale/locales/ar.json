@@ -110,5 +110,8 @@
   "dilemma.exhaustion.front": "ادعم الجبهة",
   "dilemma.peace": "انتهت الحرب. كيف ندير عودة الجنود؟",
   "dilemma.peace.return": "تسريح سريع",
-  "dilemma.peace.gradual": "انتقال تدريجي"
+  "dilemma.peace.gradual": "انتقال تدريجي",
+  "action.maintenance": "حسّن الخدمات اللوجستية",
+  "action.tax": "زد الضرائب",
+  "action.ration": "قنّن الغذاء"
 }
