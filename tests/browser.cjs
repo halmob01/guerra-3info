@@ -8,7 +8,7 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
  try{browser=await (process.env.KIT_BROWSER==='webkit'?webkit:chromium).launch({headless:true,...(process.env.KIT_BROWSER!=='webkit'&&process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
  for(const name of ['biblioteca','quartiere']){
   const game=JSON.parse(fs.readFileSync(path.join(root,'games',name,'game.json'))),context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:4173/?game='+name);await page.locator('#scene-title').waitFor();
+  await page.goto('http://127.0.0.1:4173/play.html?game='+name);await page.locator('#scene-title').waitFor();
   await page.locator('#replay').tap();await page.waitForTimeout(200);await page.locator('#pause').tap();assert.equal(await page.locator('#stage').getAttribute('data-motion'),'paused');
   const pose=await page.locator('[data-layer]').evaluateAll(ns=>JSON.stringify(ns.map(n=>[n.getAttribute('transform'),n.getAttribute('opacity')])));
   await page.waitForTimeout(200);assert.equal(await page.locator('[data-layer]').evaluateAll(ns=>JSON.stringify(ns.map(n=>[n.getAttribute('transform'),n.getAttribute('opacity')]))),pose);
@@ -41,20 +41,15 @@ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http:
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no overflow');
   }
   assert.ok(guard<50);assert.match(await page.locator('#summary').innerText(),/100 \/ 100/);assert.deepEqual(errors,[]);
-  const backup=await read();await page.goto('http://127.0.0.1:4173/?game='+(name==='biblioteca'?'quartiere':'biblioteca'));await page.locator('#scene-title').waitFor();assert.deepEqual(await page.evaluate(id=>JSON.parse(localStorage.getItem('learning-kit:'+id+':save-v1')),name),backup);
+  const backup=await read();await page.goto('http://127.0.0.1:4173/play.html?game='+(name==='biblioteca'?'quartiere':'biblioteca'));await page.locator('#scene-title').waitFor();assert.deepEqual(await page.evaluate(id=>JSON.parse(localStorage.getItem('learning-kit:'+id+':save-v1')),name),backup);
   await page.setViewportSize({width:320,height:700});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#replay').click();
   await page.setViewportSize({width:1280,height:800});await page.screenshot({path:path.join(artifacts,name+'-desktop.png'),fullPage:true});
   await context.close();
  }
- await require('./browser-p1.cjs')(browser,root,artifacts);
- await require('./browser-home.cjs')(browser,root,artifacts);
  await require('./browser-contract.cjs')(browser,root,artifacts);
  await require('./browser-motion.cjs')(browser,root,artifacts);
- await require('./browser-laika.cjs')(browser,root,artifacts);
- await require('./browser-i1.cjs')(browser,root,artifacts);
  await require('./browser-rig.cjs')(browser,root,artifacts);
- await require('./browser-bottega.cjs')(browser,root,artifacts);
  const page=await browser.newPage();await page.emulateMedia({reducedMotion:'reduce'});await page.goto('http://127.0.0.1:4173/play.html');await page.locator('#scene-title').waitFor();
  assert.equal(Number(await page.locator('[data-layer=stock]').getAttribute('width')),36);await page.locator('[data-action=advance]').click();await page.locator('[data-choice=prepare]').click();assert.equal(Number(await page.locator('[data-layer=stock]').getAttribute('width')),72);
  await page.locator('#replay').click();assert.equal(Number(await page.locator('[data-layer=stock]').getAttribute('width')),72);

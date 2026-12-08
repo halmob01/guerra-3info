@@ -7,7 +7,7 @@ module.exports=async function(browser,root,artifacts){
  for(const {item,game} of readPacks(root))for(let variant=0;variant<2;variant++){
   const context=await browser.newContext({viewport:{width:variant?1280:390,height:850},reducedMotion:variant?'reduce':'no-preference'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:4173/?game='+encodeURIComponent(item.id));
+  await page.goto('http://127.0.0.1:4173/play.html?game='+encodeURIComponent(item.id));
   // Corsi a unità: si attraversano le pagine dell'atto, dell'unità e di chiusura.
   const hub=async()=>{await page.locator('#hub-title:visible,#scene-title:visible,#summary-title:visible').first().waitFor();let n=0;while(await page.locator('[data-hub=go]:visible').count()&&n++<4){await page.locator('[data-hub=go]:visible').click();await page.locator('#hub-title:visible,#scene-title:visible,#summary-title:visible').first().waitFor();}};
   await hub();await page.locator('#scene-title').waitFor();
