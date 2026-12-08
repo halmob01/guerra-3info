@@ -95,3 +95,7 @@ Dopo il prototipo completare soltanto i gate di rilascio mancanti G5–G8. Nessu
 - https://github.com/halmob01/laika/blob/main/docs/laika/METODO.md
 
 Il piano stabilisce il percorso, non approva automaticamente la specifica o la pubblicazione. Parametri, numero di turni e soglie sono ipotesi da verificare.
+
+## Aggiornamento vincolante — 8 dicembre
+
+[GAMEPLAY.md](GAMEPLAY.md) sostituisce le precedenti ipotesi di durata, turni, economia e lingue: 45–60 minuti, 20 turni, sei livelli, italiano/arabo nativi, riuso Feudo II, due PR. Gli altri gate rimangono validi.
