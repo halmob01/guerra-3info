@@ -113,5 +113,6 @@
   "dilemma.peace.gradual": "Transizione graduale",
   "action.maintenance": "Migliora la logistica",
   "action.tax": "Aumenta le imposte",
-  "action.ration": "Raziona il cibo"
+  "action.ration": "Raziona il cibo",
+  "economicDetails": "Dettagli economici"
 }
