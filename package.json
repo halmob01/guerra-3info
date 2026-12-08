@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "npm run validate && node --test tests/kit.test.js tests/turns.test.js tests/chain.test.js tests/queue.test.js tests/visual.test.js tests/rig.test.js tests/choreography.test.js tests/legacy/*.test.cjs tests/guerra-economy.test.js tests/guerra-i18n.test.js",
+    "test": "npm run validate && node --test tests/kit.test.js tests/turns.test.js tests/chain.test.js tests/queue.test.js tests/visual.test.js tests/rig.test.js tests/choreography.test.js tests/legacy/*.test.cjs tests/guerra-economy.test.js tests/guerra-i18n.test.js tests/guerra-campaign.test.js",
     "test:browser": "node tests/browser.cjs",
     "serve": "python3 -m http.server 4173",
     "validate": "node scripts/validate-games.js",
