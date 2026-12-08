@@ -114,5 +114,12 @@
   "action.maintenance": "Migliora la logistica",
   "action.tax": "Aumenta le imposte",
   "action.ration": "Raziona il cibo",
-  "economicDetails": "Dettagli economici"
+  "economicDetails": "Dettagli economici",
+  "reason.food": "La distribuzione non copre il fabbisogno alimentare: mancano {n} unità.",
+  "reason.front": "Produzione e trasporti non coprono le richieste del fronte: mancano {n} unità.",
+  "reason.civil": "La popolazione riceve meno beni civili del necessario: mancano {n} unità.",
+  "reason.health": "Le strutture sanitarie sostengono il consenso e i soldati.",
+  "reason.project": "Un investimento è stato completato.",
+  "reason.stable": "I fabbisogni di questo turno sono coperti.",
+  "ordersSelected": "Ordini selezionati: {n}/2"
 }
