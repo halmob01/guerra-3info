@@ -38,7 +38,7 @@ export function cycle(state,policy={},context={}){
  const wageRelief=policy.wageRelief??0;if(!nn(wageRelief)||wageRelief>10||wageRelief>l.stock('cash'))throw Error('invalid wage relief');l.take('cash',wageRelief);
  s.pressure=Object.fromEntries(Object.entries({food:foodGap,civil:civilGap,front:frontGap}).map(([id,gap])=>[id,Math.max(0,Math.min(4,(s.pressure?.[id]??0)+(gap>0?1:-1)))]));
  s.organization=clamp(s.organization+Math.floor(a.industry/12)+(policy.negotiate?2:0));
- s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.max(0,s.pressure.food-1)+Math.max(0,s.pressure.civil-1)+reconversionGap+Math.ceil(reintegrationGap/4)-wageRelief-(policy.negotiate?3:0)-2)+(50-s.tension)*0.035));
+ s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.civil-1)/2)+reconversionGap+Math.ceil(reintegrationGap/4)-wageRelief-(policy.negotiate?5:0)-3)+(50-s.tension)*0.035));
  s.consent=clamp(s.consent-(policy.ration?2:0)-(policy.tax?1:0)-Math.ceil((foodGap+frontGap)/5)+Math.floor(health/5));
  s.relations=shift(s.relations,{workers:wageRelief-Math.ceil(foodGap/4),farmers:-Math.ceil(foodGap/5),families:-Math.ceil((foodGap+civilGap)/4),owners:Math.floor(capacity/10)-2,soldiers:-Math.ceil(frontGap/4)+Math.floor(health/5)});
  const rows=l.finish();s.stocks=Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,r.closing]));
