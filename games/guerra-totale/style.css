@@ -338,3 +338,8 @@ header nav{align-items:center}
 .students table{width:100%}
 .students progress{width:90px;margin-inline-start:6px;accent-color:var(--good)}
 .roster summary::before{content:"▸";margin-inline-end:8px}.roster[open] summary::before{content:"▾"}
+/* Messaggi del pannello docenti sempre in vista */
+.teacher-page #status:not(:empty){position:sticky;inset-block-start:0;z-index:4;background:var(--paper);border:2px solid var(--ink);border-inline-start-width:6px;padding:10px 12px;box-shadow:0 4px 10px #25272422}
+.teacher-page #status[data-kind=error]{border-color:var(--red);color:var(--bad)}
+.teacher-page #status[data-kind=ok]{border-color:var(--good)}
+.db-warning{border:2px solid var(--red);background:#9c382d14;padding:10px 12px}

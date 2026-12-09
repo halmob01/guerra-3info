@@ -86,12 +86,13 @@ try {
  // Area docenti con backend simulato (stessi campi di supabase/guerra-classroom.sql e guerra-classroom-roster.sql):
  // classe creata con gli studenti, studenti salvati con chiave personale, schede QR, ingresso studente con la chiave.
  {const ctx=await browser.newContext({viewport:{width:390,height:844}});const d=await ctx.newPage();const errs=[];d.on('pageerror',e=>errs.push(e.message));
-  const future=new Date(Date.now()+864e5).toISOString(),sessions=[],players={};let joined=null;
+  const future=new Date(Date.now()+864e5).toISOString(),sessions=[],players={};let joined=null,oldDatabase=false;
   const uuid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
-  await ctx.route('**/auth/v1/token**',r=>r.fulfill({json:{access_token:'tok'}}));
+  await ctx.route('**/auth/v1/token**',r=>r.fulfill({json:{access_token:'tok',refresh_token:'ref'}}));
   await ctx.route('**/rpc/guerra_activate_owner',r=>r.fulfill({json:{ok:true}}));
   await ctx.route('**/rpc/guerra_teacher',r=>{const {p_op,p_data}=r.request().postDataJSON();
    if(p_op==='list')return r.fulfill({json:{ok:true,sessions}});
+   if(p_op==='add-players'&&oldDatabase)return r.fulfill({status:200,json:{ok:false,error:'invalid-operation'}});
    if(p_op==='create'){const id='s'+(sessions.length+1);sessions.unshift({id,label:p_data.label,code:p_data.code,expires:future,closed:null,enrollmentOpen:true});players[id]=[];return r.fulfill({json:{ok:true,id}});}
    if(p_op==='add-players'){const list=players[p_data.id];let added=0;for(const alias of p_data.aliases)if(!list.some(x=>x.alias===alias)){list.push({player:'p'+list.length,alias,cycle:0,status:'joined',ticket:uuid(list.length+1)});added++;}return r.fulfill({json:{ok:true,added,rows:list}});}
    if(p_op==='board')return r.fulfill({json:{ok:true,rows:players[p_data.id]??[]}});
@@ -117,6 +118,19 @@ try {
   await first.locator('.roster button',{hasText:'Salva studenti'}).click();
   await first.locator('.students tbody tr').nth(12).waitFor();
   assert.ok(await overflow(d)<=2,'overflow pannello docente');
+  // Ricaricando la pagina l'accesso resta e la classe con gli studenti è ancora lì.
+  await d.reload();
+  await d.locator('.session .students tbody tr').nth(12).waitFor();
+  assert.ok(await d.locator('#login').isHidden(),'accesso non ricordato');
+  // Database senza migrazione: avviso visibile e elenco studenti conservato nel modulo.
+  oldDatabase=true;
+  await d.fill('#create input[name=label]','4A');await d.fill('#create textarea','4A-01\n4A-02');
+  await d.locator('#create .primary').click();
+  await d.locator('#status[data-kind=error]').waitFor();
+  assert.match(await d.locator('#status').innerText(),/NON sono stati salvati/);
+  assert.equal(await d.locator('#create textarea').inputValue(),'4A-01\n4A-02','elenco studenti perso');
+  await d.reload();await d.locator('#db-warning').waitFor();
+  oldDatabase=false;
   await d.goto(URL+'?classe=0123456789ABCDEF&codice=3C-01&chiave='+uuid(1));
   assert.equal(await d.locator('.join-form input').inputValue(),'3C-01','codice non precompilato');
   assert.ok(await d.locator('.join-form input').evaluate(n=>n.readOnly),'codice modificabile con la chiave');

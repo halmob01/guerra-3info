@@ -1,4 +1,4 @@
-import {request,rpc} from './classroom.js';
+import {request,rpc as call} from './classroom.js?v=rc12';
 
 // Pannello docente: classi, studenti salvati nel database con QR personale, progressi.
 // Operazioni add-players ed extend: supabase/guerra-classroom-roster.sql.
@@ -18,9 +18,19 @@ const ERRORS={
  'Invalid login credentials':'Email o password non corrette.',
  'Email not confirmed':'Email non ancora confermata: apri il messaggio ricevuto e poi accedi.'
 };
-const say=msg=>{status.textContent=ERRORS[msg]??msg;};
+const say=(msg,kind='info')=>{status.textContent=ERRORS[msg]??msg;status.dataset.kind=msg?kind:'';};
+const fail=err=>say(err.message,'error');
+// Accesso ricordato su questo dispositivo: si conserva il refresh token di Supabase, non la password.
+const AUTH='guerra:teacher-auth';
+let refreshToken=null;
+function keep(auth){token=auth.access_token;refreshToken=auth.refresh_token??refreshToken;try{localStorage.setItem(AUTH,JSON.stringify({refresh_token:refreshToken}));}catch{/* ignorato */}}
+async function renew(){if(!refreshToken)return false;try{keep(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:refreshToken}));return true;}catch{return false;}}
+async function rpc(role,op,data){
+ try{return await call(role,op,data,token);}
+ catch(err){if(/JWT|expired|unauthorized|401/i.test(err.message)&&await renew())return call(role,op,data,token);throw err;}
+}
 function el(tag,txt,parent){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent?.append(e);return e;}
-function btn(txt,fn,parent,cls){const b=el('button',txt,parent);b.type='button';if(cls)b.className=cls;b.onclick=()=>Promise.resolve(fn()).catch(e=>say(e.message));return b;}
+function btn(txt,fn,parent,cls){const b=el('button',txt,parent);b.type='button';if(cls)b.className=cls;b.onclick=()=>Promise.resolve(fn()).catch(fail);return b;}
 function qr(link,label,parent,cell=4){
  const q=globalThis.qrcode(0,'M');q.addData(link);q.make();
  const box=el('div',null,parent);box.className='qr';box.innerHTML=q.createSvgTag(cell,8);
@@ -44,14 +54,14 @@ const prefixOf=label=>String(label).trim().split(/\s+/)[0].replace(/[^\p{L}\p{N}
 const series=(prefix,n,from=1)=>Array.from({length:Math.max(1,Math.min(60,Number(n)||1))},(_,i)=>(prefix.trim()||'S')+'-'+String(i+from).padStart(2,'0')).join('\n');
 
 async function refresh(){
- const {sessions}=await rpc('teacher','list',{},token);
+ const {sessions}=await rpc('teacher','list',{});
  const box=$('sessions');box.replaceChildren();
  if(!sessions.length)el('p','Nessuna classe: creane una qui sopra.',box).className='empty';
  for(const s of sessions)await session(s,box);
 }
 
 async function session(s,parent){
- const f=fields(s),live=isLive(s),row=el('section',null,parent);row.className='session'+(live?'':' is-closed');
+ const f=fields(s),live=isLive(s),row=el('section',null,parent);row.className='session'+(live?'':' is-closed');row.dataset.id=s.id;row.dataset.code=s.code;
  el('h3',s.label,row);
  el('p',live?(f.open?'Attiva':'Attiva, nuove iscrizioni libere sospese')+' · fino al '+date(f.expires):f.closed?'Chiusa':'Scaduta il '+date(f.expires),row).className='session-state';
  const students=el('div',null,row);students.className='students';
@@ -65,7 +75,7 @@ async function session(s,parent){
   btn('Genera codici',()=>{const n=students.querySelectorAll('tbody tr').length;area.value=series(prefixOf(s.label),count.value,n+1);},tools);
   btn('Salva studenti',async()=>{
    const codes=parseCodes(area.value);if(!codes.length)throw Error('Scrivi almeno un codice.');
-   const r=await rpc('teacher','add-players',{id:s.id,aliases:codes},token);
+   const r=await rpc('teacher','add-players',{id:s.id,aliases:codes});
    area.value='';say(r.added+' studenti aggiunti a '+s.label+'.');await roster(s,students,r.rows);
   },tools,'primary-action');
   const share=el('details',null,row);share.className='roster';
@@ -79,19 +89,19 @@ async function session(s,parent){
   const actions=el('div',null,side);actions.className='actions';
   btn('Copia link',async()=>{await navigator.clipboard.writeText(link);say('Link copiato.');},actions);
   btn('QR a schermo intero',()=>wrap.querySelector('.qr').requestFullscreen(),actions);
-  btn(f.open?'Sospendi l’ingresso libero':'Riapri l’ingresso libero',async()=>{await rpc('teacher',f.open?'pause-enrollment':'resume-enrollment',{id:s.id},token);await refresh();},actions);
+  btn(f.open?'Sospendi l’ingresso libero':'Riapri l’ingresso libero',async()=>{await rpc('teacher',f.open?'pause-enrollment':'resume-enrollment',{id:s.id});await refresh();},actions);
  }
  const tools=el('div',null,row);tools.className='actions';
  if(live){
-  btn('Proroga di 30 giorni',async()=>{await rpc('teacher','extend',{id:s.id},token);await refresh();say('Classe prorogata.');},tools);
-  btn('Chiudi classe',async()=>{if(confirm('Chiudere la classe? Gli studenti non potranno più entrare né salvare i progressi.')){await rpc('teacher','close',{id:s.id},token);await refresh();}},tools);
- }else btn('Elimina classe',async()=>{if(confirm('Eliminare la classe, gli studenti e i progressi registrati?')){await rpc('teacher','delete',{id:s.id},token);await refresh();}},tools);
+  btn('Proroga di 30 giorni',async()=>{await rpc('teacher','extend',{id:s.id});await refresh();say('Classe prorogata.');},tools);
+  btn('Chiudi classe',async()=>{if(confirm('Chiudere la classe? Gli studenti non potranno più entrare né salvare i progressi.')){await rpc('teacher','close',{id:s.id});await refresh();}},tools);
+ }else btn('Elimina classe',async()=>{if(confirm('Eliminare la classe, gli studenti e i progressi registrati?')){await rpc('teacher','delete',{id:s.id});await refresh();}},tools);
  await roster(s,students);
 }
 
 // Elenco studenti dal database: codice, avanzamento, scheda con QR personale, rimozione; stampa e CSV.
 async function roster(s,box,rows){
- rows??=(await rpc('teacher','board',{id:s.id},token)).rows;
+ rows??=(await rpc('teacher','board',{id:s.id})).rows;
  rows=[...rows].sort((a,b)=>String(a.alias).localeCompare(String(b.alias),'it',{numeric:true}));
  box.replaceChildren();
  const live=isLive(s);
@@ -107,7 +117,7 @@ async function roster(s,box,rows){
   el('td',STATUS[p.status]??p.status,tr);
   const cell=el('td',null,tr);cell.className='row-actions';
   if(live&&p.ticket)btn('QR',()=>{const big=cell.querySelector('.qr');if(big)big.remove();else qr(classLink(s.code,p),'QR di '+p.alias,cell,3);},cell,'small');
-  btn('Rimuovi',async()=>{if(confirm('Rimuovere '+p.alias+' e i suoi progressi?')){await rpc('teacher','remove-player',{id:s.id,player:p.player},token);await roster(s,box);}},cell,'small');
+  btn('Rimuovi',async()=>{if(confirm('Rimuovere '+p.alias+' e i suoi progressi?')){await rpc('teacher','remove-player',{id:s.id,player:p.player});await roster(s,box);}},cell,'small');
  }
  const cards=el('div',null,box);cards.className='cards';cards.hidden=true;
  const tools=el('div',null,box);tools.className='actions';
@@ -134,37 +144,68 @@ async function roster(s,box,rows){
 }
 addEventListener('afterprint',()=>{document.body.classList.remove('printing');document.querySelectorAll('.print-target').forEach(n=>n.classList.remove('print-target'));});
 
+// Dopo l'accesso: attivazione docente, controllo del database, elenco delle classi.
+async function enter(){
+ await request('/rest/v1/rpc/guerra_activate_owner',{},token).catch(()=>{});
+ await refresh();
+ $('panel').hidden=false;$('login').hidden=true;$('intro').hidden=true;
+ await checkDatabase();
+}
+// La migrazione roster c'è se add-players risponde con un errore di validazione invece di "invalid-operation".
+async function checkDatabase(){
+ const box=$('db-warning');box.hidden=true;
+ const live=[...document.querySelectorAll('.session')].find(n=>!n.classList.contains('is-closed'));
+ if(!live)return;
+ try{await rpc('teacher','add-players',{id:live.dataset.id,aliases:[]});}
+ catch(err){if(err.message==='invalid-operation')box.hidden=false;}
+}
 $('login').onsubmit=async e=>{
  e.preventDefault();
  try{
   const data=Object.fromEntries(new FormData(e.target));
   say('Accesso in corso…');
-  const auth=await request('/auth/v1/token?grant_type=password',data);token=auth.access_token;
-  await request('/rest/v1/rpc/guerra_activate_owner',{},token).catch(()=>{});
-  await refresh();
-  $('panel').hidden=false;$('login').hidden=true;$('intro').hidden=true;say('');
- }catch(err){say(err.message);}
+  keep(await request('/auth/v1/token?grant_type=password',data));
+  await enter();say('');
+ }catch(err){fail(err);}
 };
 $('create').onsubmit=async e=>{
  e.preventDefault();
+ const submit=e.submitter;if(submit)submit.disabled=true;
  try{
-  const form=new FormData(e.target),label=form.get('label'),codes=parseCodes(form.get('students')??'');
+  const form=new FormData(e.target),label=String(form.get('label')).trim(),codes=parseCodes(form.get('students')??'');
   const code=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  const created=await rpc('teacher','create',{label,code,days:30,seed:crypto.getRandomValues(new Uint32Array(1))[0]},token);
+  say('Salvataggio della classe…');
+  const created=await rpc('teacher','create',{label,code,days:30,seed:crypto.getRandomValues(new Uint32Array(1))[0]});
+  justCreated=code;
   let added=0;
   if(codes.length){
-   try{added=(await rpc('teacher','add-players',{id:created.id,aliases:codes},token)).added;}
-   catch(err){justCreated=code;e.target.reset();await refresh();throw err;}
+   try{added=(await rpc('teacher','add-players',{id:created.id,aliases:codes})).added;}
+   catch(err){
+    // La classe è salvata ma gli studenti no: l'elenco resta nel modulo per riprovare.
+    e.target.label.value='';await refresh();
+    throw Error('Classe «'+label+'» salvata, ma gli studenti NON sono stati salvati: '+(ERRORS[err.message]??err.message)+' L’elenco è rimasto nel modulo.');
+   }
   }
-  justCreated=code;openAdd=added?null:code;e.target.reset();await refresh();
-  say(added?'Classe «'+label+'» creata con '+added+' studenti. Stampa le schede con i QR personali.':'Classe «'+label+'» creata. Aggiungi gli studenti dalla scheda della classe.');
-  document.querySelector('.session')?.scrollIntoView({block:'start'});
- }catch(err){say(err.message);}
+  openAdd=added?null:code;e.target.reset();await refresh();
+  // Verifica: rilegge dal database ciò che è stato salvato.
+  const saved=document.querySelector('.session[data-code="'+code+'"]');
+  if(!saved)throw Error('La classe non risulta salvata: riprova o controlla l’accesso.');
+  say(added?'Classe «'+label+'» salvata con '+added+' studenti. Puoi ritrovarla anche da un altro computer.':'Classe «'+label+'» salvata. Aggiungi gli studenti dalla sua scheda.','ok');
+ }catch(err){fail(err);}
+ finally{if(submit)submit.disabled=false;}
 };
 $('generate').onclick=()=>{const f=$('create');f.students.value=series(prefixOf(f.label.value),f.count.value);};
-$('refresh').onclick=()=>refresh().catch(e=>say(e.message));
-$('logout').onclick=()=>{token=null;$('panel').hidden=true;$('login').hidden=false;$('intro').hidden=false;$('sessions').replaceChildren();say('');};
+$('refresh').onclick=()=>refresh().catch(fail);
+$('logout').onclick=()=>{token=null;refreshToken=null;try{localStorage.removeItem(AUTH);}catch{/* ignorato */}$('panel').hidden=true;$('login').hidden=false;$('intro').hidden=false;$('sessions').replaceChildren();say('');};
 $('signup').onclick=async()=>{
  const form=$('login');if(!form.reportValidity())return;
- try{const data=Object.fromEntries(new FormData(form));if(data.password.length<12)throw Error('Usa almeno 12 caratteri per la password.');await request('/auth/v1/signup',data);say('Controlla la posta e conferma il tuo indirizzo, poi accedi da questa pagina.');}catch(err){say(err.message);}
+ try{const data=Object.fromEntries(new FormData(form));if(data.password.length<12)throw Error('Usa almeno 12 caratteri per la password.');await request('/auth/v1/signup',data);say('Controlla la posta e conferma il tuo indirizzo, poi accedi da questa pagina.','ok');}catch(err){fail(err);}
 };
+// Accesso ricordato: alla riapertura della pagina si rientra senza password.
+(async()=>{
+ try{refreshToken=JSON.parse(localStorage.getItem(AUTH)||'null')?.refresh_token??null;}catch{refreshToken=null;}
+ if(!refreshToken)return;
+ say('Accesso in corso…');
+ if(await renew()){try{await enter();say('');}catch(err){fail(err);}}
+ else{try{localStorage.removeItem(AUTH);}catch{/* ignorato */}say('');}
+})();

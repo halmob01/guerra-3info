@@ -1,6 +1,6 @@
 export const url='https://zzzstnkdclqormjqfexy.supabase.co';
 const key='sb_publishable_7SVSu0Yog-gxhglQbGzWcQ__i1AKLZd';
-export async function request(path,data,token){const response=await fetch(url+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const result=await response.json();if(!response.ok||result.ok===false)throw Error(result.error||result.msg||'Request failed');return result;}
+export async function request(path,data,token){const response=await fetch(url+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const result=await response.json().catch(()=>({}));if(!response.ok||result.ok===false)throw Error(result.error||result.msg||result.error_description||result.message||('Errore '+response.status));return result;}
 export const rpc=(role,op,data,token)=>request('/rest/v1/rpc/guerra_'+role,{p_game:'guerra-totale',p_version:1,p_op:op,p_data:data},token);
 export const code= new URLSearchParams(location.search).get('classe');
 // Con la chiave personale del QR (studente creato dal docente) l'identità è quella; altrimenti se ne crea una su questo dispositivo.
