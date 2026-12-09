@@ -1,10 +1,10 @@
-import {code as classCode,ticket,join,sync} from './classroom.js?v=rc12';
+import {code as classCode,ticket,join,sync,restart} from './classroom.js?v=rc13';
 import {catalogue} from './economy.js';
 import {board,plate,sceneState} from './board.js?v=rc12';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc12')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc13')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -14,7 +14,8 @@ const sectorActions={farm:['farm-first','balanced','imports','ration'],industry:
 const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first':'industry',factory:'industry',military:'industry',civil:'industry','peace-production':'industry','transport-first':'transport',balanced:'transport',rail:'transport',maintenance:'transport','school-hospital':'school','keep-school':'school','restore-school':'school','build-hospital':'school',loan:'state',tax:'state',negotiate:'state',wages:'state'};
 const groupOrder=['farm','industry','transport','school','state'];
 
-let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null,nextScreen='game';
+// base: revisione del server all'inizio della partita in corso (cresce a ogni Ricomincia in classe).
+let base=0,identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null,nextScreen='game';
 try{
  lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(key+':tutorial')==='skip';
@@ -25,14 +26,15 @@ try{
   let restored=start(data.seed);
   for(const cmd of data.commands)restored=advance(restored,cmd.ids,cmd.decision);
   s=restored;
+  base=Number.isSafeInteger(data.base)&&data.base>=0?data.base:0;
  }
 }catch{warning=true;}
 
 function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent.append(e);return e;}
 function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
 function save(){
- if(identity&&s.index>0)sync(identity,s.index,!current(s)).catch(()=>{warning=true;render();});
- try{localStorage.setItem(key,JSON.stringify({version:3,seed:s.seed,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
+ if(identity&&s.index>0)sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;render();});
+ try{localStorage.setItem(key,JSON.stringify({version:3,seed:s.seed,base,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -264,7 +266,7 @@ function render(){
   const go=el('button',t('join.go'),form);go.className='primary';
   form.onsubmit=async e=>{
    e.preventDefault();go.disabled=true;status.textContent=t('join.wait');
-   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(s.index>identity.revision)await sync(identity,s.index);screen='home';render();}
+   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(base+s.index<identity.revision){base=identity.revision;save();}else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;});screen='home';render();}
    catch(err){const k='join.error.'+err.message;status.textContent=dictionaries[lang][k]?t(k):t('join.error.generic');go.disabled=false;}
   };
   return;
@@ -413,10 +415,14 @@ function columns(){
  root.append(left,right);
 }
 
-function reset(){
- if(classCode)return;
+async function reset(){
  if(!confirm(t('restartConfirm')))return;
- s=start();selected=[];decision=null;last=null;editOrders=false;screen='home';prologue=0;sector='all';save();render();
+ // In classe il server registra la nuova partita (i progressi precedenti restano visibili al docente).
+ if(classCode&&identity){
+  try{base=(await restart(identity)).revision;}
+  catch(err){if(err.message!=='session-unavailable'){alert(t('restartError'));return;}}
+ }
+ s=start(identity?.seed);selected=[];decision=null;last=null;editOrders=false;screen='home';prologue=0;sector='all';save();render();
 }
 document.querySelector('#brand').onclick=()=>{screen='home';render();window.scrollTo(0,0);};
 for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(key+':lang',l);}catch{warning=true;}render();};

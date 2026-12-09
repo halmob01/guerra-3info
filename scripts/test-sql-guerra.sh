@@ -7,3 +7,5 @@ su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $DIR/data -A trust >/dev/nu
 trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $DIR/data -m fast stop >/dev/null"; rm -rf "$DIR"' EXIT
 psql -h "$DIR" -p 5498 -U postgres -q -c 'create database t'
 psql -h "$DIR" -p 5498 -U postgres -d t -q -f tests/sql/guerra-roster.sql 2>&1 | grep -E 'TUTTO OK|ERROR'
+psql -h "$DIR" -p 5498 -U postgres -q -c 'create database r'
+psql -h "$DIR" -p 5498 -U postgres -d r -q -f tests/sql/guerra-restart.sql 2>&1 | grep -E 'TUTTO OK|ERROR'

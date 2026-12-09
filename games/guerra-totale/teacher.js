@@ -1,7 +1,7 @@
-import {request,rpc as call} from './classroom.js?v=rc12';
+import {request,rpc as call} from './classroom.js?v=rc13';
 
 // Pannello docente: classi, studenti salvati nel database con QR personale, progressi.
-// Operazioni add-players ed extend: supabase/guerra-classroom-roster.sql.
+// Operazioni add-players ed extend: supabase/guerra-classroom-roster.sql. Ricomincia dello studente: supabase/guerra-classroom-restart.sql.
 // Il backend (supabase/guerra-classroom.sql) restituisce le sessioni con i campi id, label, code, expires, closed, enrollmentOpen.
 let token,justCreated=null,openAdd=null;
 const $=id=>document.getElementById(id);
@@ -106,7 +106,7 @@ async function roster(s,box,rows){
  box.replaceChildren();
  const live=isLive(s);
  if(!rows.length){el('p',live?'Nessuno studente: aggiungili qui sotto.':'Nessuno studente.',box).className='empty';return;}
- const ended=rows.filter(p=>p.status==='ended').length;
+ const ended=rows.filter(p=>p.status==='ended'||p.finished>0).length;
  el('p',rows.length+' studenti · '+ended+' hanno finito la partita',box).className='session-state';
  const table=el('table',null,box);const head=el('tr',null,el('thead',null,table));
  for(const h of ['Codice','Turno','Stato',''])el('th',h,head);
@@ -114,7 +114,9 @@ async function roster(s,box,rows){
  for(const p of rows){
   const tr=el('tr',null,body);el('td',p.alias,tr);
   const turn=el('td',null,tr);el('span',p.cycle+'/20',turn);const bar=el('progress',null,turn);bar.max=20;bar.value=p.cycle;
-  el('td',STATUS[p.status]??p.status,tr);
+  const state=el('td',STATUS[p.status]??p.status,tr);
+  // Partite precedenti (dopo Ricomincia): restano visibili, il turno attuale riparte da 0.
+  if(p.restarts>0){const prev=el('small',null,state);prev.className='previous';prev.textContent='Ricominciata '+p.restarts+(p.restarts===1?' volta':' volte')+' · turno massimo '+(p.bestCycle??p.cycle)+'/20'+(p.finished?' · partite finite: '+p.finished:'');}
   const cell=el('td',null,tr);cell.className='row-actions';
   if(live&&p.ticket)btn('Link',()=>copy(classLink(s.code,p),'Link di '+p.alias+' copiato.'),cell,'small');
   if(live&&p.ticket)btn('QR',()=>{const big=cell.querySelector('.qr');if(big)big.remove();else qr(classLink(s.code,p),'QR di '+p.alias,cell,3);},cell,'small');
@@ -140,7 +142,7 @@ async function roster(s,box,rows){
  if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
  btn('Scarica CSV',()=>{
   const safe=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
-  const csv=['codice,turno,stato,link',...rows.map(p=>[safe(p.alias),p.cycle,p.status,p.ticket&&live?safe(classLink(s.code,p)):''].join(','))].join('\n');
+  const csv=['codice,turno,stato,ripartenze,turno massimo,partite finite,link',...rows.map(p=>[safe(p.alias),p.cycle,p.status,p.restarts??0,p.bestCycle??p.cycle,p.finished??(p.status==='ended'?1:0),p.ticket&&live?safe(classLink(s.code,p)):''].join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='progressi-'+s.label.replace(/\W+/g,'-')+'.csv';a.click();URL.revokeObjectURL(a.href);
  },tools);
 }

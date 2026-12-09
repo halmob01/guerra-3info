@@ -82,6 +82,7 @@
   "debrief": "Confronta la società prima e dopo la guerra.",
   "restart": "Ricomincia",
   "restartConfirm": "Vuoi cancellare questa partita?",
+  "restartError": "Non è stato possibile ricominciare: controlla la rete e riprova.",
   "tutorial": "Scegli due ordini diversi. Controlla l’anteprima e conferma. Le conseguenze rimangono nei turni successivi.",
   "buildingStatus": "Funzione dell’edificio scolastico",
   "lastTurn": "Bilancio del turno precedente",

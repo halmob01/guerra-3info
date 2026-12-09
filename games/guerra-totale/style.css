@@ -278,6 +278,7 @@ header nav{align-items:center}
 .session.is-closed{border-width:1px;background:none}
 .session h3{font:700 1.4rem var(--display);margin:0}
 .session-state{font:600 .95rem var(--ui);margin:0}
+.students .previous{display:block;font:400 .8rem var(--ui);opacity:.8}
 .share{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
 .qr{background:#fff;padding:6px;line-height:0}.qr svg{width:100%;height:auto;display:block}
 .qr:fullscreen{display:grid;place-items:center;background:#fff;padding:4vmin}.qr:fullscreen svg{width:auto;height:90vmin}

@@ -97,7 +97,11 @@ try {
    if(p_op==='add-players'){const list=players[p_data.id];let added=0;for(const alias of p_data.aliases)if(!list.some(x=>x.alias===alias)){list.push({player:'p'+list.length,alias,cycle:0,status:'joined',ticket:uuid(list.length+1)});added++;}return r.fulfill({json:{ok:true,added,rows:list}});}
    if(p_op==='board')return r.fulfill({json:{ok:true,rows:players[p_data.id]??[]}});
    return r.fulfill({json:{ok:true}});});
-  await ctx.route('**/rpc/guerra_student',r=>{joined=r.request().postDataJSON().p_data;return r.fulfill({json:{ok:true,player:'p0',session:'s1',seed:7,revision:0}});});
+  const studentOps=[];
+  await ctx.route('**/rpc/guerra_student',r=>{const {p_op,p_data}=r.request().postDataJSON();studentOps.push({op:p_op,...p_data});
+   if(p_op==='restart')return r.fulfill({json:{ok:true,revision:9,restarts:1}});
+   if(p_op==='update')return r.fulfill({json:{ok:true}});
+   joined=p_data;return r.fulfill({json:{ok:true,player:'p0',session:'s1',seed:7,revision:0}});});
   await d.goto(URL+'docente.html');
   await d.fill('#login input[name=email]','docente@example.org');await d.fill('#login input[name=password]','password-di-prova');
   await d.locator('#login .primary').click();
@@ -144,6 +148,25 @@ try {
   await d.locator('.join-form .primary').click();
   await d.locator('.narrative-page').waitFor();
   assert.equal(joined.secret,uuid(1),'lo studente non usa la chiave del QR');
+  // Ricomincia in classe: un turno giocato, poi nuova partita registrata dal server e progresso che riparte dalla nuova revisione.
+  await d.locator('.narrative-page .primary').click();
+  while(await d.locator('.narrative-page').count())await d.locator('.narrative-page .primary').click();
+  await chooseOrders(d);await d.locator('.confirm-bar .primary').click();
+  await d.locator('.report-page').waitFor();
+  await d.waitForFunction(()=>true);
+  assert.ok(studentOps.some(o=>o.op==='update'&&o.cycle===1&&o.revision===1),'primo turno non sincronizzato');
+  await d.locator('.report-page .primary').click();
+  d.once('dialog',x=>x.accept());
+  await d.locator('button',{hasText:'Ricomincia'}).click();
+  await d.locator('.narrative-page').waitFor();
+  assert.ok(studentOps.some(o=>o.op==='restart'&&o.secret===uuid(1)),'Ricomincia non inviato al server');
+  assert.equal(JSON.parse(await d.evaluate(()=>localStorage.getItem('guerra-3info:replay:v3:0123456789ABCDEF'))).base,9,'revisione della nuova partita non salvata');
+  await d.locator('.narrative-page .primary').click();
+  while(await d.locator('.narrative-page').count())await d.locator('.narrative-page .primary').click();
+  await chooseOrders(d);await d.locator('.confirm-bar .primary').click();
+  await d.locator('.report-page').waitFor();
+  await d.waitForFunction(()=>true);
+  assert.ok(studentOps.some(o=>o.op==='update'&&o.cycle===1&&o.revision===10),'progresso dopo Ricomincia non sincronizzato con la nuova revisione');
   assert.deepEqual(errs,[]);await ctx.close();}
  // Partita completa fino al finale (desktop), con controllo di overflow a ogni turno.
  const desk=await browser.newContext({viewport:{width:1280,height:800}});
