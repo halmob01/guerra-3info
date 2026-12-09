@@ -1,0 +1,1 @@
+-- Deployment-specific owner email is configured in the database migration; do not publish personal addresses.\n-- Activation requires a verified auth.users email and inserts the authenticated user into classroom_teachers.\n
