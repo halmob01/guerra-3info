@@ -1,10 +1,10 @@
-import {code as classCode,join,sync} from './classroom.js';
+import {code as classCode,ticket,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc9';
+import {board,plate,sceneState} from './board.js?v=rc11';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc9')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc11')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -259,6 +259,7 @@ function render(){
   const label=el('label',t('join.label'),form);
   const field=el('input',null,label);field.maxLength=24;field.required=true;field.autocomplete='off';
   field.value=new URLSearchParams(location.search).get('codice')??'';
+  if(ticket&&field.value){field.readOnly=true;el('p',t('join.ticket'),p).className='hint';p.append(form);}
   const status=el('p','',p);status.setAttribute('role','status');
   const go=el('button',t('join.go'),form);go.className='primary';
   form.onsubmit=async e=>{

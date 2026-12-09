@@ -373,5 +373,6 @@
   "report.next": "Vai al turno {n}",
   "report.chapter": "Continua: inizia un nuovo capitolo",
   "report.final": "Vedi com’è finita",
-  "order.conflict": "Non combinabile con «{name}»: cambiano la stessa cosa."
+  "order.conflict": "Non combinabile con «{name}»: cambiano la stessa cosa.",
+  "join.ticket": "Il tuo codice personale è già inserito: premi «Entra»."
 }

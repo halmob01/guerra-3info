@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Prova locale delle migrazioni di classe su PostgreSQL 16 (stub minimi di Supabase). Non tocca il database reale.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+DIR=$(mktemp -d /tmp/pgguerra.XXXX); chown postgres "$DIR"
+su postgres -c "/usr/lib/postgresql/16/bin/initdb -D $DIR/data -A trust >/dev/null && /usr/lib/postgresql/16/bin/pg_ctl -D $DIR/data -o '-p 5498 -k $DIR' -l $DIR/log -w start >/dev/null"
+trap 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D $DIR/data -m fast stop >/dev/null"; rm -rf "$DIR"' EXIT
+psql -h "$DIR" -p 5498 -U postgres -q -c 'create database t'
+psql -h "$DIR" -p 5498 -U postgres -d t -q -f tests/sql/guerra-roster.sql 2>&1 | grep -E 'TUTTO OK|ERROR'

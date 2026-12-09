@@ -333,3 +333,8 @@ header nav{align-items:center}
 .report-warn{grid-column:1/-1;font:600 .85rem var(--ui);color:var(--red)}
 .report-page .primary{min-height:52px;margin-block-start:16px}
 .order-blocked{display:block;font:600 .82rem var(--ui);margin-block-start:4px;color:var(--ink)}
+.join-form input:read-only{background:var(--paper-2);font-weight:700}
+.row-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.row-actions .qr{flex-basis:100%;max-width:160px}
+.students table{width:100%}
+.students progress{width:90px;margin-inline-start:6px;accent-color:var(--good)}
+.roster summary::before{content:"▸";margin-inline-end:8px}.roster[open] summary::before{content:"▾"}

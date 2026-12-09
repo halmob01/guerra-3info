@@ -83,38 +83,46 @@ try {
   await d.locator('#back').click();await d.locator('#teacher').waitFor();
   await d.goto(URL+'?classe=TEST');await d.locator('.join-form input').waitFor();assert.ok(await d.locator('#teacher').isHidden(),'link docenti visibile agli studenti');
   await ctx.close();}
- // Area docenti con backend simulato (stessi campi di supabase/guerra-classroom.sql): QR, schede studente, progressi; ingresso studente con codice precompilato.
+ // Area docenti con backend simulato (stessi campi di supabase/guerra-classroom.sql e guerra-classroom-roster.sql):
+ // classe creata con gli studenti, studenti salvati con chiave personale, schede QR, ingresso studente con la chiave.
  {const ctx=await browser.newContext({viewport:{width:390,height:844}});const d=await ctx.newPage();const errs=[];d.on('pageerror',e=>errs.push(e.message));
-  const CODE='0123456789ABCDEF',future=new Date(Date.now()+864e5).toISOString();
-  const sessions=[{id:'s1',label:'3B storia',code:CODE,expires:future,closed:null,enrollmentOpen:true}];
+  const future=new Date(Date.now()+864e5).toISOString(),sessions=[],players={};let joined=null;
+  const uuid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
   await ctx.route('**/auth/v1/token**',r=>r.fulfill({json:{access_token:'tok'}}));
   await ctx.route('**/rpc/guerra_activate_owner',r=>r.fulfill({json:{ok:true}}));
   await ctx.route('**/rpc/guerra_teacher',r=>{const {p_op,p_data}=r.request().postDataJSON();
    if(p_op==='list')return r.fulfill({json:{ok:true,sessions}});
-   if(p_op==='create'){sessions.unshift({id:'s2',label:p_data.label,code:p_data.code,expires:future,closed:null,enrollmentOpen:true});return r.fulfill({json:{ok:true,id:'s2'}});}
-   if(p_op==='board')return r.fulfill({json:{ok:true,rows:[{player:'p1',alias:'3B-01',revision:4,cycle:4,score:0,status:'playing'}]}});
+   if(p_op==='create'){const id='s'+(sessions.length+1);sessions.unshift({id,label:p_data.label,code:p_data.code,expires:future,closed:null,enrollmentOpen:true});players[id]=[];return r.fulfill({json:{ok:true,id}});}
+   if(p_op==='add-players'){const list=players[p_data.id];let added=0;for(const alias of p_data.aliases)if(!list.some(x=>x.alias===alias)){list.push({player:'p'+list.length,alias,cycle:0,status:'joined',ticket:uuid(list.length+1)});added++;}return r.fulfill({json:{ok:true,added,rows:list}});}
+   if(p_op==='board')return r.fulfill({json:{ok:true,rows:players[p_data.id]??[]}});
    return r.fulfill({json:{ok:true}});});
-  await ctx.route('**/rpc/guerra_student',r=>r.fulfill({json:{ok:true,player:'p1',session:'s1',seed:7,revision:0}}));
+  await ctx.route('**/rpc/guerra_student',r=>{joined=r.request().postDataJSON().p_data;return r.fulfill({json:{ok:true,player:'p0',session:'s1',seed:7,revision:0}});});
   await d.goto(URL+'docente.html');
   await d.fill('#login input[name=email]','docente@example.org');await d.fill('#login input[name=password]','password-di-prova');
   await d.locator('#login .primary').click();
-  await d.locator('.session .qr svg').first().waitFor();
-  assert.ok(await d.locator('.session .link').first().innerText().then(x=>x.includes('classe='+CODE)),'link di classe errato');
-  // Nuova sessione con elenco di studenti: le schede con i QR personali compaiono subito.
+  await d.locator('#create').waitFor();
+  assert.ok(await d.locator('#login').isHidden(),'modulo di accesso ancora visibile');
   await d.fill('#create input[name=label]','3C');await d.fill('#create input[name=count]','12');
   await d.locator('#generate').click();
   assert.match(await d.locator('#create textarea').inputValue(),/^3C-01\n/);
   await d.locator('#create .primary').click();
-  await d.locator('.session').first().locator('.cards .card').nth(11).waitFor();
-  assert.equal(await d.locator('.session').first().locator('.cards .card').count(),12,'schede studente non create');
-  assert.equal(await d.locator('.session').first().locator('.cards figcaption').first().innerText(),'3C-01');
-  await d.locator('.actions button',{hasText:'Progressi'}).first().click();
-  await d.locator('.results td',{hasText:'3B-01'}).waitFor();
+  const first=d.locator('.session').first();
+  await first.locator('.students tbody tr').nth(11).waitFor();
+  assert.equal(await first.locator('.students tbody tr').count(),12,'studenti non salvati');
+  await first.locator('.actions button',{hasText:'Schede con QR'}).click();
+  assert.equal(await first.locator('.cards .card').count(),12,'schede QR non create');
+  // aggiunta successiva dalla scheda della classe
+  await first.locator('.roster summary',{hasText:'Aggiungi studenti'}).click();
+  await first.locator('.roster textarea').fill('3C-13');
+  await first.locator('.roster button',{hasText:'Salva studenti'}).click();
+  await first.locator('.students tbody tr').nth(12).waitFor();
   assert.ok(await overflow(d)<=2,'overflow pannello docente');
-  await d.goto(URL+'?classe='+CODE+'&codice=3B-01');
-  assert.equal(await d.locator('.join-form input').inputValue(),'3B-01','codice non precompilato');
+  await d.goto(URL+'?classe=0123456789ABCDEF&codice=3C-01&chiave='+uuid(1));
+  assert.equal(await d.locator('.join-form input').inputValue(),'3C-01','codice non precompilato');
+  assert.ok(await d.locator('.join-form input').evaluate(n=>n.readOnly),'codice modificabile con la chiave');
   await d.locator('.join-form .primary').click();
   await d.locator('.narrative-page').waitFor();
+  assert.equal(joined.secret,uuid(1),'lo studente non usa la chiave del QR');
   assert.deepEqual(errs,[]);await ctx.close();}
  // Partita completa fino al finale (desktop), con controllo di overflow a ogni turno.
  const desk=await browser.newContext({viewport:{width:1280,height:800}});
