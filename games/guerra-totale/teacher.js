@@ -58,7 +58,7 @@ async function session(s,parent){
  if(live){
   const add=el('details',null,row);add.className='roster';add.open=s.code===openAdd;
   el('summary','Aggiungi studenti',add);
-  el('p','Un codice per riga (pseudonimi, non nomi e cognomi). Ogni studente viene salvato nella classe con un QR personale: lo inquadra ed entra, senza digitare nulla.',add).className='hint';
+  el('p','Uno studente per riga: nome e iniziale del cognome oppure un codice (massimo 24 caratteri). Ogni studente viene salvato nella classe con un QR personale: lo inquadra ed entra, senza digitare nulla.',add).className='hint';
   const area=el('textarea',null,add);area.rows=5;area.setAttribute('aria-label','Codici studente, uno per riga');
   const tools=el('div',null,add);tools.className='actions';
   const count=el('input',null,tools);count.type='number';count.min=1;count.max=60;count.value=5;count.setAttribute('aria-label','Quanti codici generare');
