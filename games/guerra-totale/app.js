@@ -1,10 +1,10 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc8';
+import {board,plate,sceneState} from './board.js?v=rc9';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc8')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc9')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -14,7 +14,7 @@ const sectorActions={farm:['farm-first','balanced','imports','ration'],industry:
 const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first':'industry',factory:'industry',military:'industry',civil:'industry','peace-production':'industry','transport-first':'transport',balanced:'transport',rail:'transport',maintenance:'transport','school-hospital':'school','keep-school':'school','restore-school':'school','build-hospital':'school',loan:'state',tax:'state',negotiate:'state',wages:'state'};
 const groupOrder=['farm','industry','transport','school','state'];
 
-let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null;
+let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null,nextScreen='game';
 try{
  lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(key+':tutorial')==='skip';
@@ -51,7 +51,7 @@ function metrics(state,parent,before=null,{preview:isPreview=false,needs={}}={})
   const a=el('div',null,g),n=value(state,id);
   el('small',t(id),a);el('strong',number(n),a);
   if(!before&&danger(id,n)){a.classList.add('danger');el('span','!',a).className='danger-mark';a.title=t('danger.'+id);}
-  if(before){const d=n-value(before,id);el('span',signed(d),a).className='delta '+tone(id,d);}
+  if(before){const d=n-value(before,id);el('span',d?signed(d):'\u00a0',a).className='delta '+tone(id,d);}
   if(needs[id]!==undefined){const need=el('span',t('need.'+id,{n:number(needs[id])}),a);need.className='need'+(n<needs[id]?' short':'');}
  }
 }
@@ -122,7 +122,7 @@ function coverage(result,parent){
  }
 }
 
-function orderCard(a,parent,chosen,disabled){
+function orderCard(a,parent,chosen,disabled,blocker=null){
  const wrap=el('div',null,parent);wrap.className='order-card'+(chosen?' chosen':'');
  const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];if(selected.length===2)editOrders=false;render();},wrap,disabled);
  b.classList.add('explained-order');b.setAttribute('aria-pressed',String(chosen));
@@ -130,7 +130,7 @@ function orderCard(a,parent,chosen,disabled){
  const effect=previewOrder(s,a.id,decision);
  if(a.policy.project)el('span',t('projectCost',{n:catalogue[a.policy.project].cost}),b).className='order-cost';
  effectChips(effect,b);
- if(disabled&&!chosen)b.title=t(selected.length===2?'ordersSelected':'unavailable',{n:selected.length});
+ if(disabled&&!chosen){b.title=t(selected.length===2?'ordersSelected':'unavailable',{n:selected.length});if(blocker)el('span',t('order.conflict',{name:t('action.'+blocker)}),b).className='order-blocked';}
  // La spiegazione resta a portata di tocco ma non allunga la lista: si apre senza ridisegnare la pagina.
  const desc=el('p',t('action.desc.'+a.id),wrap);desc.className='order-description';desc.hidden=true;desc.id='desc-'+a.id;
  const info=el('button','?',wrap);info.type='button';info.className='info-toggle';info.setAttribute('aria-label',t('order.why')+' '+t('action.'+a.id));info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls',desc.id);
@@ -148,9 +148,10 @@ function narrative(){
  el('h1',t(id+'.title'),page);
  const art=el('div',null,page);art.className='narrative-art';
  const plateHost=el('div',null,art);plateHost.className='panorama';plateHost.setAttribute('role','img');plateHost.setAttribute('aria-label',t('board'));
- plate(plateHost,s,home?'all':intro?['transport','farm','state','all'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
+ plate(plateHost,s,home?'all':intro?['transport','farm','all','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
 el('p',t(id+'.body'),page).className='narrative-copy';
- if(intro&&prologue===PROLOGUE-1){const dl=el('dl',null,page);dl.className='indicator-help';for(const i of INDICATORS){el('dt',t(i),dl);el('dd',t('indicator.help.'+i),dl);}}
+ if(intro&&prologue===1)demo(page);
+ if(intro&&prologue===2){const dl=el('dl',null,page);dl.className='indicator-help';for(const i of INDICATORS){el('dt',t(i),dl);el('dd',t('indicator.help.'+i),dl);}}
  if(home)el('p',t('home.how'),page).className='how-to';
  const done=screen==='chapter'?s.history.at(-1)?.chapter:null;
  if(done){const box=el('section',null,page);box.className='chapter-result '+(done.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
@@ -163,6 +164,54 @@ el('p',t(id+'.body'),page).className='narrative-copy';
  if(home&&s.index)button(t('restart'),reset,page);
  if(intro)button(t('intro.skip'),()=>{screen='chapter';render();window.scrollTo(0,0);},page).className='quiet';
  if(home&&!classCode){const box=el('aside',null,page);box.className='teacher-box';el('strong',t('teacher.home.title'),box);el('p',t('teacher.home.body'),box);const a=el('a',t('teacher.link'),box);a.href='docente.html';}
+}
+
+// Stato stimato sommando gli effetti dei singoli ordini scelti (usato finché non sono due).
+function estimated(ids){
+ const e=s.economy,out={...e,stocks:{...e.stocks}};
+ for(const id of INDICATORS){
+  const d=ids.reduce((n,o)=>n+(previewOrder(s,o,decision)?.[id]??0),0);
+  if(id in e.stocks)out.stocks[id]=Math.max(0,e.stocks[id]+d);else out[id]=Math.max(0,Math.min(100,e[id]+d));
+ }
+ return out;
+}
+// Resoconto del turno appena giocato: prima e dopo, fabbisogni coperti, cause. Rende visibile la conseguenza degli ordini.
+function report(){
+ const page=el('section',null);page.className='report-page';
+ el('div',t('report.kicker',{n:number(last.turnIndex+1),year:yearText(last.year)}),page).className='narrative-kicker';
+ el('h1',t('report.title'),page);
+ const chosen=el('p',null,page);chosen.className='report-orders';
+ el('span',t('report.orders')+' ',chosen);el('strong',last.ids.map(id=>t('action.'+id)).join(' + '),chosen);
+ const grid=el('div',null,page);grid.className='report-grid';
+ for(const id of INDICATORS){
+  const a=value(last.before,id),b=value(last.after,id),d=b-a;
+  const row=el('div',null,grid);row.className='report-row '+tone(id,d);
+  el('span',t(id),row).className='report-name';
+  el('span',number(a),row).className='report-before';
+  el('span',lang==='ar'?'\u2190':'\u2192',row).className='report-arrow';
+  el('strong',number(b),row).className='report-after';
+  el('span',d?signed(d):t('report.same'),row).className='report-delta';
+  if(danger(id,b)){row.classList.add('danger');el('span',t('danger.'+id),row).className='report-warn';}
+ }
+ el('h2',t('report.needs'),page);coverage(last,page);
+ el('h2',t('report.why'),page);feedback(last,page,{stocks:last.after.stocks});
+ if(s.alarm>0){const a=el('section',null,page);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
+ const art=el('div',null,page);art.className='narrative-art';
+ const host=el('div',null,art);host.className='panorama';host.setAttribute('role','img');host.setAttribute('aria-label',t('board'));plate(host,s,'all');
+ const next=current(s);
+ const b=button(next?(nextScreen==='chapter'?t('report.chapter'):t('report.next',{n:number(s.index+1)})):t('report.final'),()=>{screen=next?nextScreen:'game';render();window.scrollTo(0,0);},page);b.className='primary';
+}
+// Esempio nel prologo: un ordine vero con i suoi effetti e il risultato sui numeri.
+function demo(page){
+ const box=el('div',null,page);box.className='demo';box.setAttribute('aria-label',t('demo.label'));
+ el('strong',t('demo.label'),box).className='demo-label';
+ const card=el('div',null,box);card.className='order-card demo-card';
+ const inner=el('div',null,card);inner.className='explained-order';
+ el('span',t('action.farm-first'),inner).className='order-title';
+ effectChips({food:12,supplies:-4,cash:0,consent:0,tension:0},inner);
+ const res=el('p',null,box);res.className='demo-result';
+ const arrow=lang==='ar'?' \u2190 ':' \u2192 ';el('span',t('food')+' 80'+arrow,res);el('strong','92',res).className='good';el('span','  ·  '+t('supplies')+' 30'+arrow,res);el('strong','26',res).className='bad';
+ el('p',t('demo.note'),box).className='demo-note';
 }
 
 // Schermata finale: finale qualitativo, confronto 1914/1919, fatti della propria partita.
@@ -220,6 +269,7 @@ function render(){
   return;
  }
  if(warning)el('p',t('saveWarning'));
+ if(screen==='report'&&last){report();return;}
  if(screen!=='game'){narrative();return;}
  const turn=current(s);
  if(!turn){finalScreen();return;}
@@ -245,9 +295,12 @@ function situation(turn,result){
  if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
  const o=outlook(s),needs=o?{food:o.foodNeed,supplies:o.frontDemand}:{};
- if(result)metrics(result.state,root,s.economy,{preview:true,needs});else metrics(s.economy,root,last?.before??null,{needs});
+ // Appena scegli un ordine i numeri grandi mostrano il valore stimato e la variazione.
+ const estimate=selected.length&&(!turn.dilemma||decision!==null)?estimated(selected):null;
+ if(result)metrics(result.state,root,s.economy,{preview:true,needs});
+ else if(estimate)metrics(estimate,root,s.economy,{preview:true,needs});
+ else metrics(s.economy,root,null,{needs});
  if(o)el('p',t('outlook.harvest.'+o.harvest)).className='harvest-note harvest-'+o.harvest;
- if(last&&!result){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});}
  board(root,s,sector,t,id=>{sector=id;render();});
 }
 
@@ -301,13 +354,18 @@ function flow(turn,result){
  }else if(active==='confirm')el('p',t('unavailable'),c.body).className='step-locked';
  const bar=el('div',null,c.body);bar.className='confirm-bar';
  const chips=el('div',null,bar);chips.className='chosen-row';
+ if(selected.length&&!needDecision){
+  const sum=result?Object.fromEntries(INDICATORS.map(id=>[id,value(result.state,id)-value(s.economy,id)])):Object.fromEntries(INDICATORS.map(id=>[id,selected.reduce((n,o)=>n+(previewOrder(s,o,decision)?.[id]??0),0)]));
+  const live=el('div',null,bar);live.className='live-effect';live.setAttribute('aria-live','polite');
+  el('strong',t(result?'bar.result':'bar.partial'),live);effectChips(sum,live);
+ }
  for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);editOrders=false;render();},chips).className='chosen-order';
  const need=needDecision?'confirm.need.dilemma':selected.length===0?'confirm.need.two':selected.length===1?'confirm.need.one':null;
  const confirm=button(t(need??'confirm'),()=>{
   const before=s.economy,oldLevel=current(s).level,done=preview(s,selected,decision).result;
-  last={...done,before,after:done.state};
+  last={...done,before,after:done.state,ids:[...selected],decision,turnIndex:s.index,year:current(s).year};
   s=advance(s,selected,decision);
-  if(current(s)&&current(s).level!==oldLevel)screen='chapter';
+  nextScreen=current(s)&&current(s).level!==oldLevel?'chapter':'game';screen='report';
   selected=[];decision=null;sector='all';editOrders=false;activeStep=null;save();render();window.scrollTo(0,0);
  },bar,!result);confirm.className='primary';
  button(t('restart'),reset).className='quiet';
@@ -336,7 +394,8 @@ function ordersBody(body){
   const grid=el('div',null,body);grid.className='orders';if(!document.querySelector('#orders-heading'))grid.id='orders-heading';
   for(const a of items){
    const chosen=selected.includes(a.id),conflict=selected.some(id=>id!==a.id&&keyOf(id)===keyOf(a.id));
-   orderCard(a,grid,chosen,!chosen&&(selected.length===2||conflict));
+   const blocker=selected.find(id=>id!==a.id&&keyOf(id)===keyOf(a.id));
+   orderCard(a,grid,chosen,!chosen&&(selected.length===2||conflict),selected.length<2?blocker:null);
   }
  }
  const more=el('details',null,body);more.className='more-detail';

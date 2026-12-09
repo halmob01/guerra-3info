@@ -304,3 +304,32 @@ header nav{align-items:center}
 .teacher-form .form-actions button:not(.primary){border:1px solid var(--ink);padding:8px 12px}
 [hidden]{display:none!important}
 .share>div{min-width:0}
+
+/* Esempio nel prologo */
+.demo{border:2px solid var(--ink);background:#f6f0e2;padding:12px;margin-block:12px;display:grid;gap:8px}
+.demo-label{font:700 .85rem var(--ui);letter-spacing:.08em;text-transform:uppercase}
+.demo-card .explained-order{cursor:default;padding:10px 12px}
+.demo-result{font:600 1.05rem var(--ui);margin:0}.demo-result strong{font-size:1.3rem}
+.demo-note{margin:0;font-size:.92rem}
+
+/* Conto in basso mentre scegli */
+.live-effect{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:600 .9rem var(--ui)}
+.live-effect .effect-row{margin:0}
+
+/* Resoconto del turno */
+.report-page{max-width:760px;margin:0 auto;padding:16px 0}
+.report-page h1{font-size:clamp(2rem,7vw,3.2rem)}
+.report-orders{font-size:1rem}.report-orders strong{font:700 1.1rem var(--ui)}
+.report-grid{display:grid;border-block:2px solid var(--ink);margin-block:12px}
+.report-row{display:grid;grid-template-columns:minmax(0,1.4fr) 3.5ch 2ch 4ch minmax(0,1fr);align-items:baseline;gap:8px;padding:8px 4px;border-block-end:1px solid #25272433;font-variant-numeric:tabular-nums}
+.report-row:last-child{border:0}
+.report-name{font:600 1rem var(--ui)}
+.report-before{font:600 1.1rem var(--display);opacity:.6;text-align:end}
+.report-arrow{opacity:.6;text-align:center}
+.report-after{font:800 1.6rem var(--display);color:var(--ink)}
+.report-delta{font:700 1.05rem var(--ui)}
+.report-row.good .report-delta{color:var(--good)}.report-row.bad .report-delta{color:var(--bad)}.report-row.neutral .report-delta{opacity:.6;font-weight:400}
+.report-row.danger{background:#9c382d14}
+.report-warn{grid-column:1/-1;font:600 .85rem var(--ui);color:var(--red)}
+.report-page .primary{min-height:52px;margin-block-start:16px}
+.order-blocked{display:block;font:600 .82rem var(--ui);margin-block-start:4px;color:var(--ink)}

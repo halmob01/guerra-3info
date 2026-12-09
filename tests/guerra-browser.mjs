@@ -26,8 +26,11 @@ try {
  // Introduzione in quattro schermate (con indicatori spiegati) e capitolo, poi il primo turno con tutorial guidato.
  await page.locator('.narrative-page .primary').click();
  assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 4/);
- for(let i=0;i<3;i++)await page.locator('.narrative-page .primary').click();
+ await page.locator('.narrative-page .primary').click();
+ assert.equal(await page.locator('.demo .effect').count(),2,'esempio di ordine assente');
+ await page.locator('.narrative-page .primary').click();
  assert.equal(await page.locator('.indicator-help dt').count(),5,'indicatori non spiegati');
+ await page.locator('.narrative-page .primary').click();
  await page.locator('.narrative-page .primary').click();
  await page.locator('.narrative-page .primary').click();
  assert.equal(await page.locator('.step-tip').count(),1,'tutorial del primo turno assente');
@@ -48,8 +51,15 @@ try {
  assert.equal(await page.locator('.confirm-bar .primary').innerText(),'Conferma ordini');
  assert.equal(await page.locator('.step-card.is-active').getAttribute('data-step'),'confirm','passo di conferma non aperto');
  assert.equal(await page.locator('.preview-reasons').count(),1,'riepilogo prima della conferma assente');
+ assert.ok(await page.locator('.confirm-bar .live-effect .effect').count()>0,'conto degli ordini assente');
  assert.ok(await page.locator('.metrics-grid.is-preview').count()===1,'anteprima negli indicatori mancante');
  await page.locator('.confirm-bar .primary').click();
+ // Resoconto del turno: cinque righe prima/dopo e passaggio al turno successivo.
+ await page.locator('.report-page').waitFor();
+ assert.equal(await page.locator('.report-row').count(),5,'resoconto incompleto');
+ assert.ok(await overflow(page)<=2,'overflow resoconto');
+ await page.locator('.report-page .primary').click();
+ assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
  await page.locator('#brand').click();
  await page.locator('.narrative-page .primary').click();
  assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
@@ -113,6 +123,7 @@ try {
  let turns=0;
  while(turns<25&&!(await page.locator('.final-page').count())){
   if(await page.locator('.narrative-page').count()){await page.locator('.narrative-page .primary').click();continue;}
+  if(await page.locator('.report-page').count()){await page.locator('.report-page .primary').click();continue;}
   await chooseOrders(page);
   assert.ok(await overflow(page)<=2,'overflow al turno '+turns);
   await page.locator('.confirm-bar .primary').click();turns++;
