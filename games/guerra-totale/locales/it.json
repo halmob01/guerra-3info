@@ -145,5 +145,10 @@
   "sector.help.transport": "Anche quando le merci esistono, servono treni e lavoratori per distribuirle.",
   "sector.help.school": "L'edificio può servire all'istruzione oppure alla cura dei feriti.",
   "sector.help.state": "Imposte, prestiti e negoziazione cambiano il rapporto tra risorse e consenso.",
-  "sector.help.army": "Il fronte dipende dalle risorse prodotte e trasportate dalla società civile."
+  "sector.help.army": "Il fronte dipende dalle risorse prodotte e trasportate dalla società civile.",
+  "workPlan": "Piano della manodopera",
+  "workRequested": "Assegnazioni richieste: la disponibilità effettiva dipende dalla mobilitazione.",
+  "projectProgress": "Cantiere in corso",
+  "projectRemaining": "Lavoro residuo: {n}",
+  "projectCost": "Costo iniziale: {n}"
 }
