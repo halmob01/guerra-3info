@@ -16,3 +16,5 @@ main{display:block;padding:14px 16px 32px}.turn-kicker{font:600 .85rem var(--ui)
 .social-dispatch{border-inline-start:3px solid var(--red);padding-inline-start:12px;margin-block:16px}.social-dispatch h2{border:0;padding:0;margin:0 0 8px}.social-voice{padding-block:8px;border-block-end:1px solid #25272455}.social-voice strong{font:700 1.1rem var(--display)}.social-voice p{font-size:.88rem;margin:4px 0}.social-voice button{font-size:.95rem;padding:5px 0;color:var(--red)}
 
 .narrative-page{max-width:760px;margin:0 auto;padding:24px 0}.narrative-kicker{font-weight:700;letter-spacing:.08em;color:#9c382d}.narrative-page h1{font-size:clamp(2.5rem,9vw,5rem);line-height:.95;margin:12px 0 20px}.narrative-art .hotspots,.narrative-art .scene-caption{display:none}.narrative-copy{font-size:1.12rem;line-height:1.6;margin:20px 0}.narrative-page .primary{width:100%;min-height:48px}
+
+#brand,#home-link{cursor:pointer;min-height:44px}#brand{background:none;color:inherit;border:0;text-align:start;padding-inline:0}#home-link{font-weight:700}header nav{display:flex;align-items:center;gap:4px}
