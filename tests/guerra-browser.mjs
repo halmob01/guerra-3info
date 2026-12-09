@@ -118,11 +118,14 @@ try {
   assert.equal(await first.locator('.cards .card').count(),12,'schede QR non create');
   // Link personale accanto al QR: nella scheda e copiabile dalla tabella.
   assert.match(await first.locator('.cards .card-link').first().innerText(),/classe=.*codice=3C-01.*chiave=/);
-  await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'http://127.0.0.1:4173'});
-  await first.locator('.students tbody tr').first().locator('button',{hasText:'Link'}).click();
-  assert.match(await d.evaluate(()=>navigator.clipboard.readText()),/codice=3C-01&chiave=/,'link personale non copiato');
-  await first.locator('.actions button',{hasText:'Copia tutti i link'}).click();
-  assert.equal((await d.evaluate(()=>navigator.clipboard.readText())).split('\n').length,12,'elenco dei link incompleto');
+  // Lettura degli appunti solo in Chromium: WebKit di Playwright non conosce i permessi clipboard.
+  if(engine===chromium){
+   await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'http://127.0.0.1:4173'});
+   await first.locator('.students tbody tr').first().locator('button',{hasText:'Link'}).click();
+   assert.match(await d.evaluate(()=>navigator.clipboard.readText()),/codice=3C-01&chiave=/,'link personale non copiato');
+   await first.locator('.actions button',{hasText:'Copia tutti i link'}).click();
+   assert.equal((await d.evaluate(()=>navigator.clipboard.readText())).split('\n').length,12,'elenco dei link incompleto');
+  }
   // aggiunta successiva dalla scheda della classe
   await first.locator('.roster summary',{hasText:'Aggiungi studenti'}).click();
   await first.locator('.roster textarea').fill('3C-13');
