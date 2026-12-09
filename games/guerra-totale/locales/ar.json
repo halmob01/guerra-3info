@@ -150,5 +150,13 @@
   "workRequested": "التوزيع المطلوب: يعتمد عدد العمال المتاح فعليًا على التعبئة.",
   "projectProgress": "مشروع قيد الإنشاء",
   "projectRemaining": "العمل المتبقي: {n}",
-  "projectCost": "التكلفة الأولية: {n}"
+  "projectCost": "التكلفة الأولية: {n}",
+  "social.title": "أصوات من المجتمع",
+  "social.group.families": "الأسر",
+  "social.group.workers": "العمال",
+  "social.group.soldiers": "الجنود",
+  "social.request.food": "يطالبون بوصول الغذاء إلى المدن وعدم إهمال احتياجات المدنيين.",
+  "social.request.work": "يطالبون بظروف عمل ملائمة والاستجابة للصعوبات الاقتصادية.",
+  "social.request.front": "يطالبون بإمدادات كافية ودعم المجتمع المدني.",
+  "social.inspect": "افحص القطاع"
 }

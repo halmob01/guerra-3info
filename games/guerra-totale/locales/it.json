@@ -150,5 +150,13 @@
   "workRequested": "Assegnazioni richieste: la disponibilità effettiva dipende dalla mobilitazione.",
   "projectProgress": "Cantiere in corso",
   "projectRemaining": "Lavoro residuo: {n}",
-  "projectCost": "Costo iniziale: {n}"
+  "projectCost": "Costo iniziale: {n}",
+  "social.title": "Voci dalla società",
+  "social.group.families": "Famiglie",
+  "social.group.workers": "Lavoratori",
+  "social.group.soldiers": "Soldati",
+  "social.request.food": "Chiedono che il cibo raggiunga le città e che le necessità civili non vengano trascurate.",
+  "social.request.work": "Chiedono condizioni di lavoro sostenibili e una risposta alle difficoltà economiche.",
+  "social.request.front": "Chiedono rifornimenti sufficienti e sostegno dalla società civile.",
+  "social.inspect": "Esamina il settore"
 }
