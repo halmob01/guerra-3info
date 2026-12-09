@@ -2,33 +2,67 @@ import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 const server=spawn('python3',['-m','http.server','4173'],{stdio:'ignore'});
+const URL='http://127.0.0.1:4173/games/guerra-totale/';
+const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+async function chooseOrders(page){
+ if(await page.locator('.decision-panel').count())await page.locator('.decision-panel button').first().click();
+ let n=await page.locator('.orders button[aria-pressed=true]').count();
+ while(n<2){await page.locator('.orders button:not(:disabled):not([aria-pressed=true])').first().click();n=await page.locator('.orders button[aria-pressed=true]').count();}
+}
 try {
  await new Promise(r=>setTimeout(r,1500));
- for(const engine of [chromium,webkit]){
+ // GUERRA_ENGINES=chromium consente di provare un solo motore dove WebKit non è installato; in CI girano entrambi.
+ for(const engine of ({chromium,webkit}[process.env.GUERRA_ENGINES]?[{chromium,webkit}[process.env.GUERRA_ENGINES]]:[chromium,webkit])){
  const browser=await engine.launch({headless:true});
  try {
- const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:4173/games/guerra-totale/');
+ for(const [w,h] of [[390,844],[360,800]]){
+ const context=await browser.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.goto(URL);
  await page.locator('.narrative-page .primary').click();
  for(let i=0;i<4;i++)await page.locator('.narrative-page .primary').click();
- await page.locator('.decision-panel button').first().click();
- await page.locator('.orders button:not(:disabled)').first().click();
- await page.locator('.orders button:not(:disabled):not([aria-pressed=true])').first().click();
- await page.locator('#game > .primary').click();
- await page.locator('#home-link').click();
+ // scena composta con la Bottega e barra di conferma sempre dentro lo schermo
+ await page.locator('.panorama svg').waitFor();
+ assert.equal(await page.locator('.panorama[data-error=true]').count(),0,'scena non caricata');
+ const bar=await page.locator('.confirm-bar .primary').boundingBox();
+ assert.ok(bar&&bar.y+bar.height<=h+1,'conferma fuori dallo schermo');
+ await chooseOrders(page);
+ assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
+ assert.ok(await page.locator('.metrics-grid.is-preview').count()===1,'anteprima negli indicatori mancante');
+ await page.locator('.confirm-bar .primary').click();
+ await page.locator('#brand').click();
  await page.locator('.narrative-page .primary').click();
- assert.match(await page.locator('.turn-kicker').innerText(),/2/);
+ assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
  await page.reload();
  await page.locator('.narrative-page .primary').click();
- assert.match(await page.locator('.turn-kicker').innerText(),/2/);
+ assert.match(await page.locator('.turn-kicker').first().innerText(),/2/);
  await page.locator('#ar').click();
  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'RTL overflow');
+ assert.ok(await overflow(page)<=2,'RTL overflow');
+ assert.match(await page.locator('.year').innerText(),/^\d{4}$/,'anno senza separatore');
  await page.locator('#it').click();
  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'LTR overflow');
+ assert.ok(await overflow(page)<=2,'LTR overflow');
  assert.deepEqual(errors,[]);
+ await context.close();
+ }
+ // Partita completa fino al finale (desktop), con controllo di overflow a ogni turno.
+ const desk=await browser.newContext({viewport:{width:1280,height:800}});
+ const page=await desk.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(URL);
+ let turns=0;
+ while(turns<25&&!(await page.locator('.final-page').count())){
+  if(await page.locator('.narrative-page').count()){await page.locator('.narrative-page .primary').click();continue;}
+  await chooseOrders(page);
+  assert.ok(await overflow(page)<=2,'overflow al turno '+turns);
+  await page.locator('.confirm-bar .primary').click();turns++;
+ }
+ await page.locator('.final-page').waitFor();
+ assert.ok(turns>=3&&turns<=20);
+ assert.ok(await page.locator('.final-page h1').innerText());
+ assert.deepEqual(errors,[]);
+ await desk.close();
  }finally{await browser.close();}
  }
 }finally{server.kill();}

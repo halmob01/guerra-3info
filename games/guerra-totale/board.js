@@ -1,10 +1,40 @@
+// Tabellone: scena della Bottega derivata dallo stato + selettore dei settori.
 import {compilaScene} from '../../bottega/scena.js';
 import {composePack} from '../../src/visual/compose.js';
 import {createStage,validateStage} from '../../src/visual/stage.js';
+import {sceneFor,sceneState,focusIds} from './scenes.js?v=rc3';
 const get=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p);return r.json();};
 const assets=Promise.all([get('../../bottega/generati/studi.json'),get('../../bottega/temi.json')]).catch(()=>null);
-const sectors=[['farm','ambiente-rurale'],['industry','ambiente-fabbrica'],['transport','ambiente-stazione'],['school',null],['state','ambiente-ufficio'],['army','ambiente-trincea']];
-function schoolScene(hospital){const markup=hospital?'<rect x="20" y="25" width="200" height="120" fill="#e9e0cf" stroke="#222"/><rect x="45" y="75" width="65" height="30" fill="#fff" stroke="#222"/><rect x="135" y="75" width="65" height="30" fill="#fff" stroke="#222"/><path d="M110 35H130V45H140V65H130V75H110V65H100V45H110Z" fill="#355e59"/>':'<rect x="20" y="25" width="200" height="120" fill="#e9e0cf" stroke="#222"/><rect x="65" y="40" width="110" height="30" fill="#355e59"/><rect x="45" y="90" width="60" height="22" fill="#bba78a" stroke="#222"/><rect x="135" y="90" width="60" height="22" fill="#bba78a" stroke="#222"/>';return {id:'building',markup,x:0,y:0};}
-export function sceneState(s,id){const peace=s.index>=18;switch(id){case 'farm':return peace?'return':s.economy.stocks.food<25?'scarcity':'harvest';case 'industry':return peace?'reconversion':s.policy.militaryShare>=60?'military':'civil';case 'transport':return peace?'return':'mobilization';case 'school':return s.economy.school;case 'state':return s.economy.tension>=55?'protest':'administration';case 'army':return peace?'demobilization':'front';default:return 'administration';}}
-const overlays={harvest:'campagna-sacchi',scarcity:'campagna-carro',military:'atmo-fumo',civil:'infra-ciminiera',reconversion:'infra-ciminiera',mobilization:'mezzo-treno',return:'mezzo-treno',protest:'oggetto-cartello-vuoto',administration:'oggetto-giornale',front:'infra-filo-spinato'};
-export function board(root,s,selected,t,onSelect){const section=document.createElement('section');section.className='poster-scene';root.append(section);const art=document.createElement('div');art.className='panorama';art.dataset.sector=selected==='all'?'industry':selected;section.append(art);const label=document.createElement('div');label.className='scene-caption';const focus=selected==='all'?'industry':selected;label.textContent=t(focus)+' · '+t('scene.'+sceneState(s,focus));section.append(label);const nav=document.createElement('div');nav.className='hotspots';section.append(nav);for(const [id] of sectors){const b=document.createElement('button');b.textContent=t(id==='school'?s.economy.school:id);b.setAttribute('aria-pressed',String(selected===id));b.onclick=()=>onSelect(id);nav.append(b);}const all=document.createElement('button');all.textContent=t('allOrders');all.onclick=()=>onSelect('all');all.setAttribute('aria-pressed',String(selected==='all'));nav.append(all);assets.then(data=>{if(!data||!art.isConnected)return;try{const [libreria,themes]=data;const focus=selected==='all'?'industry':selected;const state=sceneState(s,focus);const base=sectors.find(([id])=>id===focus)?.[1];const elements=focus==='school'?[schoolScene(s.economy.school==='hospital')]:[{id:'setting',simbolo:base,x:300,y:260,scala:1.85}];if(overlays[state]&&focus!=='school')elements.push({id:'detail',simbolo:overlays[state],x:465,y:240,scala:1.1});if(focus==='industry'&&state==='military')elements.push({id:'smoke',simbolo:'atmo-fumo',x:205,y:85,scala:1.3});const scene={id:'poster-'+focus,etichetta:t('board'),viewBox:[0,0,640,300],sfondo:'paper',elementi:elements};const pack=composePack(compilaScene([scene],{libreria,palette:{...themes.temi.laika,paper:'#E8DFC8',paper2:'#D8C9AA',ink:'#252724',red:'#9C382D',blue:'#405B65',sand:'#B68A48','concrete-light':'#B8B3A0','concrete-mid':'#777D75','concrete-dark':'#343C3D',sky:'#C8C0AA',tree:'#565D50'}}));validateStage(pack.stages[0],{});createStage(art,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}).mount(pack.stages[0],{});}catch(e){art.dataset.error='true';console.error(e);}});}
+const palette={paper:'#E8DFC8',paper2:'#D8C9AA',ink:'#252724',red:'#9C382D',blue:'#405B65',sand:'#B68A48','concrete-light':'#B8B3A0','concrete-mid':'#777D75','concrete-dark':'#343C3D',sky:'#C8C0AA',tree:'#565D50'};
+let stage=null;
+export {sceneState};
+
+// Monta la scena nel contenitore; se gli asset non sono disponibili lascia il riquadro vuoto e segnala l'errore.
+export function plate(host,s,focus){
+ assets.then(data=>{
+  if(!data||!host.isConnected)return;
+  try{
+   const [libreria,themes]=data;
+   const pack=composePack(compilaScene([sceneFor(s,focus)],{libreria,palette:{...themes.temi.laika,...palette}}));
+   validateStage(pack.stages[0],{});
+   stage?.destroy();
+   stage=createStage(host,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+   stage.mount(pack.stages[0],{},{intro:true});
+  }catch(e){host.dataset.error='true';console.error(e);}
+ });
+}
+
+export function board(root,s,focus,t,onSelect){
+ const section=document.createElement('section');section.className='poster-scene';root.append(section);
+ const art=document.createElement('div');art.className='panorama';art.dataset.sector=focus;art.setAttribute('role','img');art.setAttribute('aria-label',t('board'));section.append(art);
+ const caption=document.createElement('div');caption.className='scene-caption';caption.textContent=focus==='all'?t('board'):t(focus==='school'?s.economy.school:focus)+' · '+t('scene.'+sceneState(s,focus));section.append(caption);
+ const nav=document.createElement('div');nav.className='hotspots';section.append(nav);
+ for(const id of ['all',...focusIds]){
+  const b=document.createElement('button');b.type='button';
+  const label=id==='all'?t('allOrders'):t(id==='school'?s.economy.school:id);
+  b.textContent=label;b.setAttribute('aria-pressed',String(focus===id));
+  if(id!=='all')b.dataset.state=sceneState(s,id);
+  b.onclick=()=>onSelect(id);nav.append(b);
+ }
+ plate(art,s,focus);
+}

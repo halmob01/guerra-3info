@@ -5,3 +5,12 @@ Baseline commit 400b47c73b0ed4e4c9113b2623c513bb3dca9542, Actions run 4813522061
 Medie (consenso, tensione, debito, deficit cumulati): civile 34/0/100/328; industriale 54/100/100/320; equilibrata 39/16/0/340; casuale 18.07/58.86/69.4/352.44. Le strategie non casuali hanno medie identiche ai valori interi osservati: verificare dispersione esplicitamente. Non sono misure di divertimento o accuratezza storica.
 
 Correzione successiva: raccolti variabili deterministici per seed, dinamica tensione attenuata. Da rieseguire CI e confrontare. Cinque indicatori principali vincolanti: cibo, rifornimenti, denaro, consenso, tensione sociale. Nessun altro indicatore principale. Browser e playtest umano ancora da effettuare.
+
+## Revisione del 9 dicembre 2026 (gameplay, interfaccia, scene)
+Esito dell'analisi: nel modello precedente i rifornimenti al fronte restavano a 0 dal quarto turno per qualunque strategia, la tesoreria cresceva senza usi, il consenso scendeva comunque, i finali erano indistinguibili e le strategie non casuali davano risultati identici per tutti i seed.
+
+Modifiche: rifornimenti raggiungibili (resa industriale 1.6, richieste del fronte 15-29 invece di 18-30, ma con mobilitazione crescente 18-35), spese dello Stato (salari, cantieri, forniture al fronte) con debito per le spese non pagate, consenso con rendimenti decrescenti e possibile ripresa, domanda e raccolto variabili per seed con un hash migliore, nuova leva "Priorità alla produzione", collasso dopo tre turni consecutivi di crisi, cinque finali spiegati, effetto stimato per ogni ordine prima della scelta, anteprima negli indicatori, barra di conferma sempre visibile, scene composte con la Bottega e legate allo stato, font autoospitati.
+
+Prima/dopo (200 seed, stesso script): consenso civile 34 -> 78.8 (non più identico fra seed: SD 4.6), industriale tensione 100 -> 65.2, equilibrata 60.1 -> 19.8; carenza di rifornimenti per l'industriale 345.8 -> 0.8. Dati completi e limiti in [PLAYTEST.md](PLAYTEST.md).
+
+Test eseguiti il 9 dicembre 2026: `npm test` (95/95), `GUERRA_ENGINES=chromium node tests/guerra-browser.mjs` (partita completa fino al finale a 1280x800, 390x844 e 360x800, IT/AR, nessun overflow, nessun errore in console). **WebKit non è stato eseguito localmente** (non installato); gira in CI. Nessuna prova su dispositivo reale, nessuna prova umana, arabo non rivisto da una persona.

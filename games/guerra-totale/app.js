@@ -1,29 +1,272 @@
 import {code as classCode,join,sync} from './classroom.js';
-import {catalogue} from './economy.js?v=rc1';
-import {board} from './board.js?v=rc1';
-import {start,current,available,preview,advance,summary} from './campaign.js?v=rc1';
+import {catalogue} from './economy.js';
+import {board,plate,sceneState} from './board.js?v=rc3';
+import {start,current,available,preview,previewOrder,advance,summary,calendar} from './campaign.js?v=rc3';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc1')).json()])));
-const key='guerra-3info:replay:v2'+(classCode?':'+classCode:'');let identity=null;let lang='it',s=start(),selected=[],decision=null,last=null,warning=false;
-try{lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);if(data.version!==2||!Array.isArray(data.commands)||data.commands.length>20)throw Error('save');let restored=start(data.seed);for(const cmd of data.commands)restored=advance(restored,cmd.ids,cmd.decision);s=restored;}}catch{warning=true;}
-const root=document.querySelector('#game');let t;let sector='all';let screen='home',prologue=0;
-function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null)e.textContent=txt;parent.append(e);return e;}
-function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.disabled=disabled;b.addEventListener('click',fn);return b;}
-function save(){if(identity&&s.index>0)sync(identity,s.index).catch(()=>{warning=true;render();});try{localStorage.setItem(key,JSON.stringify({version:2,seed:s.seed,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}}
-function number(n){return new Intl.NumberFormat(lang).format(n);}
-function metrics(state,parent,before=null){const g=el('div',null,parent);g.className='metrics-grid';for(const [id,n] of Object.entries({food:state.stocks.food,supplies:state.stocks.supplies,cash:state.stocks.cash,consent:state.consent,tension:state.tension})){const a=el('div',null,g);el('small',t(id),a);el('strong',number(n),a);if(before){const old=before.stocks[id]??before[id];const delta=n-old;const d=el('span',(delta>0?'+':'')+number(delta),a);d.className='delta '+(delta===0?'neutral':(id==='tension'?delta<0:delta>0)?'good':'bad');}}}
-function ledger(rows,parent){const details=el('details',null,parent);el('summary',t('ledger'),details);const table=el('table',null,details);const header=el('tr',null,table);for(const k of ['resource','opening','in','out','closing'])el('th',t(k),header);for(const [id,r] of Object.entries(rows)){const tr=el('tr',null,table);el('th',t(id),tr);for(const k of ['opening','in','out','closing'])el('td',number(r[k]),tr);}}
-function feedback(result,parent){const messages=[];for(const [id,n] of Object.entries(result.gaps))if(n>0)messages.push(t('reason.'+id,{n}));if(result.health>0)messages.push(t('reason.health'));if(result.completed?.length||typeof result.completed==='string')messages.push(t('reason.project'));if(!messages.length)messages.push(t('reason.stable'));const list=el('ul',null,parent);list.className='feedback-list';for(const msg of messages.slice(0,3))el('li',msg,list);}
-function sectorDetail(parent){const chosen=available(s).filter(a=>selected.includes(a.id));const work=chosen.find(a=>a.policy.work)?.policy.work??s.policy.work;if(['farm','industry','transport','all'].includes(sector)){const panel=el('details',null,parent);panel.className='work-detail';panel.open=false;el('summary',t('workPlan'),panel);for(const id of ['farm','industry','transport','construction']){const row=el('div',null,panel);row.className='work-row';el('span',t(id),row);const meter=el('meter',null,row);meter.min=0;meter.max=100;meter.value=work[id];el('strong',number(work[id]),row);}el('p',t('workRequested'),panel);}const site=s.economy.projects.site;if(site){const panel=el('section',null,parent);panel.className='project-progress';el('strong',t('projectProgress')+' · '+t(site.id),panel);const progress=el('progress',null,panel);progress.max=catalogue[site.id].work;progress.value=progress.max-site.remaining;el('span',t('projectRemaining',{n:site.remaining}),panel);}const project=chosen.find(a=>a.policy.project)?.policy.project;if(project){el('p',t('projectCost',{n:catalogue[project].cost})+' · '+t(project),parent).className='project-note';}if(sector==='school'){const next=chosen.find(a=>a.policy.school)?.policy.school;el('p',t('buildingStatus')+': '+t(s.economy.school)+(next?' → '+t(next):''),parent).className='project-note';}}
-function socialPanel(parent){const e=s.economy;const voices=[['families',e.relations.families<60||e.stocks.food<25,'food'],['workers',e.tension>=40||e.relations.workers<60,'work'],['soldiers',e.relations.soldiers<60||e.stocks.supplies<15,'front']].filter(v=>v[1]);if(!voices.length)return;const panel=el('section',null,parent);panel.className='social-dispatch';el('h2',t('social.title'),panel);for(const [group,,kind] of voices.slice(0,1)){const item=el('div',null,panel);item.className='social-voice';el('strong',t('social.group.'+group),item);el('p',t('social.request.'+kind),item);const pressure=e.pressure?.[kind==='work'?'civil':kind]??0;if(pressure>=3)el('p',t('social.persistent'),item);const target=kind==='food'?'farm':kind==='work'?'industry':'army';button(t('social.inspect'),()=>{sector=target;render();document.querySelector('#sector-orders')?.scrollIntoView({block:'nearest'});},item);}}
-function narrative(){const page=el('section',null);page.className='narrative-page';const turn=current(s);const home=screen==='home';const intro=screen==='prologue';const id=home?'home':intro?'prologue.'+prologue:'chapter.'+turn.id;el('div',home?'1914 — 1919':intro?number(prologue+1)+' / 3':number(turn.year),page).className='narrative-kicker';el('h1',t(id+'.title'),page);const art=el('div',null,page);art.className='narrative-art';board(art,s,home?'industry':intro?['transport','farm','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level],t,()=>{});el('p',t(id+'.body'),page).className='narrative-copy';const b=button(t(home?(s.index?'home.resume':'home.start'):'continue'),()=>{if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}else if(intro){if(prologue<2)prologue++;else screen='chapter';}else screen='game';render();window.scrollTo(0,0);},page);b.className='primary';if(home&&s.index)button(t('restart'),reset,page);}
-function render(){t=translator(dictionaries,lang);applyLanguage(document.documentElement,lang);document.querySelector('#brand').textContent=t('title');document.querySelector('#home-link').textContent=t('home.link');document.title=t('title');root.replaceChildren();if(classCode&&!identity){const p=el('section',null);el('h1',lang==='ar'?'الانضمام إلى الصف':'Entra nella classe',p);const field=el('input',null,p);field.placeholder=lang==='ar'?'رمز الطالب':'Codice studente';field.maxLength=24;const status=el('p','',p);button(lang==='ar'?'دخول':'Entra',async()=>{try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(s.index>identity.revision)await sync(identity,s.index);render();}catch(e){status.textContent=e.message;}},p);return;}if(warning)el('p',t('saveWarning'));if(screen!=='game'){narrative();return;}const turn=current(s);if(!turn){el('h1',t('finished'));el('p',t('debrief'));el('h2','1914');metrics(summary(s).initial,root);el('h2','1919');metrics(s.economy,root);button(t('restart'),reset);return;}
-const mast=el('section',null);mast.className='turn-mast';el('div',t('turn',{n:s.index+1,total:20}),mast).className='turn-kicker';const heading=el('div',null,mast);heading.className='turn-heading';el('span',number(turn.year),heading).className='year';el('h1',t('level.'+turn.id),heading);el('h2',t(turn.news),mast).className='news-title';el('p',t('context.'+turn.index),mast).className='news-context';el('p',t('objective.'+turn.id),mast).className='phase-objective';metrics(s.economy,root);
-board(root,s,sector,t,id=>{sector=id;render();document.querySelector('#sector-orders')?.scrollIntoView({block:'nearest',behavior:'instant'});});if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';if(turn.dilemma){const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);for(const o of turn.dilemma.options){const b=button(t('dilemma.'+turn.dilemma.id+'.'+o.id),()=>{decision=o.id;render();},panel);b.setAttribute('aria-pressed',String(decision===o.id));el('span',t('dilemma.desc.'+turn.dilemma.id+'.'+o.id),b).className='order-description';}}if(s.index===0){const guide=el('aside',null);guide.className='tutorial-step';guide.setAttribute('role','status');const step=decision===null?0:sector==='all'&&selected.length===0?1:selected.length<2?2:3;el('strong',t('guide.step',{n:step+1}),guide);el('p',t('guide.'+step),guide);}if(last){const panel=el('details',null);panel.className='turn-feedback';el('summary',t('lastTurn'),panel);feedback(last,panel);}
-const ordersHead=el('h2',sector==='all'?t('orders'):t(sector)+' — '+t('orders'));ordersHead.id='sector-orders';if(sector!=='all')el('p',t('sector.help.'+sector)).className='sector-help';const tray=el('section',null);tray.className='order-tray';el('strong',t('ordersSelected',{n:selected.length}),tray);for(const id of selected){const remove=button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);render();},tray);remove.className='chosen-order';}if(sector==='state'||sector==='all')socialPanel(root);sectorDetail(root);const grid=el('div',null);grid.className='orders';for(const a of available(s).filter(a=>sector==='all'||selected.includes(a.id)||sectorActions[sector]?.includes(a.id))){const chosen=selected.includes(a.id);const conflict=selected.some(id=>id!==a.id&&Object.keys(available(s).find(x=>x.id===id).policy)[0]===Object.keys(a.policy)[0]);const b=button(t('action.'+a.id),()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},grid,!chosen&&(selected.length===2||conflict));b.setAttribute('aria-pressed',String(chosen));b.classList.add('explained-order');el('span',t('action.desc.'+a.id),b).className='order-description';}
-let result=null;if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;el('h2',t('preview'));metrics(result.state,root,s.economy);feedback(result,root);}catch{el('p',t('unavailable'));}}
-const b=button(t('confirm'),()=>{last=result;const oldLevel=current(s).level;s=advance(s,selected,decision);if(current(s)&&current(s).level!==oldLevel)screen='chapter';selected=[];decision=null;sector='all';save();render();window.scrollTo(0,0);},root,!result);b.className='primary';button(t('restart'),reset);}
-const sectorActions={farm:['farm-first','balanced','imports'],industry:['factory','military','civil','peace-production','wages','negotiate'],transport:['transport-first','rail','balanced','maintenance'],school:['school-hospital','keep-school','restore-school','build-hospital'],state:['loan','balanced','negotiate','wages','tax','ration'],army:['military','civil','peace-production','build-hospital']};
-function reset(){if(classCode)return;if(!confirm(t('restartConfirm')))return;s=start();selected=[];decision=null;last=null;screen='home';prologue=0;save();render();}
-document.querySelector('#home-link').onclick=()=>{screen='home';render();window.scrollTo(0,0);};document.querySelector('#brand').onclick=()=>{screen='home';render();window.scrollTo(0,0);};
-for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(key+':lang',l);}catch{warning=true;}render();};render();
+
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc3')).json()])));
+const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
+const root=document.querySelector('#game');
+const INDICATORS=['food','supplies','cash','consent','tension'];
+// Ordini mostrati nella vista di un settore (possono comparire in più settori) e settore principale per il raggruppamento.
+const sectorActions={farm:['farm-first','balanced','imports','ration'],industry:['industry-first','factory','military','civil','peace-production','wages','negotiate'],transport:['transport-first','rail','balanced','maintenance'],school:['school-hospital','keep-school','restore-school','build-hospital'],state:['loan','balanced','negotiate','wages','tax','ration'],army:['military','civil','peace-production','build-hospital']};
+const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first':'industry',factory:'industry',military:'industry',civil:'industry','peace-production':'industry','transport-first':'transport',balanced:'transport',rail:'transport',maintenance:'transport','school-hospital':'school','keep-school':'school','restore-school':'school','build-hospital':'school',loan:'state',tax:'state',negotiate:'state',wages:'state'};
+const groupOrder=['farm','industry','transport','school','state'];
+
+let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0;
+try{
+ lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
+ const raw=localStorage.getItem(key);
+ if(raw){
+  const data=JSON.parse(raw);
+  if(data.version!==3||!Array.isArray(data.commands)||data.commands.length>20)throw Error('save');
+  let restored=start(data.seed);
+  for(const cmd of data.commands)restored=advance(restored,cmd.ids,cmd.decision);
+  s=restored;
+ }
+}catch{warning=true;}
+
+function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent.append(e);return e;}
+function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
+function save(){
+ if(identity&&s.index>0)sync(identity,s.index,!current(s)).catch(()=>{warning=true;render();});
+ try{localStorage.setItem(key,JSON.stringify({version:3,seed:s.seed,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
+}
+const number=n=>new Intl.NumberFormat(lang).format(n);
+const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
+const signed=n=>(n>0?'+':n<0?'−':'')+number(Math.abs(n));
+// Per la tensione un aumento è un peggioramento.
+const tone=(id,delta)=>delta===0?'neutral':((id==='tension')===(delta<0))?'good':'bad';
+const value=(state,id)=>state.stocks[id]??state[id];
+
+// Cinque indicatori; con `before` mostra la variazione (anteprima o resoconto).
+function metrics(state,parent,before=null,{preview:isPreview=false}={}){
+ const g=el('div',null,parent);g.className='metrics-grid'+(isPreview?' is-preview':'');g.setAttribute('role','group');g.setAttribute('aria-label',t(isPreview?'preview':'title'));
+ for(const id of INDICATORS){
+  const a=el('div',null,g),n=value(state,id);
+  el('small',t(id),a);el('strong',number(n),a);
+  if(before){const d=n-value(before,id);el('span',signed(d),a).className='delta '+tone(id,d);}
+ }
+}
+
+// Elenco delle cause di un turno, al massimo quattro, in ordine di importanza.
+function feedback(result,parent,{stocks=result.state?.stocks,consentChange=result.consentChange}={}){
+ const messages=[];
+ for(const [id,n] of Object.entries(result.gaps??{}))if(n>0)messages.push(t('reason.'+id,{n}));
+ if(result.unpaid>0)messages.push(t('reason.unpaid',{n:result.unpaid}));
+ if(consentChange)messages.push(t(consentChange<0?'reason.consentDown':'reason.consentUp',{n:Math.abs(consentChange)}));
+ if(result.health>0)messages.push(t('reason.health'));
+ if(result.completed?.length||typeof result.completed==='string')messages.push(t('reason.project'));
+ if(stocks){if(stocks.food<15)messages.push(t('reason.lowFood'));if(stocks.supplies<8&&!(result.gaps?.front>0))messages.push(t('reason.lowSupplies'));}
+ if(!messages.length)messages.push(t('reason.stable'));
+ const list=el('ul',null,parent);list.className='feedback-list';
+ for(const msg of messages.slice(0,4))el('li',msg,list);
+}
+
+function effectChips(effect,parent){
+ const row=el('span',null,parent);row.className='effect-row';
+ const items=effect?INDICATORS.filter(id=>effect[id]!==0):[];
+ if(!items.length){el('span',t('effects.none'),row).className='effect-none';return;}
+ for(const id of items){const chip=el('span',t(id)+' '+signed(effect[id]),row);chip.className='effect '+tone(id,effect[id]);}
+}
+
+function workPlan(parent){
+ const chosen=available(s).filter(a=>selected.includes(a.id));
+ const work=chosen.find(a=>a.policy.work)?.policy.work??s.policy.work;
+ const panel=el('details',null,parent);panel.className='work-detail';
+ el('summary',t('workPlan'),panel);
+ for(const id of ['farm','industry','transport','construction']){
+  const row=el('div',null,panel);row.className='work-row';el('span',t(id),row);
+  const meter=el('meter',null,row);meter.min=0;meter.max=100;meter.value=work[id];el('strong',number(work[id]),row);
+ }
+ el('p',t('plan.persist'),panel);
+}
+function projectPanel(parent){
+ const site=s.economy.projects.site;
+ if(site){
+  const panel=el('section',null,parent);panel.className='project-progress';
+  el('strong',t('projectProgress')+' · '+t(site.id),panel);
+  const progress=el('progress',null,panel);progress.max=catalogue[site.id].work;progress.value=progress.max-site.remaining;
+  el('span',t('projectRemaining',{n:site.remaining}),panel);
+ }
+}
+
+function socialPanel(parent){
+ const e=s.economy;
+ const voices=[['families',e.relations.families<60||e.stocks.food<25,'food'],['workers',e.tension>=40||e.relations.workers<60,'work'],['soldiers',e.relations.soldiers<60||e.stocks.supplies<15,'front']].filter(v=>v[1]);
+ if(!voices.length)return;
+ const panel=el('section',null,parent);panel.className='social-dispatch';el('h2',t('social.title'),panel);
+ const [group,,kind]=voices[0],item=el('div',null,panel);item.className='social-voice';
+ el('strong',t('social.group.'+group),item);el('p',t('social.request.'+kind),item);
+ if((e.pressure?.[kind==='work'?'civil':kind]??0)>=3)el('p',t('social.persistent'),item);
+ const target=kind==='food'?'farm':kind==='work'?'industry':'army';
+ button(t('social.inspect'),()=>{sector=target;render();document.querySelector('#orders-heading')?.scrollIntoView({block:'start'});},item);
+}
+
+function orderCard(a,parent,chosen,disabled){
+ const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},parent,disabled);
+ b.classList.add('explained-order');b.setAttribute('aria-pressed',String(chosen));
+ el('span',t('action.'+a.id),b).className='order-title';
+ el('span',t('action.desc.'+a.id),b).className='order-description';
+ const effect=previewOrder(s,a.id,decision);
+ if(a.policy.project)el('span',t('projectCost',{n:catalogue[a.policy.project].cost}),b).className='order-cost';
+ effectChips(effect,b);
+ if(disabled&&!chosen)b.title=t(selected.length===2?'ordersSelected':'unavailable',{n:selected.length});
+}
+
+function narrative(){
+ const page=el('section',null);page.className='narrative-page';
+ const turn=current(s)??{year:1919,id:'peace',level:5};
+ const home=screen==='home',intro=screen==='prologue';
+ const id=home?'home':intro?'prologue.'+prologue:'chapter.'+turn.id;
+ el('div',home?'1914 — 1919':intro?number(prologue+1)+' / 3':yearText(turn.year),page).className='narrative-kicker';
+ el('h1',t(id+'.title'),page);
+ const art=el('div',null,page);art.className='narrative-art';
+ const plateHost=el('div',null,art);plateHost.className='panorama';plateHost.setAttribute('role','img');plateHost.setAttribute('aria-label',t('board'));
+ plate(plateHost,s,home?'all':intro?['transport','farm','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
+ el('p',t(id+'.body'),page).className='narrative-copy';
+ const b=button(t(home?(s.index?'home.resume':'home.start'):'continue'),()=>{
+  if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}
+  else if(intro){if(prologue<2)prologue++;else screen='chapter';}
+  else screen='game';
+  render();window.scrollTo(0,0);
+ },page);b.className='primary';
+ if(home&&s.index)button(t('restart'),reset,page);
+}
+
+// Schermata finale: finale qualitativo, confronto 1914/1919, fatti della propria partita.
+function finalScreen(){
+ const r=summary(s),f=r.facts,page=el('section',null);page.className='final-page';
+ el('div',t('finished'),page).className='turn-kicker';
+ el('h1',t('ending.'+r.ending+'.title'),page);
+ el('p',t('ending.'+r.ending+'.body'),page).className='narrative-copy';
+ el('p',t('ending.note'),page).className='project-note';
+ el('h2',t('summary.compare'),page);
+ el('p','1914',page).className='year-label';metrics(r.initial,page);
+ el('p','1919',page).className='year-label';metrics(r.final,page,r.initial);
+ el('h2',t('summary.facts'),page);
+ const list=el('ul',null,page);list.className='feedback-list';
+ el('li',t('fact.food',{n:f.foodShortTurns}),list);el('li',t('fact.front',{n:f.frontShortTurns}),list);el('li',t('fact.civil',{n:f.civilShortTurns}),list);
+ el('li',t('fact.tension',{n:f.peakTension}),list);el('li',t('fact.consent',{n:f.lowestConsent}),list);el('li',t('fact.debt',{n:f.finalDebt}),list);
+ el('li',t('fact.school.'+f.school),list);
+ el('li',f.built.length?t('fact.built',{list:f.built.map(x=>t(x)).join(', ')}):t('fact.builtNone'),list);
+ if(f.topOrders.length)el('li',t('fact.orders',{list:f.topOrders.map(x=>t('action.'+x)).join(', ')}),list);
+ el('h2',t('summary.years'),page);
+ const table=el('table',null,page);const head=el('tr',null,table);
+ for(const h of [t('summary.year'),t('consent'),t('tension'),t('food')])el('th',h,head);
+ const lastOf=new Map();calendar.forEach((c,i)=>{if(f.series[i])lastOf.set(c.year,f.series[i]);});
+ for(const [year,v] of lastOf){const tr=el('tr',null,table);el('th',yearText(year),tr);for(const x of [v.consent,v.tension,v.food])el('td',number(x),tr);}
+ el('p',t('summary.model'),page).className='project-note';
+ el('p',t('summary.question'),page).className='news-context';
+ button(t('restart'),reset,page).className='primary';
+}
+
+function render(){
+ root.className='';
+ t=translator(dictionaries,lang);applyLanguage(document.documentElement,lang);
+ document.querySelector('#brand').textContent=t('title');document.title=t('title');
+ for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
+ root.replaceChildren();
+ if(classCode&&!identity){
+  const p=el('section',null);
+  el('h1',lang==='ar'?'الانضمام إلى الصف':'Entra nella classe',p);
+  const field=el('input',null,p);field.placeholder=lang==='ar'?'رمز الطالب':'Codice studente';field.maxLength=24;
+  const status=el('p','',p);
+  button(lang==='ar'?'دخول':'Entra',async()=>{try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(s.index>identity.revision)await sync(identity,s.index);render();}catch(e){status.textContent=e.message;}},p);
+  return;
+ }
+ if(warning)el('p',t('saveWarning'));
+ if(screen!=='game'){narrative();return;}
+ const turn=current(s);
+ if(!turn){finalScreen();return;}
+
+ // Testata del turno
+ const mast=el('section',null);mast.className='turn-mast';
+ el('div',t('turn',{n:s.index+1,total:20}),mast).className='turn-kicker';
+ const heading=el('div',null,mast);heading.className='turn-heading';
+ el('span',yearText(turn.year),heading).className='year';el('h1',t('level.'+turn.id),heading);
+ el('h2',t(turn.news),mast).className='news-title';
+ el('p',t('context.'+turn.index),mast).className='news-context';
+ el('p',t('objective.'+turn.id),mast).className='phase-objective';
+
+ // Anteprima o stato attuale: un solo gruppo di indicatori
+ let result=null;
+ if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;}catch{result=null;}}
+ if(result)metrics(result.state,root,s.economy,{preview:true});else metrics(s.economy,root,last?.before??null);
+ board(root,s,sector,t,id=>{sector=id;render();});
+ if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);feedback(result,p);}
+ else if(last){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});}
+ if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
+ if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
+
+ if(turn.dilemma){
+  const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);
+  for(const o of turn.dilemma.options){
+   const b=button(t('dilemma.'+turn.dilemma.id+'.'+o.id),()=>{decision=o.id;render();},panel);
+   b.setAttribute('aria-pressed',String(decision===o.id));
+   el('span',t('dilemma.desc.'+turn.dilemma.id+'.'+o.id),b).className='order-description';
+  }
+ }
+ if(s.index===0){
+  const guide=el('aside',null);guide.className='tutorial-step';guide.setAttribute('role','status');
+  const step=decision===null?0:selected.length===0?1:selected.length===1?2:3;
+  el('strong',t('guide.step',{n:step+1}),guide);el('p',t('guide.'+step),guide);
+ }
+
+ // Ordini raggruppati per settore
+ const heading2=el('h2',t('orders'));heading2.id='orders-heading';
+ el('p',t('effects.hint')).className='sector-help';
+ if(sector!=='all')el('p',t('sector.help.'+sector)).className='sector-help';
+ el('p',t('plan.current',s.policy.work)).className='project-note';
+ if(sector==='state'||sector==='all')socialPanel(root);
+ projectPanel(root);workPlan(root);
+ const orders=available(s);
+ const keyOf=id=>Object.keys(orders.find(x=>x.id===id).policy)[0];
+ const groups=sector==='all'?groupOrder:[sector];
+ for(const g of groups){
+  const items=sector==='all'?orders.filter(a=>primary[a.id]===g):orders.filter(a=>sectorActions[sector].includes(a.id)||selected.includes(a.id));
+  if(!items.length)continue;
+  if(sector==='all')el('h3',t(g==='school'?s.economy.school:g),root).className='order-group';
+  const grid=el('div',null);grid.className='orders';
+  for(const a of items){
+   const chosen=selected.includes(a.id),conflict=selected.some(id=>id!==a.id&&keyOf(id)===keyOf(a.id));
+   orderCard(a,grid,chosen,!chosen&&(selected.length===2||conflict));
+  }
+ }
+
+ // Barra di conferma sempre raggiungibile
+ const bar=el('div',null);bar.className='confirm-bar';
+ const status=el('div',null,bar);status.className='bar-status';
+ const hint=turn.dilemma&&decision===null?'bar.dilemma':selected.length===0?'bar.empty':selected.length===1?'bar.one':'bar.ready';
+ el('span',t('ordersSelected',{n:selected.length})+' · '+t(hint),status);
+ const chips=el('div',null,status);chips.className='chosen-row';
+ for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);render();},chips).className='chosen-order';
+ if(selected.length===2&&!result)el('span',t('unavailable'),status);
+ const confirm=button(t('confirm'),()=>{
+  const before=s.economy,oldLevel=current(s).level,done=preview(s,selected,decision).result;
+  last={...done,before,after:done.state};
+  s=advance(s,selected,decision);
+  if(current(s)&&current(s).level!==oldLevel)screen='chapter';
+  selected=[];decision=null;sector='all';save();render();window.scrollTo(0,0);
+ },bar,!result);confirm.className='primary';
+ button(t('restart'),reset,root).className='quiet';
+ columns();
+}
+// Su schermi larghi: scena e indicatori a sinistra, decisioni e ordini a destra. Su mobile le colonne si impilano.
+function columns(){
+ root.className='game';
+ const left=document.createElement('div'),right=document.createElement('div');left.className='col-left';right.className='col-right';
+ const lead=['.turn-mast','.metrics-grid','.poster-scene','.preview-reasons','.turn-feedback','.alarm-note','.crisis-note'];
+ const nodes=[...root.children];
+ for(const n of nodes)(lead.some(sel=>n.matches(sel))?left:right).append(n);
+ root.append(left,right);
+}
+
+function reset(){
+ if(classCode)return;
+ if(!confirm(t('restartConfirm')))return;
+ s=start();selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';save();render();
+}
+document.querySelector('#brand').onclick=()=>{screen='home';render();window.scrollTo(0,0);};
+for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(key+':lang',l);}catch{warning=true;}render();};
+render();

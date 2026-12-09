@@ -40,3 +40,14 @@ Supabase connesso: un progetto attivo rilevato in eu-west-1; non modificare DB e
 
 ## Sequenza vincolante verifica
 Prima completare e validare tutti i livelli e il gameplay. PR1: solo contratto e schermata segnaposto della verifica, nessuna banca domande. PR2: scrivere e validare gli item dopo il gate gameplay e playtest; questa sequenza prevale sulle precedenti indicazioni.
+
+
+## Revisione del 9 dicembre 2026
+Parametri in `games/guerra-totale/economy.js` (`params`), calendario in `campaign.js`. Tutti i coefficienti sono ipotesi di gioco.
+- **Rifornimenti e spesa pubblica.** Ogni unità di capacità industriale rende 1.6 unità di rifornimenti o beni civili. Lo Stato paga ciò che consegna al fronte (0.3 per unità), più 4 di spesa fissa e un terzo dei lavoratori nei cantieri. Ciò che non riesce a pagare diventa debito, con interessi; il debito alza i prezzi e la tensione.
+- **Mobilitazione e fronte.** Mobilitati 18, 23, 28, 32, 35 nei cinque anni di guerra, 8 nel 1919; richieste del fronte 15, 19, 24, 27, 29 con variazione del ±20% per seed.
+- **Leve sul lavoro** (una sola per turno): priorità ai campi, ai trasporti, alla produzione o distribuzione equilibrata; ciascuna sposta lavoratori fra campi, fabbriche e trasporti. Il piano resta in vigore finché non cambia.
+- **Consenso.** Perdite per carenze, razionamento, imposte e tensione alta; guadagni (sanità, negoziazione, aiuti salariali, turni calmi) con rendimenti decrescenti vicino a 100.
+- **Allarme e collasso.** Un turno è di crisi se la tensione supera 85, il consenso è 10 o meno, oppure il cibo è esaurito con carenza di 15 o più. Tre turni consecutivi portano al collasso; un turno tranquillo riduce l'allarme di uno. L'interfaccia mostra l'allarme e la regola.
+- **Finali.** Collasso, conflitto sociale (tensione 65 o organizzazione 70 o più), pace a debito (debito 70 o più), società provata, fronte interno resiliente (consenso 55 o più e tensione sotto 40). Descrivono la traiettoria, non un voto.
+- **Interfaccia.** Sotto ogni ordine compare l'effetto stimato su cibo, rifornimenti, denaro, consenso e tensione rispetto al non darlo; scelti due ordini, gli indicatori in alto mostrano l'anteprima. La schermata finale ricostruisce la partita: 1914/1919, fatti, andamento anno per anno, nota sul carattere ipotetico del modello e una domanda per la discussione.
