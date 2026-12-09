@@ -6,8 +6,8 @@ const URL='http://127.0.0.1:4173/games/guerra-totale/';
 const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 async function chooseOrders(page){
  if(await page.locator('.decision-panel').count())await page.locator('.decision-panel button').first().click();
- let n=await page.locator('.orders .explained-order[aria-pressed=true]').count();
- while(n<2){await page.locator('.orders .explained-order:not(:disabled):not([aria-pressed=true])').first().click();n=await page.locator('.orders .explained-order[aria-pressed=true]').count();}
+ let n=await page.locator('.confirm-bar .chosen-order').count();
+ while(n<2){await page.locator('.orders .explained-order:not(:disabled):not([aria-pressed=true])').first().click();n=await page.locator('.confirm-bar .chosen-order').count();}
 }
 try {
  await new Promise(r=>setTimeout(r,1500));
@@ -30,19 +30,24 @@ try {
  assert.equal(await page.locator('.indicator-help dt').count(),5,'indicatori non spiegati');
  await page.locator('.narrative-page .primary').click();
  await page.locator('.narrative-page .primary').click();
- assert.equal(await page.locator('.coach-tip').count(),1,'tutorial del primo turno assente');
- assert.equal(await page.locator('.coach').count(),1,'elemento evidenziato assente');
+ assert.equal(await page.locator('.step-tip').count(),1,'tutorial del primo turno assente');
+ assert.equal(await page.locator('.step-card.is-active').count(),1,'un solo passo aperto');
+ assert.equal(await page.locator('.step-card.is-active').getAttribute('data-step'),'decide');
  // Passi del turno e pulsante che dice cosa manca.
- assert.equal(await page.locator('.turn-steps li[aria-current=step]').count(),1,'passo corrente assente');
+ assert.equal(await page.locator('.step-card[aria-current=step]').count(),1,'passo corrente assente');
  assert.ok(await page.locator('.confirm-bar .primary').isDisabled());
  // scena composta con la Bottega e barra di conferma sempre dentro lo schermo
  await page.locator('.panorama svg').waitFor();
  assert.equal(await page.locator('.panorama[data-error=true]').count(),0,'scena non caricata');
  const bar=await page.locator('.confirm-bar .primary').boundingBox();
  assert.ok(bar&&bar.y+bar.height<=h+1,'conferma fuori dallo schermo');
+ await page.locator('.decision-panel button').first().click();
+ assert.equal(await page.locator('.step-card.is-active').getAttribute('data-step'),'orders');
+ assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
  await chooseOrders(page);
  assert.equal(await page.locator('.confirm-bar .primary').innerText(),'Conferma ordini');
- assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
+ assert.equal(await page.locator('.step-card.is-active').getAttribute('data-step'),'confirm','passo di conferma non aperto');
+ assert.equal(await page.locator('.preview-reasons').count(),1,'riepilogo prima della conferma assente');
  assert.ok(await page.locator('.metrics-grid.is-preview').count()===1,'anteprima negli indicatori mancante');
  await page.locator('.confirm-bar .primary').click();
  await page.locator('#brand').click();

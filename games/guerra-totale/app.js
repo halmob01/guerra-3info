@@ -1,10 +1,10 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc7';
+import {board,plate,sceneState} from './board.js?v=rc8';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc7')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc8')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -14,7 +14,7 @@ const sectorActions={farm:['farm-first','balanced','imports','ration'],industry:
 const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first':'industry',factory:'industry',military:'industry',civil:'industry','peace-production':'industry','transport-first':'transport',balanced:'transport',rail:'transport',maintenance:'transport','school-hospital':'school','keep-school':'school','restore-school':'school','build-hospital':'school',loan:'state',tax:'state',negotiate:'state',wages:'state'};
 const groupOrder=['farm','industry','transport','school','state'];
 
-let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,coachStep=-1;
+let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null;
 try{
  lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(key+':tutorial')==='skip';
@@ -45,13 +45,14 @@ const value=(state,id)=>state.stocks[id]??state[id];
 // Soglie di allerta mostrate con un segno testuale oltre al colore.
 const danger=(id,n)=>({food:n<20,supplies:n<8,cash:n<10,consent:n<30,tension:n>=55}[id]);
 // Cinque indicatori; con `before` mostra la variazione (anteprima o resoconto).
-function metrics(state,parent,before=null,{preview:isPreview=false}={}){
+function metrics(state,parent,before=null,{preview:isPreview=false,needs={}}={}){
  const g=el('div',null,parent);g.className='metrics-grid'+(isPreview?' is-preview':'');g.setAttribute('role','group');g.setAttribute('aria-label',t(isPreview?'preview':'title'));
  for(const id of INDICATORS){
   const a=el('div',null,g),n=value(state,id);
   el('small',t(id),a);el('strong',number(n),a);
   if(!before&&danger(id,n)){a.classList.add('danger');el('span','!',a).className='danger-mark';a.title=t('danger.'+id);}
   if(before){const d=n-value(before,id);el('span',signed(d),a).className='delta '+tone(id,d);}
+  if(needs[id]!==undefined){const need=el('span',t('need.'+id,{n:number(needs[id])}),a);need.className='need'+(n<needs[id]?' short':'');}
  }
 }
 
@@ -120,18 +121,10 @@ function coverage(result,parent){
   const m=el('meter',null,row);m.min=0;m.max=Math.max(1,need);m.value=got;
  }
 }
-function outlookPanel(parent){
- const o=outlook(s);if(!o)return;
- const box=el('section',null,parent);box.className='outlook';
- el('strong',t('outlook.title'),box);
- const list=el('ul',null,box);
- el('li',t('outlook.front',{n:o.frontDemand}),list);el('li',t('outlook.food',{n:o.foodNeed}),list);
- const h=el('li',t('outlook.harvest.'+o.harvest),list);h.className='harvest-'+o.harvest;
-}
 
 function orderCard(a,parent,chosen,disabled){
  const wrap=el('div',null,parent);wrap.className='order-card'+(chosen?' chosen':'');
- const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},wrap,disabled);
+ const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];if(selected.length===2)editOrders=false;render();},wrap,disabled);
  b.classList.add('explained-order');b.setAttribute('aria-pressed',String(chosen));
  el('span',t('action.'+a.id),b).className='order-title';
  const effect=previewOrder(s,a.id,decision);
@@ -221,117 +214,140 @@ function render(){
  if(screen!=='game'){narrative();return;}
  const turn=current(s);
  if(!turn){finalScreen();return;}
+ let result=null;
+ if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;}catch{result=null;}}
+ situation(turn,result);
+ flow(turn,result);
+ columns();
+}
 
- // Testata del turno
+// Colonna della situazione: in tono minore, ciò che serve sapere per decidere.
+function situation(turn,result){
  const mast=el('section',null);mast.className='turn-mast';
  el('div',t('turn',{n:s.index+1,total:20}),mast).className='turn-kicker';
  const heading=el('div',null,mast);heading.className='turn-heading';
  el('span',yearText(turn.year),heading).className='year';el('h1',t('level.'+turn.id),heading);
- const news=el('details',null,mast);news.className='news';news.open=turn.season===1;
+ const news=el('details',null,mast);news.className='news';
  el('summary',t(turn.news),news).className='news-title';
  el('p',t('context.'+turn.index),news).className='news-context';
- const goal=el('p',t('objective.'+turn.id)+' ',mast);goal.className='phase-objective';el('span',t('objective.reward'),goal).className='objective-reward';
- outlookPanel(mast);
-
- // Anteprima o stato attuale: un solo gruppo di indicatori
- let result=null;
- if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;}catch{result=null;}}
- if(result)metrics(result.state,root,s.economy,{preview:true});else metrics(s.economy,root,last?.before??null);
- if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);coverage(result,p);feedback(result,p);}
- else if(last){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});if(s.index===1&&!skipTutorial)el('p',t('tutorial.next'),panel).className='project-note';}
- board(root,s,sector,t,id=>{sector=id;render();});
+ const goal=el('p',null,mast);goal.className='goal';
+ el('strong',t('goal.label'),goal);el('span',' '+t('objective.'+turn.id).replace(/^[^:]*:\s*/,''),goal);
+ el('small',t('objective.reward'),goal);
  if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
+ const o=outlook(s),needs=o?{food:o.foodNeed,supplies:o.frontDemand}:{};
+ if(result)metrics(result.state,root,s.economy,{preview:true,needs});else metrics(s.economy,root,last?.before??null,{needs});
+ if(o)el('p',t('outlook.harvest.'+o.harvest)).className='harvest-note harvest-'+o.harvest;
+ if(last&&!result){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});}
+ board(root,s,sector,t,id=>{sector=id;render();});
+}
 
- steps(turn);
+// Colonna dell'azione: tre passi numerati, uno solo aperto alla volta.
+function flow(turn,result){
+ const tutorial=s.index===0&&!skipTutorial;
+ const needDecision=Boolean(turn.dilemma)&&decision===null;
+ const ordersOpen=!needDecision&&(selected.length<2||editOrders);
+ const active=needDecision?'decide':ordersOpen?'orders':'confirm';
+ const list=el('ol',null);list.className='flow';list.setAttribute('aria-label',t('flow.label'));
+ let n=0;
+ const card=(id,title,summary,onChange)=>{
+  const li=el('li',null,list);li.className='step-card '+(id===active?'is-active':summary?'is-done':'is-locked');li.dataset.step=id;
+  if(id===active)li.setAttribute('aria-current','step');
+  const head=el('div',null,li);head.className='step-head';
+  el('span',number(++n),head).className='step-n';
+  const h=el('h2',title,head);h.className='step-title';
+  if(id!==active&&summary){el('span',summary,head).className='step-summary';if(onChange)button(t('step.change'),onChange,head).className='step-change';}
+  const body=el('div',null,li);body.className='step-body';
+  if(tutorial&&id===active){
+   const tipIndex=id==='decide'?0:id==='orders'?(selected.length?2:1):3;
+   const tip=el('p',null,body);tip.className='step-tip';tip.setAttribute('role','status');
+   el('strong',t('guide.step',{n:tipIndex+1})+' ',tip);el('span',t('guide.'+tipIndex),tip);
+   button(t('tutorial.skip'),()=>{skipTutorial=true;try{localStorage.setItem(key+':tutorial','skip');}catch{/* ignorato */}render();},tip).className='step-skip';
+  }
+  return {li,body};
+ };
  if(turn.dilemma){
-  const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);
-  for(const o of turn.dilemma.options){
-   const b=button(t('dilemma.'+turn.dilemma.id+'.'+o.id),()=>{decision=o.id;render();},panel);
-   b.setAttribute('aria-pressed',String(decision===o.id));
-   el('span',t('dilemma.desc.'+turn.dilemma.id+'.'+o.id),b).className='order-description';
+  const d=turn.dilemma,c=card('decide',t('step.decide'),decision!==null?t('dilemma.'+d.id+'.'+decision):'',()=>{decision=null;render();});
+  if(active==='decide'){
+   el('p',t('dilemma.'+d.id),c.body).className='step-question';
+   const options=el('div',null,c.body);options.className='decision-panel';
+   for(const o of d.options){
+    const b=button('',()=>{decision=o.id;render();},options);b.className='choice';
+    b.setAttribute('aria-pressed',String(decision===o.id));
+    el('span',t('dilemma.'+d.id+'.'+o.id),b).className='order-title';
+    el('span',t('dilemma.desc.'+d.id+'.'+o.id),b).className='order-description';
+   }
   }
  }
- const tutorialOn=s.index===0&&!skipTutorial;
- const step=decision===null?0:selected.length===0?1:selected.length===1?2:3;
+ const chosenNames=selected.map(id=>t('action.'+id)).join(' · ');
+ const o=card('orders',t('step.orders'),selected.length===2?chosenNames:'',()=>{editOrders=true;render();});
+ if(active==='orders')ordersBody(o.body);
+ else if(needDecision)el('p',t('step.locked.orders'),o.body).className='step-locked';
+ const c=card('confirm',t('step.confirm'),'',null);
+ if(result){
+  const p=el('section',null,c.body);p.className='preview-reasons';
+  el('strong',t('preview.heading'),p);
+  effectChips(Object.fromEntries(INDICATORS.map(id=>[id,value(result.state,id)-value(s.economy,id)])),p);
+  coverage(result,p);feedback(result,p);
+ }else if(active==='confirm')el('p',t('unavailable'),c.body).className='step-locked';
+ const bar=el('div',null,c.body);bar.className='confirm-bar';
+ const chips=el('div',null,bar);chips.className='chosen-row';
+ for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);editOrders=false;render();},chips).className='chosen-order';
+ const need=needDecision?'confirm.need.dilemma':selected.length===0?'confirm.need.two':selected.length===1?'confirm.need.one':null;
+ const confirm=button(t(need??'confirm'),()=>{
+  const before=s.economy,oldLevel=current(s).level,done=preview(s,selected,decision).result;
+  last={...done,before,after:done.state};
+  s=advance(s,selected,decision);
+  if(current(s)&&current(s).level!==oldLevel)screen='chapter';
+  selected=[];decision=null;sector='all';editOrders=false;activeStep=null;save();render();window.scrollTo(0,0);
+ },bar,!result);confirm.className='primary';
+ button(t('restart'),reset).className='quiet';
+ // Porta in vista il passo appena aperto, una sola volta per passo.
+ if(activeStep!==active){
+  const first=activeStep===null;activeStep=active;
+  if(!first)requestAnimationFrame(()=>{const node=document.querySelector('.step-card.is-active');const r=node?.getBoundingClientRect();if(r&&(r.top<0||r.top>innerHeight*.6))node.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+ }
+}
 
- // Ordini raggruppati per settore
- const heading2=el('h2',t('orders'));heading2.id='orders-heading';
- el('p',t('effects.hint')).className='sector-help';
- if(sector!=='all')el('p',t('sector.help.'+sector)).className='sector-help';
- if(sector==='state'||sector==='all')socialPanel(root);
- projectPanel(root);workPlan(root);
+function ordersBody(body){
+ el('p',t('effects.hint'),body).className='step-sub';
+ socialPanel(body);
+ if(sector!=='all'){
+  const f=el('p',null,body);f.className='filter-note';
+  el('span',t('filter.on',{name:t(sector==='school'?s.economy.school:sector)})+' ',f);
+  button(t('filter.all'),()=>{sector='all';render();},f).className='step-change';
+ }
  const orders=available(s);
  const keyOf=id=>Object.keys(orders.find(x=>x.id===id).policy)[0];
  const groups=sector==='all'?groupOrder:[sector];
  for(const g of groups){
   const items=sector==='all'?orders.filter(a=>primary[a.id]===g):orders.filter(a=>sectorActions[sector].includes(a.id)||selected.includes(a.id));
   if(!items.length)continue;
-  if(sector==='all')el('h3',t(g==='school'?s.economy.school:g),root).className='order-group';
-  const grid=el('div',null);grid.className='orders';
+  if(sector==='all')el('h3',t(g==='school'?s.economy.school:g),body).className='order-group';
+  const grid=el('div',null,body);grid.className='orders';if(!document.querySelector('#orders-heading'))grid.id='orders-heading';
   for(const a of items){
    const chosen=selected.includes(a.id),conflict=selected.some(id=>id!==a.id&&keyOf(id)===keyOf(a.id));
    orderCard(a,grid,chosen,!chosen&&(selected.length===2||conflict));
   }
  }
+ const more=el('details',null,body);more.className='more-detail';
+ el('summary',t('details.more'),more);
+ projectPanel(more);workPlan(more);
+}
 
- // Barra di conferma sempre raggiungibile
- const bar=el('div',null);bar.className='confirm-bar';
- const status=el('div',null,bar);status.className='bar-status';
- const need=turn.dilemma&&decision===null?'confirm.need.dilemma':selected.length===0?'confirm.need.two':selected.length===1?'confirm.need.one':null;
- const hint=turn.dilemma&&decision===null?'bar.dilemma':selected.length===0?'bar.empty':selected.length===1?'bar.one':'bar.ready';
- el('span',t('ordersSelected',{n:selected.length})+(need?'':' · '+t(hint)),status);
- const chips=el('div',null,status);chips.className='chosen-row';
- if(tutorialOn){
-  const tip=el('div',null);tip.className='coach-tip';tip.setAttribute('role','status');bar.insertBefore(tip,status);
-  el('strong',t('guide.step',{n:step+1}),tip);el('span',t('guide.'+step),tip);
-  button(t('tutorial.skip'),()=>{skipTutorial=true;try{localStorage.setItem(key+':tutorial','skip');}catch{/* ignorato */}render();},tip).className='quiet';
- }
- for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);render();},chips).className='chosen-order';
- if(selected.length===2&&!result)el('span',t('unavailable'),status);
- const confirm=button(t(need??'confirm'),()=>{
-  const before=s.economy,oldLevel=current(s).level,done=preview(s,selected,decision).result;
-  last={...done,before,after:done.state};
-  s=advance(s,selected,decision);
-  if(current(s)&&current(s).level!==oldLevel)screen='chapter';
-  selected=[];decision=null;sector='all';save();render();window.scrollTo(0,0);
- },bar,!result);confirm.className='primary';
- button(t('restart'),reset,root).className='quiet';
- columns();
- if(tutorialOn)coach(step);
-}
-// Striscia dei passi del turno: sempre visibile, dice cosa manca prima di confermare.
-function steps(turn){
- const list=el('ol',null);list.className='turn-steps';list.setAttribute('aria-label',t('steps.label'));
- const items=[];
- if(turn.dilemma)items.push(['steps.decide',decision!==null]);
- items.push(['steps.orders',selected.length===2]);
- items.push(['steps.confirm',false]);
- const now=items.findIndex(([,done])=>!done);
- items.forEach(([key,done],i)=>{const li=el('li',null,list);li.className=done?'done':i===now?'now':'';if(i===now)li.setAttribute('aria-current','step');el('span',number(i+1),li).className='step-n';el('span',t(key)+(key==='steps.orders'?' ('+number(selected.length)+'/'+number(2)+')':''),li);});
-}
-// Evidenzia l'elemento da usare nel passo corrente e lo porta in vista una sola volta.
-function coach(step){
- document.querySelectorAll('.coach').forEach(n=>n.classList.remove('coach'));
- const target=[document.querySelector('.decision-panel'),document.querySelector('.orders'),document.querySelector('.orders'),document.querySelector('.metrics-grid')][step];
- if(!target)return;
- target.classList.add('coach');
- if(coachStep!==step){coachStep=step;target.scrollIntoView({block:step===3?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-}
-// Su schermi larghi: scena e indicatori a sinistra, decisioni e ordini a destra. Su mobile le colonne si impilano.
+// Su schermi larghi: situazione a sinistra, azione a destra. Su mobile le colonne si impilano (ordine in CSS).
 function columns(){
  root.className='game';
  const left=document.createElement('div'),right=document.createElement('div');left.className='col-left';right.className='col-right';
- const lead=['.turn-mast','.metrics-grid','.poster-scene','.preview-reasons','.turn-feedback','.alarm-note','.crisis-note'];
- const nodes=[...root.children];
- for(const n of nodes)(lead.some(sel=>n.matches(sel))?left:right).append(n);
+ const lead=['.turn-mast','.metrics-grid','.harvest-note','.poster-scene','.turn-feedback','.alarm-note','.crisis-note'];
+ for(const n of [...root.children])(lead.some(sel=>n.matches(sel))?left:right).append(n);
  root.append(left,right);
 }
 
 function reset(){
  if(classCode)return;
  if(!confirm(t('restartConfirm')))return;
- s=start();selected=[];decision=null;last=null;screen='home';prologue=0;sector='all';save();render();
+ s=start();selected=[];decision=null;last=null;editOrders=false;screen='home';prologue=0;sector='all';save();render();
 }
 document.querySelector('#brand').onclick=()=>{screen='home';render();window.scrollTo(0,0);};
 for(const l of ['it','ar'])document.querySelector('#'+l).onclick=()=>{lang=l;try{localStorage.setItem(key+':lang',l);}catch{warning=true;}render();};
