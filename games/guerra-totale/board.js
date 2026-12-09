@@ -27,7 +27,7 @@ export function plate(host,s,focus){
 export function board(root,s,focus,t,onSelect){
  const section=document.createElement('section');section.className='poster-scene';root.append(section);
  const art=document.createElement('div');art.className='panorama';art.dataset.sector=focus;art.setAttribute('role','img');art.setAttribute('aria-label',t('board'));section.append(art);
- const caption=document.createElement('div');caption.className='scene-caption';caption.textContent=focus==='all'?t('board'):t(focus==='school'?s.economy.school:focus)+' · '+t('scene.'+sceneState(s,focus));section.append(caption);
+ const caption=document.createElement('div');caption.className='scene-caption';caption.textContent=focus==='all'?t('scene.title'):t(focus==='school'?s.economy.school:focus)+' · '+t('scene.'+sceneState(s,focus));section.append(caption);
  const nav=document.createElement('div');nav.className='hotspots';section.append(nav);
  for(const id of ['all',...focusIds]){
   const b=document.createElement('button');b.type='button';

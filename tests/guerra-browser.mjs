@@ -20,6 +20,9 @@ try {
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(URL);
+ // Accesso all'area docenti dalla testata e dalla home.
+ assert.ok(await page.locator('#teacher').isVisible(),'link docenti assente');
+ assert.equal(await page.locator('.teacher-box a[href="docente.html"]').count(),1,'riquadro docenti assente');
  // Introduzione in quattro schermate (con indicatori spiegati) e capitolo, poi il primo turno con tutorial guidato.
  await page.locator('.narrative-page .primary').click();
  assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 4/);
@@ -29,12 +32,16 @@ try {
  await page.locator('.narrative-page .primary').click();
  assert.equal(await page.locator('.coach-tip').count(),1,'tutorial del primo turno assente');
  assert.equal(await page.locator('.coach').count(),1,'elemento evidenziato assente');
+ // Passi del turno e pulsante che dice cosa manca.
+ assert.equal(await page.locator('.turn-steps li[aria-current=step]').count(),1,'passo corrente assente');
+ assert.ok(await page.locator('.confirm-bar .primary').isDisabled());
  // scena composta con la Bottega e barra di conferma sempre dentro lo schermo
  await page.locator('.panorama svg').waitFor();
  assert.equal(await page.locator('.panorama[data-error=true]').count(),0,'scena non caricata');
  const bar=await page.locator('.confirm-bar .primary').boundingBox();
  assert.ok(bar&&bar.y+bar.height<=h+1,'conferma fuori dallo schermo');
  await chooseOrders(page);
+ assert.equal(await page.locator('.confirm-bar .primary').innerText(),'Conferma ordini');
  assert.ok(await page.locator('.effect').count()>0,'effetti per ordine mancanti');
  assert.ok(await page.locator('.metrics-grid.is-preview').count()===1,'anteprima negli indicatori mancante');
  await page.locator('.confirm-bar .primary').click();
@@ -54,6 +61,13 @@ try {
  assert.deepEqual(errors,[]);
  await context.close();
  }
+ // Area docenti: modulo di accesso leggibile e ritorno al gioco; in modalità classe il link sparisce.
+ {const ctx=await browser.newContext({viewport:{width:360,height:800}});const d=await ctx.newPage();
+  await d.goto(URL+'docente.html');assert.ok(await d.locator('#login input[name=email]').isVisible());
+  assert.ok(await overflow(d)<=2,'overflow area docenti');
+  await d.locator('#back').click();await d.locator('#teacher').waitFor();
+  await d.goto(URL+'?classe=TEST');await d.locator('#game input').waitFor();assert.ok(await d.locator('#teacher').isHidden(),'link docenti visibile agli studenti');
+  await ctx.close();}
  // Partita completa fino al finale (desktop), con controllo di overflow a ogni turno.
  const desk=await browser.newContext({viewport:{width:1280,height:800}});
  const page=await desk.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

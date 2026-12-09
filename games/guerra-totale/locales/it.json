@@ -327,5 +327,16 @@
   "indicator.help.tension": "Scioperi e proteste. Se resta troppo alta per tre turni, le istituzioni cedono.",
   "intro.skip": "Salta l’introduzione",
   "tutorial.skip": "Salta il tutorial",
-  "tutorial.next": "Dopo il primo turno: qui sopra leggi che cosa è successo e perché. Il piano del lavoro resta in vigore e gli effetti si accumulano di turno in turno."
+  "tutorial.next": "Dopo il primo turno: qui sopra leggi che cosa è successo e perché. Il piano del lavoro resta in vigore e gli effetti si accumulano di turno in turno.",
+  "teacher.link": "Area docenti",
+  "teacher.home.title": "Sei un docente?",
+  "teacher.home.body": "Crea una sessione per la tua classe: gli studenti entrano con un link o un QR e tu segui a che turno è arrivato ciascuno.",
+  "steps.label": "Cosa fare in questo turno",
+  "steps.decide": "Rispondi alla decisione",
+  "steps.orders": "Scegli 2 ordini",
+  "steps.confirm": "Conferma",
+  "confirm.need.dilemma": "Prima rispondi alla decisione",
+  "confirm.need.two": "Scegli 2 ordini",
+  "confirm.need.one": "Scegli ancora 1 ordine",
+  "scene.title": "La società in guerra: tocca un settore per filtrare gli ordini"
 }

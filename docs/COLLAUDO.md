@@ -19,3 +19,10 @@ Test eseguiti il 9 dicembre 2026: `npm test` (95/95), `GUERRA_ENGINES=chromium n
 Audit sul motore: tesoreria sempre alta, materie prime mai limitanti, tensione azzerata dagli aiuti salariali, ordine di riempimento sempre conveniente, investimenti mai scelti. Interventi e misure in [PLAYTEST.md](PLAYTEST.md). Nuovi elementi di gioco: previsioni del turno (richiesta del fronte, fabbisogno di cibo, raccolto atteso), copertura dei fabbisogni nell'anteprima, obiettivi di capitolo con bonus di consenso e schermata di esito. Nessun nuovo indicatore e nessun nuovo ordine oltre alla leva "Priorità alla produzione" già introdotta.
 
 Test: `npm test` (101/101) e `GUERRA_ENGINES=chromium node tests/guerra-browser.mjs` (esito positivo, partita completa fino al finale a 1280x800, 390x844 e 360x800, IT/AR). WebKit non eseguito localmente. Su mobile la barra di conferma è fissa in basso; sotto i 1000 px di larghezza la pagina lascia spazio per non coprire gli ordini. Nessuna prova umana.
+
+## Interfaccia e area docenti, 9 dicembre 2026
+Accesso all'area docenti: link "Area docenti" nella testata e riquadro "Sei un docente?" nella home, nascosti in modalità classe (`?classe=`). `docente.html` riorganizzata: ritorno al gioco, quattro passi spiegati (accedi, crea sessione, condividi link o QR, segui i progressi), moduli leggibili su mobile. La pagina docenti resta solo in italiano; backend Supabase non provato in questa revisione (nessun accesso reale effettuato).
+
+Turno più immediato: striscia dei passi (decisione, due ordini, conferma) con il passo corrente evidenziato; il pulsante di conferma dice cosa manca ("Prima rispondi alla decisione", "Scegli ancora 1 ordine"); obiettivo e premio in un solo blocco; su mobile ordini prima della scena; barra di conferma più compatta.
+
+Test: `npm test` e `GUERRA_ENGINES=chromium node tests/guerra-browser.mjs` (esito positivo, con nuove verifiche su link docenti, assenza del link in modalità classe, pagina docenti senza overflow a 360 px, passi del turno, etichetta del pulsante). WebKit non eseguito localmente. Nessuna prova umana.

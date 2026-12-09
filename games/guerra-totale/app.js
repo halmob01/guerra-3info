@@ -1,10 +1,10 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc6';
+import {board,plate,sceneState} from './board.js?v=rc7';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc6')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc7')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -169,6 +169,7 @@ el('p',t(id+'.body'),page).className='narrative-copy';
  },page);b.className='primary';
  if(home&&s.index)button(t('restart'),reset,page);
  if(intro)button(t('intro.skip'),()=>{screen='chapter';render();window.scrollTo(0,0);},page).className='quiet';
+ if(home&&!classCode){const box=el('aside',null,page);box.className='teacher-box';el('strong',t('teacher.home.title'),box);el('p',t('teacher.home.body'),box);const a=el('a',t('teacher.link'),box);a.href='docente.html';}
 }
 
 // Schermata finale: finale qualitativo, confronto 1914/1919, fatti della propria partita.
@@ -206,6 +207,7 @@ function render(){
  t=translator(dictionaries,lang);applyLanguage(document.documentElement,lang);
  document.querySelector('#brand').textContent=t('title');document.title=t('title');
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
+ const teacher=document.querySelector('#teacher');teacher.textContent=t('teacher.link');teacher.hidden=Boolean(classCode);
  root.replaceChildren();
  if(classCode&&!identity){
   const p=el('section',null);
@@ -228,8 +230,7 @@ function render(){
  const news=el('details',null,mast);news.className='news';news.open=turn.season===1;
  el('summary',t(turn.news),news).className='news-title';
  el('p',t('context.'+turn.index),news).className='news-context';
- el('p',t('objective.'+turn.id),mast).className='phase-objective';
- el('p',t('objective.reward'),mast).className='objective-reward';
+ const goal=el('p',t('objective.'+turn.id)+' ',mast);goal.className='phase-objective';el('span',t('objective.reward'),goal).className='objective-reward';
  outlookPanel(mast);
 
  // Anteprima o stato attuale: un solo gruppo di indicatori
@@ -242,6 +243,7 @@ function render(){
  if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
 
+ steps(turn);
  if(turn.dilemma){
   const panel=el('section',null);panel.className='decision-panel';el('h2',t('dilemma.'+turn.dilemma.id),panel);
   for(const o of turn.dilemma.options){
@@ -276,8 +278,9 @@ function render(){
  // Barra di conferma sempre raggiungibile
  const bar=el('div',null);bar.className='confirm-bar';
  const status=el('div',null,bar);status.className='bar-status';
+ const need=turn.dilemma&&decision===null?'confirm.need.dilemma':selected.length===0?'confirm.need.two':selected.length===1?'confirm.need.one':null;
  const hint=turn.dilemma&&decision===null?'bar.dilemma':selected.length===0?'bar.empty':selected.length===1?'bar.one':'bar.ready';
- el('span',t('ordersSelected',{n:selected.length})+' · '+t(hint),status);
+ el('span',t('ordersSelected',{n:selected.length})+(need?'':' · '+t(hint)),status);
  const chips=el('div',null,status);chips.className='chosen-row';
  if(tutorialOn){
   const tip=el('div',null);tip.className='coach-tip';tip.setAttribute('role','status');bar.insertBefore(tip,status);
@@ -286,7 +289,7 @@ function render(){
  }
  for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);render();},chips).className='chosen-order';
  if(selected.length===2&&!result)el('span',t('unavailable'),status);
- const confirm=button(t('confirm'),()=>{
+ const confirm=button(t(need??'confirm'),()=>{
   const before=s.economy,oldLevel=current(s).level,done=preview(s,selected,decision).result;
   last={...done,before,after:done.state};
   s=advance(s,selected,decision);
@@ -296,6 +299,16 @@ function render(){
  button(t('restart'),reset,root).className='quiet';
  columns();
  if(tutorialOn)coach(step);
+}
+// Striscia dei passi del turno: sempre visibile, dice cosa manca prima di confermare.
+function steps(turn){
+ const list=el('ol',null);list.className='turn-steps';list.setAttribute('aria-label',t('steps.label'));
+ const items=[];
+ if(turn.dilemma)items.push(['steps.decide',decision!==null]);
+ items.push(['steps.orders',selected.length===2]);
+ items.push(['steps.confirm',false]);
+ const now=items.findIndex(([,done])=>!done);
+ items.forEach(([key,done],i)=>{const li=el('li',null,list);li.className=done?'done':i===now?'now':'';if(i===now)li.setAttribute('aria-current','step');el('span',number(i+1),li).className='step-n';el('span',t(key)+(key==='steps.orders'?' ('+number(selected.length)+'/'+number(2)+')':''),li);});
 }
 // Evidenzia l'elemento da usare nel passo corrente e lo porta in vista una sola volta.
 function coach(step){

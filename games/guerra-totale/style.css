@@ -164,3 +164,65 @@ details{overflow:auto}
 .coach-tip span{font-size:.88rem;line-height:1.35}
 .coach-tip .quiet{color:var(--paper);margin:0;padding:0;min-height:32px;font-size:.85rem;justify-self:start;text-decoration:underline}
 @media(max-width:999px){main.game{padding-block-end:260px}}
+
+/* Passi del turno: cosa manca prima di confermare */
+.turn-steps{list-style:none;display:flex;gap:0;margin:0 0 12px;padding:0;border:1px solid var(--ink);font:600 .92rem/1.2 var(--ui)}
+.turn-steps li{flex:1 1 0;display:flex;align-items:center;gap:6px;padding:8px;min-width:0;border-inline-end:1px solid #25272440}
+.turn-steps li:last-child{border-inline-end:0}
+.turn-steps .step-n{flex:0 0 22px;height:22px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;font-size:.8rem}
+.turn-steps li.done{color:var(--good)}.turn-steps li.done .step-n{background:var(--good);border-color:var(--good);color:#fff}
+.turn-steps li.now{background:var(--ink);color:var(--paper)}.turn-steps li.now .step-n{border-color:#f2c14e;color:#f2c14e}
+.objective-reward{display:block;font:400 .8rem var(--reading);color:var(--ink)}
+
+/* Accesso docenti */
+header nav{align-items:center}
+#teacher{color:inherit;font:600 .95rem var(--ui);text-decoration:none;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-inline-end:1px solid #e8dfc855;margin-inline-end:4px}
+#teacher:hover{box-shadow:inset 0 -3px var(--red)}
+#teacher:focus-visible,.teacher-box a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.teacher-box{margin-block:28px 8px;padding:12px 14px;border:1px solid var(--ink);background:var(--paper-2)}
+.teacher-box strong{font:700 1.15rem var(--display)}.teacher-box p{margin:4px 0 8px;font-size:.92rem}
+.teacher-box a{display:inline-block;font:700 1.05rem var(--ui);color:var(--ink);background:var(--paper);border:2px solid var(--ink);padding:8px 14px;text-decoration:none}
+.teacher-box a:hover{background:var(--ink);color:var(--paper)}
+
+/* Mobile: prima ciò che serve per decidere, poi la scena */
+@media(max-width:999px){
+ main.game{display:flex;flex-direction:column}
+ main.game .col-left,main.game .col-right{display:contents}
+ main.game>*>*{order:5}
+ main.game .turn-mast{order:1}main.game .metrics-grid{order:2}
+ main.game .preview-reasons,main.game .turn-feedback{order:3}
+ main.game .alarm-note,main.game .crisis-note{order:4}
+ main.game .poster-scene{order:8}main.game .col-right>.quiet{order:9}
+ .coach-tip{grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:6px 10px}
+ .coach-tip strong{grid-column:1/-1}
+ .coach-tip span{font-size:.84rem}
+}
+@media(max-width:420px){.turn-steps{font-size:.82rem}.turn-steps li{padding:6px 5px;gap:4px}#teacher{padding-inline:8px;font-size:.85rem}#brand{font-size:1.1rem}}
+.head-links{display:flex;align-items:center;gap:4px}
+
+/* Area docenti */
+.teacher-page header{justify-content:flex-start}
+.teacher-page #back{color:var(--paper);font:600 1rem var(--ui);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.teacher-page #back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.teacher-page .head-title{margin-inline-start:auto;font:700 1.1rem var(--display);letter-spacing:.04em}
+.teacher-page main{max-width:720px}
+.teacher-page h1{font-size:clamp(2.2rem,8vw,3.6rem)}
+.teacher-steps{padding-inline-start:22px;font-size:.95rem}.teacher-steps li{margin-block:6px}
+.teacher-form{display:grid;gap:12px;border:1px solid var(--ink);background:var(--paper-2);padding:14px 16px;margin-block:16px}
+.teacher-form h2{border:0;padding:0;margin:0}
+.teacher-form label{display:grid;gap:4px;font:600 1rem var(--ui)}
+.teacher-form input{font:1rem var(--reading);padding:10px;min-height:44px;border:1px solid var(--ink);background:#fffdf6;color:var(--ink);width:100%}
+.teacher-form input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.form-actions .primary{width:auto;flex:1 1 180px}
+#status:not(:empty){border-inline-start:3px solid var(--red);padding-inline-start:10px;font-weight:600}
+.sessions-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-block-start:1px solid var(--ink);margin-block-start:20px}
+.sessions-head h2{border:0;margin-block:12px 4px}
+#sessions>section{border:1px solid var(--ink);padding:12px 14px;margin-block:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sessions>section>h2{flex-basis:100%;border:0;padding:0;margin:0}
+#sessions>section>a{flex-basis:100%;font-size:.9rem;color:var(--blue)}
+#sessions>section>div{flex-basis:100%}
+#sessions>section>div:has(svg){max-width:220px;background:#fff;padding:8px}
+.bar-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.bar-status .chosen-row{margin:0}
+.chosen-order{min-height:40px;padding:4px 10px}
+#teacher[hidden]{display:none}
