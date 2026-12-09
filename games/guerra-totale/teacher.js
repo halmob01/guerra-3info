@@ -116,6 +116,7 @@ async function roster(s,box,rows){
   const turn=el('td',null,tr);el('span',p.cycle+'/20',turn);const bar=el('progress',null,turn);bar.max=20;bar.value=p.cycle;
   el('td',STATUS[p.status]??p.status,tr);
   const cell=el('td',null,tr);cell.className='row-actions';
+  if(live&&p.ticket)btn('Link',()=>copy(classLink(s.code,p),'Link di '+p.alias+' copiato.'),cell,'small');
   if(live&&p.ticket)btn('QR',()=>{const big=cell.querySelector('.qr');if(big)big.remove();else qr(classLink(s.code,p),'QR di '+p.alias,cell,3);},cell,'small');
   btn('Rimuovi',async()=>{if(confirm('Rimuovere '+p.alias+' e i suoi progressi?')){await rpc('teacher','remove-player',{id:s.id,player:p.player});await roster(s,box);}},cell,'small');
  }
@@ -127,20 +128,32 @@ async function roster(s,box,rows){
   btn('Schede con QR ('+withKey.length+')',()=>{
    if(!cards.hidden){cards.hidden=true;return;}
    cards.replaceChildren();
-   for(const p of withKey){const c=el('figure',null,cards);c.className='card';qr(classLink(s.code,p),'QR di '+p.alias,c,3);el('figcaption',p.alias,c);el('small',s.label,c);}
+   for(const p of withKey)card(s,p,cards);
    cards.hidden=false;
   },tools);
   btn('Stampa schede',()=>{
    cards.replaceChildren();
-   for(const p of withKey){const c=el('figure',null,cards);c.className='card';qr(classLink(s.code,p),'QR di '+p.alias,c,3);el('figcaption',p.alias,c);el('small',s.label,c);}
+   for(const p of withKey)card(s,p,cards);
    cards.hidden=false;document.body.classList.add('printing');box.closest('.session').classList.add('print-target');print();
   },tools);
  }
+ if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
  btn('Scarica CSV',()=>{
   const safe=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
-  const csv=['codice,turno,stato',...rows.map(p=>[safe(p.alias),p.cycle,p.status].join(','))].join('\n');
+  const csv=['codice,turno,stato,link',...rows.map(p=>[safe(p.alias),p.cycle,p.status,p.ticket&&live?safe(classLink(s.code,p)):''].join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='progressi-'+s.label.replace(/\W+/g,'-')+'.csv';a.click();URL.revokeObjectURL(a.href);
  },tools);
+}
+// Scheda studente: QR, nome, classe e link scritto (se la fotocamera non legge il QR).
+function card(s,p,parent){
+ const link=classLink(s.code,p),c=el('figure',null,parent);c.className='card';
+ qr(link,'QR di '+p.alias,c,3);el('figcaption',p.alias,c);el('small',s.label,c);
+ const a=el('a',link,c);a.href=link;a.className='card-link';
+ btn('Copia link',()=>copy(link,'Link di '+p.alias+' copiato.'),c,'small no-print');
+}
+async function copy(text,done){
+ try{await navigator.clipboard.writeText(text);say(done,'ok');}
+ catch{prompt('Copia il link:',text);}
 }
 addEventListener('afterprint',()=>{document.body.classList.remove('printing');document.querySelectorAll('.print-target').forEach(n=>n.classList.remove('print-target'));});
 

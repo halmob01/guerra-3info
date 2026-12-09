@@ -343,3 +343,6 @@ header nav{align-items:center}
 .teacher-page #status[data-kind=error]{border-color:var(--red);color:var(--bad)}
 .teacher-page #status[data-kind=ok]{border-color:var(--good)}
 .db-warning{border:2px solid var(--red);background:#9c382d14;padding:10px 12px}
+.card-link{display:block;font:400 .62rem/1.25 var(--reading);color:var(--ink);word-break:break-all;margin-block-start:4px;text-decoration:none}
+.card .small{margin-block-start:4px}
+@media print{.no-print{display:none!important}}
