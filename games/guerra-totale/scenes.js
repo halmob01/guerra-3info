@@ -52,10 +52,10 @@ function transport(s){
 
 function school(s){
  const hospital=s.economy.school==='hospital';
- const elements=[{id:'edificio',simbolo:'luogo-tenuta',x:380,y:430,scala:1.7},ground()];
- if(hospital)elements.push({id:'scorte',simbolo:'oggetto-cassa',x:760,y:430,scala:1.3});
- else elements.push({id:'lavagna',simbolo:'oggetto-cartello-vuoto',x:770,y:430,scala:1.3});
- const figures=hospital?[group('pazienti',3,640,478,1.4,'seduto',{passo:70,varianti:['bastone','cappotto','cappello']}),group('cura',1,570,478,1.5,'in_piedi',{varianti:['donna']})]:[group('allievi',4,640,478,1.3,'in_piedi',{passo:55,varianti:['bambino','bambino','bambino','donna']})];
+ const elements=[{id:'edificio',simbolo:'luogo-tenuta',x:310,y:430,scala:2.3},ground()];
+ if(hospital)elements.push({id:'scorte',simbolo:'oggetto-cassa',x:925,y:430,scala:1.2});
+ else elements.push({id:'lavagna',simbolo:'oggetto-cartello-vuoto',x:915,y:430,scala:1.3});
+ const figures=hospital?[group('pazienti',3,800,490,1.6,'seduto',{passo:80,varianti:['bastone','cappotto','cappello']}),group('cura',1,650,490,1.6,'in_piedi',{varianti:['donna']})]:[group('allievi',4,770,490,1.6,'in_piedi',{passo:70,varianti:['bambino','bambino','bambino','donna']})];
  return {id:'scena-school',etichetta:hospital?'Edificio scolastico convertito in ospedale.':'Scuola aperta.',viewBox:[0,0,960,540],ruvido:true,elementi:elements,figure:figures};
 }
 
