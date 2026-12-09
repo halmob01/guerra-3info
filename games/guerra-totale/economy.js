@@ -6,7 +6,7 @@ import {ledger} from '../../src/economy/ledger.js';
 const clamp=n=>Math.max(0,Math.min(100,n));
 const nn=n=>Number.isSafeInteger(n)&&n>=0;
 export const catalogue={rail:{cost:20,work:12,crew:6,maintenance:2,requires:[]},factory:{cost:25,work:16,crew:8,maintenance:3,requires:[]},hospital:{cost:18,work:10,crew:5,maintenance:2,requires:[]}};
-export function initial(){return {stocks:{food:80,materials:40,civil:35,supplies:30,cash:100},debt:0,price:100,workforce:100,school:'school',projects:projects.initial(),consent:75,tension:15,organization:10,relations:{workers:70,farmers:70,families:70,owners:70,soldiers:70}};}
+export function initial(){return {stocks:{food:80,materials:40,civil:35,supplies:30,cash:100},debt:0,price:100,workforce:100,school:'school',projects:projects.initial(),consent:75,tension:15,organization:10,pressure:{food:0,civil:0,front:0},relations:{workers:70,farmers:70,families:70,owners:70,soldiers:70}};}
 export function cycle(state,policy={},context={}){
  const s=structuredClone(state),l=ledger(s.stocks);
  const demand=context.frontDemand??20,mobilized=context.mobilized??20,weather=context.harvestPercent??100;
@@ -36,8 +36,9 @@ export function cycle(state,policy={},context={}){
  s.price=Math.max(80,s.price+foodGap*2+civilGap+Math.ceil(borrowing/5)-2);
  const health=(s.school==='hospital'?5:0)+(active('hospital')?5:0);
  const wageRelief=policy.wageRelief??0;if(!nn(wageRelief)||wageRelief>10||wageRelief>l.stock('cash'))throw Error('invalid wage relief');l.take('cash',wageRelief);
+ s.pressure=Object.fromEntries(Object.entries({food:foodGap,civil:civilGap,front:frontGap}).map(([id,gap])=>[id,Math.max(0,Math.min(4,(s.pressure?.[id]??0)+(gap>0?1:-1)))]));
  s.organization=clamp(s.organization+Math.floor(a.industry/12)+(policy.negotiate?2:0));
- s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+reconversionGap+Math.ceil(reintegrationGap/4)-wageRelief-(policy.negotiate?3:0)-2)+(50-s.tension)*0.035));
+ s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.max(0,s.pressure.food-1)+Math.max(0,s.pressure.civil-1)+reconversionGap+Math.ceil(reintegrationGap/4)-wageRelief-(policy.negotiate?3:0)-2)+(50-s.tension)*0.035));
  s.consent=clamp(s.consent-(policy.ration?2:0)-(policy.tax?1:0)-Math.ceil((foodGap+frontGap)/5)+Math.floor(health/5));
  s.relations=shift(s.relations,{workers:wageRelief-Math.ceil(foodGap/4),farmers:-Math.ceil(foodGap/5),families:-Math.ceil((foodGap+civilGap)/4),owners:Math.floor(capacity/10)-2,soldiers:-Math.ceil(frontGap/4)+Math.floor(health/5)});
  const rows=l.finish();s.stocks=Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,r.closing]));
