@@ -1,4 +1,4 @@
-import {board} from './board.js';
+import {board} from './board.js?v=editorial-5';
 import {start,current,available,preview,advance,summary} from './campaign.js';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json')).json()])));
