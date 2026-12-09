@@ -1,10 +1,10 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc3';
-import {start,current,available,preview,previewOrder,advance,summary,calendar} from './campaign.js?v=rc3';
+import {board,plate,sceneState} from './board.js?v=rc4';
+import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc4';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc3')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc4')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const INDICATORS=['food','supplies','cash','consent','tension'];
@@ -103,6 +103,26 @@ function socialPanel(parent){
  button(t('social.inspect'),()=>{sector=target;render();document.querySelector('#orders-heading')?.scrollIntoView({block:'start'});},item);
 }
 
+// Quanto dei tre fabbisogni del turno viene coperto: barre con testo, così il risultato non dipende dal colore.
+function coverage(result,parent){
+ if(!result.needs)return;
+ const box=el('div',null,parent);box.className='coverage';
+ for(const id of ['food','front','civil']){
+  const need=result.needs[id],got=Math.max(0,need-(result.gaps[id]??0));
+  const row=el('div',null,box);row.className='cover-row'+(got<need?' short':'');
+  el('span',t('cover.'+id,{a:number(got),b:number(need)}),row);
+  const m=el('meter',null,row);m.min=0;m.max=Math.max(1,need);m.value=got;
+ }
+}
+function outlookPanel(parent){
+ const o=outlook(s);if(!o)return;
+ const box=el('section',null,parent);box.className='outlook';
+ el('strong',t('outlook.title'),box);
+ const list=el('ul',null,box);
+ el('li',t('outlook.front',{n:o.frontDemand}),list);el('li',t('outlook.food',{n:o.foodNeed}),list);
+ const h=el('li',t('outlook.harvest.'+o.harvest),list);h.className='harvest-'+o.harvest;
+}
+
 function orderCard(a,parent,chosen,disabled){
  const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},parent,disabled);
  b.classList.add('explained-order');b.setAttribute('aria-pressed',String(chosen));
@@ -124,7 +144,9 @@ function narrative(){
  const art=el('div',null,page);art.className='narrative-art';
  const plateHost=el('div',null,art);plateHost.className='panorama';plateHost.setAttribute('role','img');plateHost.setAttribute('aria-label',t('board'));
  plate(plateHost,s,home?'all':intro?['transport','farm','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
- el('p',t(id+'.body'),page).className='narrative-copy';
+el('p',t(id+'.body'),page).className='narrative-copy';
+ const done=screen==='chapter'?s.history.at(-1)?.chapter:null;
+ if(done){const box=el('section',null,page);box.className='chapter-result '+(done.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
  const b=button(t(home?(s.index?'home.resume':'home.start'):'continue'),()=>{
   if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}
   else if(intro){if(prologue<2)prologue++;else screen='chapter';}
@@ -151,6 +173,9 @@ function finalScreen(){
  el('li',t('fact.school.'+f.school),list);
  el('li',f.built.length?t('fact.built',{list:f.built.map(x=>t(x)).join(', ')}):t('fact.builtNone'),list);
  if(f.topOrders.length)el('li',t('fact.orders',{list:f.topOrders.map(x=>t('action.'+x)).join(', ')}),list);
+ el('h2',t('summary.chapters'),page);
+ const chapters=el('ul',null,page);chapters.className='feedback-list';
+ for(const c of f.chapters)el('li',t('level.'+c.id)+': '+t(c.met?'summary.met':'summary.missed'),chapters);
  el('h2',t('summary.years'),page);
  const table=el('table',null,page);const head=el('tr',null,table);
  for(const h of [t('summary.year'),t('consent'),t('tension'),t('food')])el('th',h,head);
@@ -188,14 +213,16 @@ function render(){
  el('h2',t(turn.news),mast).className='news-title';
  el('p',t('context.'+turn.index),mast).className='news-context';
  el('p',t('objective.'+turn.id),mast).className='phase-objective';
+ el('p',t('objective.reward'),mast).className='objective-reward';
+ outlookPanel(mast);
 
  // Anteprima o stato attuale: un solo gruppo di indicatori
  let result=null;
  if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;}catch{result=null;}}
  if(result)metrics(result.state,root,s.economy,{preview:true});else metrics(s.economy,root,last?.before??null);
- board(root,s,sector,t,id=>{sector=id;render();});
- if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);feedback(result,p);}
+ if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);coverage(result,p);feedback(result,p);}
  else if(last){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});}
+ board(root,s,sector,t,id=>{sector=id;render();});
  if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
 

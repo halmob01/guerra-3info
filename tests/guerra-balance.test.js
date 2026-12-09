@@ -2,6 +2,7 @@
 // (vedi docs/PLAYTEST.md). I bot non misurano il divertimento: verificano che la struttura non degeneri.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {simulate,strategies} from '../scripts/simulate-guerra.js';
+import {playPlanner} from '../scripts/planner-guerra.js';
 const N=40;
 const runs=Object.fromEntries(strategies.map(k=>[k,Array.from({length:N},(_,i)=>simulate(i+1,k))]));
 const share=(k,f)=>runs[k].filter(f).length/N;
@@ -10,13 +11,15 @@ const mean=(k,f)=>runs[k].reduce((a,r)=>a+f(r),0)/N;
 test('every strategy finishes or collapses without deadlock',()=>{
  for(const k of strategies)for(const r of runs[k]){assert.ok(r.turns>=3&&r.turns<=20);assert.ok(r.collapsed?r.turns<=20:r.turns===20);}
 });
-test('informed play is sustainable in most games and never collapses',()=>{
- assert.ok(share('balanced',r=>r.ending==='resilient')>=.8);assert.equal(share('balanced',r=>r.collapsed),0);
+test('foresighted play is sustainable and never collapses; one-step heuristics struggle more',()=>{
+ for(const seed of [1,2]){const r=playPlanner(seed,3);assert.notEqual(r.ending,'collapse');assert.ok(['resilient','strained','debt'].includes(r.ending),seed+' '+r.ending);}
+ assert.ok(share('balanced',r=>r.collapsed)<share('random',r=>r.collapsed));
+ assert.ok(mean('balanced',r=>r.consent)>mean('random',r=>r.consent));
 });
 test('random play is clearly worse and sometimes collapses',()=>{
  assert.ok(share('random',r=>r.collapsed)>0);
- assert.ok(mean('random',r=>r.gapFood+r.gapFront)>mean('balanced',r=>r.gapFood+r.gapFront)*1.5);
- assert.ok(share('random',r=>r.ending==='resilient')<.3);
+ assert.ok(mean('random',r=>r.gapFood+r.gapFront)>mean('balanced',r=>r.gapFood+r.gapFront)*1.3);
+ assert.ok(share('random',r=>r.ending==='resilient')<.1);
 });
 test('inactive play is worse than informed play on consent and tension',()=>{
  assert.ok(mean('idle',r=>r.consent)<mean('balanced',r=>r.consent));

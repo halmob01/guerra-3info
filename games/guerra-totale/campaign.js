@@ -1,5 +1,5 @@
 // Campagna 1914-1919: calendario, ordini, dilemmi, crisi, collasso e finali.
-import {initial,cycle,catalogue} from './economy.js';
+import {initial,cycle,catalogue,params} from './economy.js';
 import {canStart} from '../../src/economy/projects.js';
 import {pick} from '../../src/economy/event-deck.js';
 
@@ -22,7 +22,7 @@ export const actions=[
  {id:'military',min:1,policy:{militaryShare:80}},
  {id:'civil',min:1,policy:{militaryShare:25}},
  {id:'imports',min:2,policy:{importFood:true}},
- {id:'wages',min:3,policy:{wageRelief:8}},
+ {id:'wages',min:3,policy:{wageRelief:10}},
  {id:'negotiate',min:3,policy:{negotiate:true}},
  {id:'restore-school',min:5,policy:{school:'school'}},
  {id:'peace-production',min:5,policy:{militaryShare:0}},
@@ -50,7 +50,7 @@ export function current(s){
 }
 export function available(s){
  const t=current(s);if(!t)return [];
- return actions.filter(a=>a.min<=t.level&&(!a.policy.project||canStart(catalogue,s.economy.projects,a.policy.project))&&(!a.policy.borrow||s.economy.debt<100)&&(!a.policy.school||a.policy.school!==s.economy.school)&&!(a.id==='keep-school'&&t.level!==1)&&!(a.id==='school-hospital'&&t.level===5)&&!(a.id==='military'&&t.level===5));
+ return actions.filter(a=>a.min<=t.level&&(!a.policy.project||canStart(catalogue,s.economy.projects,a.policy.project))&&(!a.policy.borrow||s.economy.debt<100)&&(!a.policy.school||a.policy.school!==s.economy.school)&&!(a.id==='keep-school'&&t.level!==1)&&!(a.id==='school-hospital'&&t.level===5)&&!(a.id==='military'&&t.level===5)&&!(a.id==='maintenance'&&s.economy.stocks.cash<6));
 }
 
 function resolveDecision(t,decision){
@@ -60,8 +60,16 @@ function resolveDecision(t,decision){
  const {id:ignored,mobilized:delta=0,...effects}=option??{};
  return {delta,effects};
 }
+const harvestFor=(s,t)=>Math.round((65+Math.floor(draw(s.seed^0x51f15e,s.index)*61))*(t.crisis==='food'?.9:1));
 function contextFor(s,t,delta){
- return {frontDemand:t.frontDemand,mobilized:Math.max(0,t.mobilized+delta),harvestPercent:Math.round((65+Math.floor(draw(s.seed^0x51f15e,s.index)*61))*(t.crisis==='food'?.9:1)),strike:t.crisis==='strike',creditCrisis:t.crisis==='debt',peace:t.level===5,returning:t.level===5?Math.max(0,30-t.mobilized-delta):0};
+ return {frontDemand:t.frontDemand,mobilized:Math.max(0,t.mobilized+delta),harvestPercent:harvestFor(s,t),level:t.level,strike:t.crisis==='strike',creditCrisis:t.crisis==='debt',peace:t.level===5,returning:t.level===5?Math.max(0,30-t.mobilized-delta):0};
+}
+
+// Ciò che il giocatore può sapere prima di decidere: richieste del turno e un'indicazione qualitativa del raccolto.
+export function outlook(s){
+ const t=current(s);if(!t)return null;
+ const h=harvestFor(s,t);
+ return {frontDemand:t.frontDemand,foodNeed:s.policy.ration?params.rationFoodNeed:params.foodNeed,civilNeed:t.level===5?params.peaceCivilNeed:params.civilNeed,harvest:h<80?'poor':h<105?'fair':'good'};
 }
 
 export function preview(s,ids,decision=null){
@@ -92,12 +100,30 @@ export function previewOrder(s,id,decision=null){
  }catch{return null;}
 }
 
+// Obiettivi di capitolo: misurabili, verificati all'ultimo turno di ogni livello. Chi li raggiunge guadagna fiducia (+3 consenso).
+export const objectives={
+ mobilization:(e)=>e.consent>=70,
+ conversion:(e,h)=>h.every(x=>x.gaps.food===0),
+ industry:(e,h)=>h.filter(x=>x.gaps.front===0).length>=2,
+ crisis:(e)=>e.tension<50,
+ exhaustion:(e)=>e.tension<60&&e.consent>=40,
+ peace:(e)=>e.school==='school'
+};
+export const chapterReward=3;
 const stress=(economy,gaps)=>economy.tension>=85||economy.consent<=10||(economy.stocks.food===0&&gaps.food>=15);
 export function advance(s,ids,decision=null){
  const p=preview(s,ids,decision),e=p.result.state;
  const stressed=stress(e,p.result.gaps),alarm=stressed?s.alarm+1:Math.max(0,s.alarm-1);
  const entry={index:s.index,ids:p.ids,decision:p.decision,crisis:p.turn.crisis,gaps:p.result.gaps,ledger:p.result.ledger,after:{consent:e.consent,tension:e.tension,debt:e.debt,food:e.stocks.food,supplies:e.stocks.supplies,cash:e.stocks.cash},unpaid:p.result.unpaid,consentChange:p.result.consentChange};
- return {...s,index:s.index+1,economy:e,policy:p.policy,alarm,collapsed:alarm>=3,history:[...s.history,entry]};
+ const level=p.turn.level,last=!calendar[s.index+1]||calendar[s.index+1].level!==level;
+ let economy=e;
+ if(last){
+  const inLevel=[...s.history,entry].filter(x=>calendar[x.index].level===level);
+  const met=objectives[p.turn.id](e,inLevel);
+  entry.chapter={id:p.turn.id,met};
+  if(met)economy={...e,consent:Math.min(100,e.consent+chapterReward)};
+ }
+ return {...s,index:s.index+1,economy,policy:p.policy,alarm,collapsed:alarm>=3,history:[...s.history,entry]};
 }
 
 // Finali qualitativi: descrivono la traiettoria della società, non un voto morale.
@@ -117,6 +143,7 @@ export function facts(s){
   peakTension:Math.max(0,...h.map(x=>x.after.tension)),lowestConsent:Math.min(100,...h.map(x=>x.after.consent)),
   finalDebt:s.economy.debt,school:s.economy.school,built:Object.keys(s.economy.projects.built),
   topOrders:Object.entries(used).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3).map(([id])=>id),
+  chapters:h.filter(x=>x.chapter).map(x=>x.chapter),
   series:h.map(x=>({consent:x.after.consent,tension:x.after.tension,food:x.after.food}))
  };
 }

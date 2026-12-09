@@ -50,6 +50,19 @@ button[aria-pressed=true]{background:var(--red);color:#fff}
 .alarm-note strong{font:700 1.05rem var(--ui)}.alarm-note p{margin:4px 0 0;font-size:.85rem}
 .crisis-note{color:var(--red);font-weight:600}
 
+/* Previsioni e fabbisogni */
+.outlook{border-block-start:1px solid var(--ink);margin-block-start:8px;padding-block-start:6px}
+.outlook strong{font:700 1rem var(--ui);letter-spacing:.04em}
+.outlook ul{margin:2px 0 0;padding-inline-start:20px;font-size:.9rem}
+.harvest-poor{color:var(--bad);font-weight:600}.harvest-good{color:var(--good);font-weight:600}
+.objective-reward{font-size:.8rem;margin:0;opacity:.8}
+.coverage{display:grid;gap:4px;margin-block:6px}
+.cover-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:8px;font:600 .92rem var(--ui)}
+.cover-row meter{width:100%;accent-color:var(--good)}.cover-row.short meter{accent-color:var(--red)}.cover-row.short span::after{content:' !';color:var(--red)}
+.chapter-result{border-inline-start:4px solid var(--ink);padding:8px 12px;margin-block:12px;background:var(--paper-2)}
+.chapter-result.met{border-color:var(--good)}.chapter-result.missed{border-color:var(--red)}
+.chapter-result strong{font:700 1.1rem var(--ui)}.chapter-result p{margin:4px 0 0}
+
 /* Scena */
 .poster-scene{border-block:3px solid var(--ink);margin-block:12px}
 .panorama{position:relative;background:var(--paper);aspect-ratio:16/9;max-height:48vh;width:100%;overflow:hidden}
@@ -108,6 +121,10 @@ button[aria-pressed=true]{background:var(--red);color:#fff}
 table{border-collapse:collapse;width:100%}td,th{padding:5px;text-align:start;border-block-end:1px solid var(--ink)}
 details{overflow:auto}
 
+@media(max-width:999px){
+ .confirm-bar{position:fixed;inset-inline:0;inset-block-end:0;padding-inline:max(16px,env(safe-area-inset-left));box-shadow:0 -6px 12px #25272422}
+ main.game{padding-block-end:190px}
+}
 @media(min-width:1000px){
  main.game{max-width:1240px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;padding:20px 32px}
  .col-left{position:sticky;inset-block-start:8px}

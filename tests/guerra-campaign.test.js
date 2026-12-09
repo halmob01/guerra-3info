@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {start,calendar,current,available,advance,preview,previewOrder,summary,ending} from '../games/guerra-totale/campaign.js';
+import {start,calendar,current,available,advance,preview,previewOrder,summary,ending,outlook,objectives,chapterReward} from '../games/guerra-totale/campaign.js';
 import {simulate} from '../scripts/simulate-guerra.js';
 
 test('20 turns, six levels, finale e confronto 1914/1919',()=>{
@@ -7,7 +7,7 @@ test('20 turns, six levels, finale e confronto 1914/1919',()=>{
  // La strategia equilibrata del simulatore completa tutte le tappe sul motore reale.
  const r=simulate(7,'balanced');assert.equal(r.turns,20);assert.equal(r.collapsed,false);
  let s=start(7);
- for(let i=0;i<20;i++){const ids=['balanced','maintenance'],decision=current(s).dilemma?.options[0].id??null;assert.deepEqual(preview(s,ids,decision),preview(s,ids,decision));s=advance(s,ids,decision);if(s.collapsed)break;}
+ for(let i=0;i<20;i++){const ids=['balanced','tax'],decision=current(s).dilemma?.options[0].id??null;assert.deepEqual(preview(s,ids,decision),preview(s,ids,decision));s=advance(s,ids,decision);if(s.collapsed)break;}
  const sum=summary(s);assert.equal(sum.finished,true);assert.equal(current(s),null);
  assert.ok(['collapse','conflict','debt','strained','resilient'].includes(sum.ending));
  assert.equal(sum.facts.series.length,s.history.length);
@@ -55,4 +55,26 @@ test('collapse is reachable, takes three stressed turns and is explained by the 
  assert.ok(collapsed.turns<=20&&collapsed.turns>=3);assert.equal(collapsed.ending,'collapse');
  assert.equal(current({...start(),collapsed:true}),null);
  assert.equal(ending({...start(),collapsed:true}),'collapse');
+});
+
+test('outlook shows the turn demands and a qualitative harvest without mutating the state',()=>{
+ const s=start(5),before=structuredClone(s),o=outlook(s);
+ assert.deepEqual(s,before);assert.equal(o.frontDemand,current(s).frontDemand);assert.ok(['poor','fair','good'].includes(o.harvest));
+ assert.equal(outlook({...s,collapsed:true}),null);
+ assert.ok(new Set(Array.from({length:30},(_,i)=>outlook(start(i+1)).harvest)).size>=2,'il raccolto varia con il seed');
+});
+test('preview reports needs so the interface can show coverage',()=>{
+ const s=start(2),r=preview(s,['farm-first','maintenance'],current(s).dilemma.options[0].id).result;
+ assert.equal(r.needs.front,current(s).frontDemand);assert.equal(r.needs.food,35);
+});
+test('chapter objectives are checked on the last turn of each level and reward trust',()=>{
+ let s=start(1);const results=[];
+ for(let i=0;i<20&&current(s);i++){const before=s.economy.consent;s=advance(s,['balanced','tax'],current(s).dilemma?.options[0].id??null);const h=s.history.at(-1);if(h.chapter)results.push({...h.chapter,i});}
+ assert.deepEqual(results.map(r=>r.id),['mobilization','conversion','industry','crisis','exhaustion','peace'].slice(0,results.length));
+ assert.deepEqual(results.map(r=>r.i).slice(0,3),[2,5,9]);
+ assert.equal(Object.keys(objectives).length,6);assert.equal(chapterReward,3);
+ const probe={consent:70,school:'school',tension:0},reward=start(1);
+ assert.equal(objectives.mobilization({consent:70},[]),true);assert.equal(objectives.mobilization({consent:69},[]),false);
+ assert.equal(objectives.industry({},[{gaps:{front:0}},{gaps:{front:0}},{gaps:{front:5}}]),true);
+ assert.equal(objectives.peace({school:'hospital'},[]),false);
 });

@@ -13,9 +13,12 @@ const nn=n=>Number.isSafeInteger(n)&&n>=0;
 export const params={
  industryYield:1.6,     // rifornimenti o beni per ogni unità di capacità industriale
  stateCostPerSupply:.3, // lo Stato paga ciò che consegna al fronte
- wageBase:4,            // spesa pubblica fissa per turno (funzionari, trasporti statali)
+ wageBase:8,incomeBase:6,            // spesa pubblica fissa per turno (funzionari, trasporti statali)
  foodNeed:35,rationFoodNeed:30,
- civilNeed:12,peaceCivilNeed:18
+ civilNeed:12,peaceCivilNeed:18,
+ materialsBase:[9,8,7,6,5,4], // il blocco e l'usura riducono le materie prime disponibili anno dopo anno
+ weariness:1,                    // logoramento: dal 1916 il consenso cala ogni turno
+ maintenanceCost:6,railLogistics:24,factoryMaterials:4,negotiateCapacityCost:3
 };
 
 export const catalogue={rail:{cost:20,work:12,crew:6,maintenance:2,requires:[]},factory:{cost:25,work:16,crew:8,maintenance:3,requires:[]},hospital:{cost:18,work:10,crew:5,maintenance:2,requires:[]}};
@@ -49,12 +52,13 @@ export function cycle(state,policy={},context={}){
  const roles=['farm','industry','transport','construction'],defaults=[30,25,12,8];
  const a=allocate(s.workforce-mobilized,roles.map((id,i)=>({id,request:policy.work?.[id]??defaults[i],capacity:s.workforce})),'services');
  const p=projects.advance(catalogue,s.projects,a.construction);s.projects=p.state;
- const logistics=a.transport*3+(policy.maintenance?5:0)+(active('rail')?15:0);
+ if(policy.maintenance)l.take('cash',params.maintenanceCost);
+ const logistics=a.transport*3+(policy.maintenance?5:0)+(active('rail')?params.railLogistics:0);
 
  // Produzione
  const harvest=Math.floor(a.farm*weather/100);l.add('food',harvest);
- l.add('materials',Math.floor(a.services/2)+Math.floor(a.farm/3)+8);
- const capacity=Math.min(Math.max(0,a.industry+(active('factory')?10:0)-(context.strike?4:0)),l.stock('materials'));
+ l.add('materials',Math.floor(a.services/3)+Math.floor(a.farm/4)+params.materialsBase[context.level??0]+(active('factory')?params.factoryMaterials:0));
+ const capacity=Math.min(Math.max(0,a.industry+(active('factory')?10:0)-(context.strike?4:0)-(policy.negotiate?params.negotiateCapacityCost:0)),l.stock('materials'));
  const military=policy.militaryShare??60;
  if(!nn(military)||military>100)throw Error('invalid share');
  l.take('materials',capacity);
@@ -73,7 +77,7 @@ export function cycle(state,policy={},context={}){
  const foodGap=foodNeed-food,frontGap=demand-front,civilGap=civilNeed-civil;
 
  // Bilancio dello Stato: entrate dai beni venduti e dalle imposte; uscite per salari, cantieri e forniture al fronte.
- l.add('cash',Math.floor(civil/2)+8);if(policy.tax)l.add('cash',policy.tax);
+ l.add('cash',Math.floor(civil/2)+params.incomeBase);if(policy.tax)l.add('cash',policy.tax);
  const wageRelief=policy.wageRelief??0;
  if(!nn(wageRelief)||wageRelief>10||wageRelief>l.stock('cash'))throw Error('invalid wage relief');
  l.take('cash',wageRelief);
@@ -87,13 +91,13 @@ export function cycle(state,policy={},context={}){
  const health=(s.school==='hospital'?5:0)+(active('hospital')?5:0);
  s.pressure=Object.fromEntries(Object.entries({food:foodGap,civil:civilGap,front:frontGap}).map(([id,gap])=>[id,Math.max(0,Math.min(4,(s.pressure?.[id]??0)+(gap>0?1:-1)))]));
  s.organization=clamp(s.organization+Math.floor(a.industry/12)+(policy.negotiate?2:0));
- s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.civil-1)/2)+reconversionGap+Math.ceil(reintegrationGap/4)-wageRelief-(policy.negotiate?5:0)-3)+(50-s.tension)*0.035));
+ s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.civil-1)/2)+reconversionGap+Math.ceil(reintegrationGap/4)-Math.round(wageRelief*.7)-(policy.negotiate?5:0)-Math.floor(health/5)+(s.pressure.front>=3?1:0))+(50-s.tension)*0.035));
  const calm=foodGap===0&&civilGap===0&&frontGap<=Math.ceil(demand/4);
- const losses=(policy.ration?2:0)+(policy.tax?1:0)+Math.ceil(foodGap/5)+Math.ceil(frontGap/8)+Math.ceil(civilGap/6)+(s.tension>=60?1:0);
- const gains=(health>0?1:0)+(policy.negotiate?2:0)+Math.floor(wageRelief/4)+(calm?1:0);
+ const losses=(policy.ration?2:0)+(policy.tax?1:0)+Math.ceil(foodGap/5)+Math.ceil(frontGap/8)+Math.ceil(civilGap/6)+(s.tension>=60?1:0)+((context.level??0)>=2?params.weariness:0)+(s.pressure.front>=3?1:0);
+ const gains=(health>0?2:0)+(policy.negotiate?2:0)+Math.floor(wageRelief/4)+(calm?1:0);
  const consentChange=Math.round(gains*(100-s.consent)/40)-losses; // rendimenti decrescenti: il consenso alto non cresce all'infinito
  s.consent=clamp(s.consent+consentChange);
  s.relations=shift(s.relations,{workers:wageRelief-Math.ceil(foodGap/4),farmers:-Math.ceil(foodGap/5),families:-Math.ceil((foodGap+civilGap)/4),owners:Math.floor(capacity/10)-2,soldiers:-Math.ceil(frontGap/4)+Math.floor(health/5)});
  const rows=l.finish();s.stocks=Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,r.closing]));
- return {state:s,ledger:rows,allocation:{...a,army:mobilized},gaps:{food:foodGap,front:frontGap,civil:civilGap,...(context.peace?{reconversion:reconversionGap,reintegration:reintegrationGap}:{})},completed:p.completed,health,unpaid,consentChange};
+ return {state:s,ledger:rows,allocation:{...a,army:mobilized},gaps:{food:foodGap,front:frontGap,civil:civilGap,...(context.peace?{reconversion:reconversionGap,reintegration:reintegrationGap}:{})},completed:p.completed,health,unpaid,consentChange,needs:{food:foodNeed,front:demand,civil:civilNeed}};
 }

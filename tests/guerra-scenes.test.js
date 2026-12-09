@@ -10,7 +10,7 @@ const voci=new Map(catalogo.voci.map(v=>[v.id,v]));
 const palette={...themes.temi.laika,paper:'#E8DFC8',paper2:'#D8C9AA',ink:'#252724',red:'#9C382D',blue:'#405B65',sand:'#B68A48','concrete-light':'#B8B3A0','concrete-mid':'#777D75','concrete-dark':'#343C3D',sky:'#C8C0AA',tree:'#565D50'};
 function states(){
  const list=[start(1)];let s=start(2);
- for(let i=0;i<20&&current(s);i++){s=advance(s,['balanced','maintenance'],current(s).dilemma?.options[0].id??null);list.push(s);}
+ for(let i=0;i<20&&current(s);i++){s=advance(s,['balanced','tax'],current(s).dilemma?.options[0].id??null);list.push(s);}
  list.push({...start(3),index:19,economy:{...start(3).economy,tension:70,school:'hospital',stocks:{...start(3).economy.stocks,food:5,supplies:0},pressure:{food:3,civil:1,front:2},projects:{built:{rail:3,factory:3},site:null}}});
  return list;
 }

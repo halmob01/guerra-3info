@@ -14,3 +14,8 @@ Modifiche: rifornimenti raggiungibili (resa industriale 1.6, richieste del front
 Prima/dopo (200 seed, stesso script): consenso civile 34 -> 78.8 (non più identico fra seed: SD 4.6), industriale tensione 100 -> 65.2, equilibrata 60.1 -> 19.8; carenza di rifornimenti per l'industriale 345.8 -> 0.8. Dati completi e limiti in [PLAYTEST.md](PLAYTEST.md).
 
 Test eseguiti il 9 dicembre 2026: `npm test` (95/95), `GUERRA_ENGINES=chromium node tests/guerra-browser.mjs` (partita completa fino al finale a 1280x800, 390x844 e 360x800, IT/AR, nessun overflow, nessun errore in console). **WebKit non è stato eseguito localmente** (non installato); gira in CI. Nessuna prova su dispositivo reale, nessuna prova umana, arabo non rivisto da una persona.
+
+## Giocabilità, 9 dicembre 2026 (seconda revisione)
+Audit sul motore: tesoreria sempre alta, materie prime mai limitanti, tensione azzerata dagli aiuti salariali, ordine di riempimento sempre conveniente, investimenti mai scelti. Interventi e misure in [PLAYTEST.md](PLAYTEST.md). Nuovi elementi di gioco: previsioni del turno (richiesta del fronte, fabbisogno di cibo, raccolto atteso), copertura dei fabbisogni nell'anteprima, obiettivi di capitolo con bonus di consenso e schermata di esito. Nessun nuovo indicatore e nessun nuovo ordine oltre alla leva "Priorità alla produzione" già introdotta.
+
+Test: `npm test` (101/101) e `GUERRA_ENGINES=chromium node tests/guerra-browser.mjs` (esito positivo, partita completa fino al finale a 1280x800, 390x844 e 360x800, IT/AR). WebKit non eseguito localmente. Su mobile la barra di conferma è fissa in basso; sotto i 1000 px di larghezza la pagina lascia spazio per non coprire gli ordini. Nessuna prova umana.
