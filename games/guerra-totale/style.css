@@ -20,3 +20,5 @@ main{display:block;padding:14px 16px 32px}.turn-kicker{font:600 .85rem var(--ui)
 #brand,#home-link{cursor:pointer;min-height:44px}#brand{background:none;color:inherit;border:0;text-align:start;padding-inline:0}#home-link{font-weight:700}header nav{display:flex;align-items:center;gap:4px}
 
 .orders .explained-order{display:block;text-align:start;white-space:normal;height:auto;min-height:64px;padding:12px}.order-description{display:block;font-size:.86rem;font-weight:400;line-height:1.45;text-transform:none;letter-spacing:normal;margin-block-start:5px}
+
+.news-title{font-size:1.15rem;margin:10px 0 4px}.news-context{font-size:.94rem;line-height:1.5}.decision-panel button{height:auto;white-space:normal;text-align:start;min-height:64px}.decision-panel .order-description{font-size:.85rem}
