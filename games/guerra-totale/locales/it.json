@@ -139,5 +139,11 @@
   "scene.front": "Fronte",
   "scene.demobilization": "Smobilitazione",
   "scene.school": "Scuola aperta",
-  "scene.hospital": "Ospedale"
+  "scene.hospital": "Ospedale",
+  "sector.help.farm": "Il raccolto deve nutrire città ed esercito. Più lavoratori nei campi significa meno operai.",
+  "sector.help.industry": "Le fabbriche possono produrre beni civili o rifornimenti: le due produzioni competono.",
+  "sector.help.transport": "Anche quando le merci esistono, servono treni e lavoratori per distribuirle.",
+  "sector.help.school": "L'edificio può servire all'istruzione oppure alla cura dei feriti.",
+  "sector.help.state": "Imposte, prestiti e negoziazione cambiano il rapporto tra risorse e consenso.",
+  "sector.help.army": "Il fronte dipende dalle risorse prodotte e trasportate dalla società civile."
 }
