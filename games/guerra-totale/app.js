@@ -1,21 +1,23 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc5';
-import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc5';
+import {board,plate,sceneState} from './board.js?v=rc6';
+import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc5')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc6')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
+const PROLOGUE=4;
 const INDICATORS=['food','supplies','cash','consent','tension'];
 // Ordini mostrati nella vista di un settore (possono comparire in più settori) e settore principale per il raggruppamento.
 const sectorActions={farm:['farm-first','balanced','imports','ration'],industry:['industry-first','factory','military','civil','peace-production','wages','negotiate'],transport:['transport-first','rail','balanced','maintenance'],school:['school-hospital','keep-school','restore-school','build-hospital'],state:['loan','balanced','negotiate','wages','tax','ration'],army:['military','civil','peace-production','build-hospital']};
 const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first':'industry',factory:'industry',military:'industry',civil:'industry','peace-production':'industry','transport-first':'transport',balanced:'transport',rail:'transport',maintenance:'transport','school-hospital':'school','keep-school':'school','restore-school':'school','build-hospital':'school',loan:'state',tax:'state',negotiate:'state',wages:'state'};
 const groupOrder=['farm','industry','transport','school','state'];
 
-let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0;
+let identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,coachStep=-1;
 try{
  lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
+ skipTutorial=localStorage.getItem(key+':tutorial')==='skip';
  const raw=localStorage.getItem(key);
  if(raw){
   const data=JSON.parse(raw);
@@ -148,22 +150,25 @@ function narrative(){
  const turn=current(s)??{year:1919,id:'peace',level:5};
  const home=screen==='home',intro=screen==='prologue';
  const id=home?'home':intro?'prologue.'+prologue:'chapter.'+turn.id;
- el('div',home?'1914 — 1919':intro?number(prologue+1)+' / 3':yearText(turn.year),page).className='narrative-kicker';
+ el('div',home?'1914 — 1919':intro?number(prologue+1)+' / '+number(PROLOGUE):yearText(turn.year),page).className='narrative-kicker';
+ if(intro){const dots=el('div',null,page);dots.className='dots';dots.setAttribute('role','img');dots.setAttribute('aria-label',number(prologue+1)+' / '+number(PROLOGUE));for(let i=0;i<PROLOGUE;i++)el('span',null,dots).className=i<=prologue?'on':'';}
  el('h1',t(id+'.title'),page);
  const art=el('div',null,page);art.className='narrative-art';
  const plateHost=el('div',null,art);plateHost.className='panorama';plateHost.setAttribute('role','img');plateHost.setAttribute('aria-label',t('board'));
- plate(plateHost,s,home?'all':intro?['transport','farm','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
+ plate(plateHost,s,home?'all':intro?['transport','farm','state','all'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
 el('p',t(id+'.body'),page).className='narrative-copy';
+ if(intro&&prologue===PROLOGUE-1){const dl=el('dl',null,page);dl.className='indicator-help';for(const i of INDICATORS){el('dt',t(i),dl);el('dd',t('indicator.help.'+i),dl);}}
  if(home)el('p',t('home.how'),page).className='how-to';
  const done=screen==='chapter'?s.history.at(-1)?.chapter:null;
  if(done){const box=el('section',null,page);box.className='chapter-result '+(done.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
  const b=button(t(home?(s.index?'home.resume':'home.start'):'continue'),()=>{
   if(home){screen=s.index?'game':'prologue';if(!s.index)prologue=0;}
-  else if(intro){if(prologue<2)prologue++;else screen='chapter';}
+  else if(intro){if(prologue<PROLOGUE-1)prologue++;else screen='chapter';}
   else screen='game';
   render();window.scrollTo(0,0);
  },page);b.className='primary';
  if(home&&s.index)button(t('restart'),reset,page);
+ if(intro)button(t('intro.skip'),()=>{screen='chapter';render();window.scrollTo(0,0);},page).className='quiet';
 }
 
 // Schermata finale: finale qualitativo, confronto 1914/1919, fatti della propria partita.
@@ -232,7 +237,7 @@ function render(){
  if(selected.length===2&&(!turn.dilemma||decision!==null)){try{result=preview(s,selected,decision).result;}catch{result=null;}}
  if(result)metrics(result.state,root,s.economy,{preview:true});else metrics(s.economy,root,last?.before??null);
  if(result){const p=el('section',null);p.className='preview-reasons';el('strong',t('preview.heading'),p);coverage(result,p);feedback(result,p);}
- else if(last){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});}
+ else if(last){const panel=el('section',null);panel.className='turn-feedback';el('h2',t('happened.title'),panel);feedback(last,panel,{stocks:last.after.stocks});if(s.index===1&&!skipTutorial)el('p',t('tutorial.next'),panel).className='project-note';}
  board(root,s,sector,t,id=>{sector=id;render();});
  if(s.alarm>0){const a=el('section',null);a.className='alarm-note';a.setAttribute('role','status');el('strong',t('alarm.warn',{n:s.alarm}),a);el('p',t('alarm.why'),a);}
  if(turn.crisis)el('p',t('crisis.'+turn.crisis)).className='crisis-note';
@@ -245,11 +250,8 @@ function render(){
    el('span',t('dilemma.desc.'+turn.dilemma.id+'.'+o.id),b).className='order-description';
   }
  }
- if(s.index===0){
-  const guide=el('aside',null);guide.className='tutorial-step';guide.setAttribute('role','status');
-  const step=decision===null?0:selected.length===0?1:selected.length===1?2:3;
-  el('strong',t('guide.step',{n:step+1}),guide);el('p',t('guide.'+step),guide);
- }
+ const tutorialOn=s.index===0&&!skipTutorial;
+ const step=decision===null?0:selected.length===0?1:selected.length===1?2:3;
 
  // Ordini raggruppati per settore
  const heading2=el('h2',t('orders'));heading2.id='orders-heading';
@@ -277,6 +279,11 @@ function render(){
  const hint=turn.dilemma&&decision===null?'bar.dilemma':selected.length===0?'bar.empty':selected.length===1?'bar.one':'bar.ready';
  el('span',t('ordersSelected',{n:selected.length})+' · '+t(hint),status);
  const chips=el('div',null,status);chips.className='chosen-row';
+ if(tutorialOn){
+  const tip=el('div',null);tip.className='coach-tip';tip.setAttribute('role','status');bar.insertBefore(tip,status);
+  el('strong',t('guide.step',{n:step+1}),tip);el('span',t('guide.'+step),tip);
+  button(t('tutorial.skip'),()=>{skipTutorial=true;try{localStorage.setItem(key+':tutorial','skip');}catch{/* ignorato */}render();},tip).className='quiet';
+ }
  for(const id of selected)button(t('action.'+id)+' ×',()=>{selected=selected.filter(x=>x!==id);render();},chips).className='chosen-order';
  if(selected.length===2&&!result)el('span',t('unavailable'),status);
  const confirm=button(t('confirm'),()=>{
@@ -288,6 +295,15 @@ function render(){
  },bar,!result);confirm.className='primary';
  button(t('restart'),reset,root).className='quiet';
  columns();
+ if(tutorialOn)coach(step);
+}
+// Evidenzia l'elemento da usare nel passo corrente e lo porta in vista una sola volta.
+function coach(step){
+ document.querySelectorAll('.coach').forEach(n=>n.classList.remove('coach'));
+ const target=[document.querySelector('.decision-panel'),document.querySelector('.orders'),document.querySelector('.orders'),document.querySelector('.metrics-grid')][step];
+ if(!target)return;
+ target.classList.add('coach');
+ if(coachStep!==step){coachStep=step;target.scrollIntoView({block:step===3?'start':'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 }
 // Su schermi larghi: scena e indicatori a sinistra, decisioni e ordini a destra. Su mobile le colonne si impilano.
 function columns(){

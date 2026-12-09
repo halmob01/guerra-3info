@@ -20,8 +20,15 @@ try {
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
  await page.goto(URL);
+ // Introduzione in quattro schermate (con indicatori spiegati) e capitolo, poi il primo turno con tutorial guidato.
  await page.locator('.narrative-page .primary').click();
- for(let i=0;i<4;i++)await page.locator('.narrative-page .primary').click();
+ assert.match(await page.locator('.narrative-kicker').innerText(),/1 \/ 4/);
+ for(let i=0;i<3;i++)await page.locator('.narrative-page .primary').click();
+ assert.equal(await page.locator('.indicator-help dt').count(),5,'indicatori non spiegati');
+ await page.locator('.narrative-page .primary').click();
+ await page.locator('.narrative-page .primary').click();
+ assert.equal(await page.locator('.coach-tip').count(),1,'tutorial del primo turno assente');
+ assert.equal(await page.locator('.coach').count(),1,'elemento evidenziato assente');
  // scena composta con la Bottega e barra di conferma sempre dentro lo schermo
  await page.locator('.panorama svg').waitFor();
  assert.equal(await page.locator('.panorama[data-error=true]').count(),0,'scena non caricata');
