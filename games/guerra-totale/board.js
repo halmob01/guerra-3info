@@ -2,7 +2,7 @@
 import {compilaScene} from '../../bottega/scena.js';
 import {composePack} from '../../src/visual/compose.js';
 import {createStage,validateStage} from '../../src/visual/stage.js';
-import {sceneFor,sceneState,focusIds} from './scenes.js?v=rc4';
+import {sceneFor,sceneState,focusIds} from './scenes.js?v=rc5';
 const get=async p=>{const r=await fetch(p);if(!r.ok)throw Error(p);return r.json();};
 const assets=Promise.all([get('../../bottega/generati/studi.json'),get('../../bottega/temi.json')]).catch(()=>null);
 const palette={paper:'#E8DFC8',paper2:'#D8C9AA',ink:'#252724',red:'#9C382D',blue:'#405B65',sand:'#B68A48','concrete-light':'#B8B3A0','concrete-mid':'#777D75','concrete-dark':'#343C3D',sky:'#C8C0AA',tree:'#565D50'};

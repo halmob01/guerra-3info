@@ -1,10 +1,10 @@
 import {code as classCode,join,sync} from './classroom.js';
 import {catalogue} from './economy.js';
-import {board,plate,sceneState} from './board.js?v=rc4';
-import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc4';
+import {board,plate,sceneState} from './board.js?v=rc5';
+import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc5';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc4')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc5')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const INDICATORS=['food','supplies','cash','consent','tension'];
@@ -34,17 +34,21 @@ function save(){
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
-const signed=n=>(n>0?'+':n<0?'−':'')+number(Math.abs(n));
+// Segno e numero restano uniti anche in arabo (isolamento bidirezionale sinistra-destra).
+const signed=n=>'\u2066'+(n>0?'+':n<0?'−':'')+number(Math.abs(n))+'\u2069';
 // Per la tensione un aumento è un peggioramento.
 const tone=(id,delta)=>delta===0?'neutral':((id==='tension')===(delta<0))?'good':'bad';
 const value=(state,id)=>state.stocks[id]??state[id];
 
+// Soglie di allerta mostrate con un segno testuale oltre al colore.
+const danger=(id,n)=>({food:n<20,supplies:n<8,cash:n<10,consent:n<30,tension:n>=55}[id]);
 // Cinque indicatori; con `before` mostra la variazione (anteprima o resoconto).
 function metrics(state,parent,before=null,{preview:isPreview=false}={}){
  const g=el('div',null,parent);g.className='metrics-grid'+(isPreview?' is-preview':'');g.setAttribute('role','group');g.setAttribute('aria-label',t(isPreview?'preview':'title'));
  for(const id of INDICATORS){
   const a=el('div',null,g),n=value(state,id);
   el('small',t(id),a);el('strong',number(n),a);
+  if(!before&&danger(id,n)){a.classList.add('danger');el('span','!',a).className='danger-mark';a.title=t('danger.'+id);}
   if(before){const d=n-value(before,id);el('span',signed(d),a).className='delta '+tone(id,d);}
  }
 }
@@ -74,7 +78,7 @@ function workPlan(parent){
  const chosen=available(s).filter(a=>selected.includes(a.id));
  const work=chosen.find(a=>a.policy.work)?.policy.work??s.policy.work;
  const panel=el('details',null,parent);panel.className='work-detail';
- el('summary',t('workPlan'),panel);
+ el('summary',t('workPlan')+' · '+t('plan.current',s.policy.work),panel);
  for(const id of ['farm','industry','transport','construction']){
   const row=el('div',null,panel);row.className='work-row';el('span',t(id),row);
   const meter=el('meter',null,row);meter.min=0;meter.max=100;meter.value=work[id];el('strong',number(work[id]),row);
@@ -124,14 +128,19 @@ function outlookPanel(parent){
 }
 
 function orderCard(a,parent,chosen,disabled){
- const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},parent,disabled);
+ const wrap=el('div',null,parent);wrap.className='order-card'+(chosen?' chosen':'');
+ const b=button('',()=>{selected=chosen?selected.filter(x=>x!==a.id):[...selected,a.id];render();},wrap,disabled);
  b.classList.add('explained-order');b.setAttribute('aria-pressed',String(chosen));
  el('span',t('action.'+a.id),b).className='order-title';
- el('span',t('action.desc.'+a.id),b).className='order-description';
  const effect=previewOrder(s,a.id,decision);
  if(a.policy.project)el('span',t('projectCost',{n:catalogue[a.policy.project].cost}),b).className='order-cost';
  effectChips(effect,b);
  if(disabled&&!chosen)b.title=t(selected.length===2?'ordersSelected':'unavailable',{n:selected.length});
+ // La spiegazione resta a portata di tocco ma non allunga la lista: si apre senza ridisegnare la pagina.
+ const desc=el('p',t('action.desc.'+a.id),wrap);desc.className='order-description';desc.hidden=true;desc.id='desc-'+a.id;
+ const info=el('button','?',wrap);info.type='button';info.className='info-toggle';info.setAttribute('aria-label',t('order.why')+' '+t('action.'+a.id));info.setAttribute('aria-expanded','false');info.setAttribute('aria-controls',desc.id);
+ info.onclick=()=>{desc.hidden=!desc.hidden;info.setAttribute('aria-expanded',String(!desc.hidden));};
+ wrap.insertBefore(info,desc);
 }
 
 function narrative(){
@@ -145,6 +154,7 @@ function narrative(){
  const plateHost=el('div',null,art);plateHost.className='panorama';plateHost.setAttribute('role','img');plateHost.setAttribute('aria-label',t('board'));
  plate(plateHost,s,home?'all':intro?['transport','farm','state'][prologue]:['transport','school','industry','farm','state','army'][turn.level]);
 el('p',t(id+'.body'),page).className='narrative-copy';
+ if(home)el('p',t('home.how'),page).className='how-to';
  const done=screen==='chapter'?s.history.at(-1)?.chapter:null;
  if(done){const box=el('section',null,page);box.className='chapter-result '+(done.met?'met':'missed');el('strong',t('chapter.resultTitle')+' · '+t('level.'+done.id),box);el('p',t(done.met?'chapter.met':'chapter.missed'),box);}
  const b=button(t(home?(s.index?'home.resume':'home.start'):'continue'),()=>{
@@ -210,8 +220,9 @@ function render(){
  el('div',t('turn',{n:s.index+1,total:20}),mast).className='turn-kicker';
  const heading=el('div',null,mast);heading.className='turn-heading';
  el('span',yearText(turn.year),heading).className='year';el('h1',t('level.'+turn.id),heading);
- el('h2',t(turn.news),mast).className='news-title';
- el('p',t('context.'+turn.index),mast).className='news-context';
+ const news=el('details',null,mast);news.className='news';news.open=turn.season===1;
+ el('summary',t(turn.news),news).className='news-title';
+ el('p',t('context.'+turn.index),news).className='news-context';
  el('p',t('objective.'+turn.id),mast).className='phase-objective';
  el('p',t('objective.reward'),mast).className='objective-reward';
  outlookPanel(mast);
@@ -244,7 +255,6 @@ function render(){
  const heading2=el('h2',t('orders'));heading2.id='orders-heading';
  el('p',t('effects.hint')).className='sector-help';
  if(sector!=='all')el('p',t('sector.help.'+sector)).className='sector-help';
- el('p',t('plan.current',s.policy.work)).className='project-note';
  if(sector==='state'||sector==='all')socialPanel(root);
  projectPanel(root);workPlan(root);
  const orders=available(s);

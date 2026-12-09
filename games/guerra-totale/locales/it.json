@@ -253,7 +253,7 @@
   "bar.ready": "Pronto: controlla l’anteprima e conferma",
   "preview.badge": "Anteprima",
   "preview.heading": "Che cosa succederebbe",
-  "plan.current": "Piano del lavoro in vigore: {farm} campi, {industry} fabbriche, {transport} trasporti, {construction} cantieri",
+  "plan.current": "in vigore: {farm} campi, {industry} fabbriche, {transport} trasporti, {construction} cantieri",
   "plan.persist": "Il piano del lavoro resta in vigore finché non lo cambi.",
   "alarm.warn": "Allarme: la società è in crisi da {n} turno/i consecutivi. Dopo tre turni di fila le istituzioni non reggono più.",
   "alarm.why": "Allarme attivo se la tensione sociale supera 85, il consenso scende a 10 o meno, oppure il cibo finisce con una carenza grave.",
@@ -310,5 +310,12 @@
   "cover.civil": "Beni civili: {a} su {b}",
   "summary.chapters": "Obiettivi dei capitoli",
   "summary.met": "raggiunto",
-  "summary.missed": "mancato"
+  "summary.missed": "mancato",
+  "order.why": "Perché?",
+  "home.how": "Come si gioca: ogni turno leggi la notizia, scegli due ordini guardando gli effetti stimati e conferma. Dopo venti turni scopri come è andata la società.",
+  "danger.food": "Scorte di cibo basse",
+  "danger.supplies": "Rifornimenti quasi esauriti",
+  "danger.cash": "Tesoreria quasi vuota",
+  "danger.consent": "Consenso basso",
+  "danger.tension": "Tensione alta"
 }

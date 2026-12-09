@@ -84,7 +84,22 @@ button[aria-pressed=true]{background:var(--red);color:#fff}
 .order-group{border-block-end:1px solid var(--ink);padding-block-end:2px}
 .sector-help{font-size:.88rem;margin-block:2px 8px}
 .orders{display:grid;grid-template-columns:1fr;gap:0}
-.explained-order{display:block;width:100%;min-height:64px;padding:12px;border-block-end:1px solid #25272440}
+.order-card{border-block-end:1px solid #25272440}
+.order-card.chosen{background:var(--red);color:#fff}
+.explained-order{display:block;width:100%;min-height:56px;padding:10px 12px 4px}
+.order-card.chosen .explained-order{background:none}
+.order-card{display:flex;flex-wrap:wrap;align-items:stretch}
+.order-card .explained-order{flex:1 1 0;min-width:0}
+.info-toggle{flex:0 0 44px;min-height:44px;width:44px;padding:0;text-align:center;font:700 1.1rem var(--ui);border-inline-start:1px solid #25272433;border-block-end:0}
+.order-card.chosen .info-toggle{border-color:#ffffff55}
+.order-card .order-description{flex-basis:100%;margin:0;padding:0 12px 10px;font-size:.84rem}
+.order-card .order-description[hidden]{display:none}
+.news summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px}
+.news summary::before{content:'▸';font-size:.9em}.news[open] summary::before{content:'▾'}
+.news-title{font:700 1.2rem/1.2 var(--display);margin:0}
+.metrics-grid>div.danger{background:#9c382d1f}.danger-mark{position:absolute;inset-block-start:2px;inset-inline-end:4px;font:800 .9rem var(--ui);color:var(--red)}
+.metrics-grid>div{position:relative}
+.how-to{font-size:.95rem;border-inline-start:3px solid var(--red);padding-inline-start:12px}
 .order-title{display:block;font:700 1.15rem var(--ui)}
 .order-title::before{content:'—';margin-inline-end:8px}[aria-pressed=true] .order-title::before{content:'✓'}
 .order-description{display:block;font:400 .86rem/1.4 var(--reading);margin-block-start:3px}
@@ -93,7 +108,8 @@ button[aria-pressed=true]{background:var(--red);color:#fff}
 .effect{font:700 .88rem var(--ui);font-variant-numeric:tabular-nums}
 .effect-none{font:400 .8rem var(--reading);opacity:.75}
 [aria-pressed=true] .effect,[aria-pressed=true] .effect-none{color:#fff}
-.explained-order:disabled{opacity:.4}
+.explained-order:disabled{opacity:.6}
+.order-card.chosen .order-info summary{color:#fff}
 
 .work-detail,.project-progress{border-block-end:1px solid var(--ink);padding:8px 0;margin-block:8px}
 .work-detail summary{font:600 1.05rem var(--ui);min-height:44px;display:flex;align-items:center;cursor:pointer}

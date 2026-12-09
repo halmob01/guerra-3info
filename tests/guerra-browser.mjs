@@ -6,8 +6,8 @@ const URL='http://127.0.0.1:4173/games/guerra-totale/';
 const overflow=page=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 async function chooseOrders(page){
  if(await page.locator('.decision-panel').count())await page.locator('.decision-panel button').first().click();
- let n=await page.locator('.orders button[aria-pressed=true]').count();
- while(n<2){await page.locator('.orders button:not(:disabled):not([aria-pressed=true])').first().click();n=await page.locator('.orders button[aria-pressed=true]').count();}
+ let n=await page.locator('.orders .explained-order[aria-pressed=true]').count();
+ while(n<2){await page.locator('.orders .explained-order:not(:disabled):not([aria-pressed=true])').first().click();n=await page.locator('.orders .explained-order[aria-pressed=true]').count();}
 }
 try {
  await new Promise(r=>setTimeout(r,1500));
