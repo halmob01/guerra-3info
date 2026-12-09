@@ -158,5 +158,7 @@
   "social.request.food": "Chiedono che il cibo raggiunga le città e che le necessità civili non vengano trascurate.",
   "social.request.work": "Chiedono condizioni di lavoro sostenibili e una risposta alle difficoltà economiche.",
   "social.request.front": "Chiedono rifornimenti sufficienti e sostegno dalla società civile.",
-  "social.inspect": "Esamina il settore"
+  "social.inspect": "Esamina il settore",
+  "reason.reconversion": "La produzione è ancora orientata alla guerra: difficoltà di riconversione ({n}).",
+  "reason.reintegration": "I servizi e i cantieri non assorbono tutti i lavoratori di ritorno: {n} unità senza collocazione nel modello."
 }
