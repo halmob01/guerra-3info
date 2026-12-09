@@ -179,11 +179,6 @@ header nav{align-items:center}
 #status:not(:empty){border-inline-start:3px solid var(--red);padding-inline-start:10px;font-weight:600}
 .sessions-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-block-start:1px solid var(--ink);margin-block-start:20px}
 .sessions-head h2{border:0;margin-block:12px 4px}
-#sessions>section{border:1px solid var(--ink);padding:12px 14px;margin-block:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#sessions>section>h2{flex-basis:100%;border:0;padding:0;margin:0}
-#sessions>section>a{flex-basis:100%;font-size:.9rem;color:var(--blue)}
-#sessions>section>div{flex-basis:100%}
-#sessions>section>div:has(svg){max-width:220px;background:#fff;padding:8px}
 #teacher[hidden]{display:none}
 
 /* Turno: situazione (sinistra, tono minore) e azione (destra, tre passi) */
@@ -267,3 +262,45 @@ header nav{align-items:center}
  .col-left .panorama{max-height:none}
 }
 @media(min-width:1000px){.col-right{padding-block-end:24px}}
+
+/* Ingresso studente in classe */
+.join-page{max-width:560px;margin:24px auto}
+.join-form{display:grid;gap:12px;border:1px solid var(--ink);background:var(--paper-2);padding:14px 16px}
+.join-form label{display:grid;gap:4px;font:600 1rem var(--ui)}
+.join-form input{font:1.2rem var(--reading);padding:10px;min-height:48px;border:1px solid var(--ink);background:#fffdf6;color:var(--ink)}
+.join-page [role=status]:not(:empty){border-inline-start:3px solid var(--red);padding-inline-start:10px;font-weight:600}
+
+/* Area docenti: sessioni, QR e schede */
+.teacher-page .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.teacher-page .actions button{border:1px solid var(--ink);padding:8px 12px}
+.teacher-page .primary-action{background:var(--ink);color:var(--paper)}
+.session{border:2px solid var(--ink);padding:14px 16px;margin-block:14px;display:grid;gap:10px;background:#f6f0e2}
+.session.is-closed{border-width:1px;background:none}
+.session h3{font:700 1.4rem var(--display);margin:0}
+.session-state{font:600 .95rem var(--ui);margin:0}
+.share{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:start}
+.qr{background:#fff;padding:6px;line-height:0}.qr svg{width:100%;height:auto;display:block}
+.qr:fullscreen{display:grid;place-items:center;background:#fff;padding:4vmin}.qr:fullscreen svg{width:auto;height:90vmin}
+.link{display:block;font-size:.85rem;color:var(--blue);margin-block:6px}
+.hint{font-size:.9rem;margin:0 0 6px}
+.roster summary{font:700 1.05rem var(--ui);min-height:44px;display:flex;align-items:center;cursor:pointer}
+.roster input{font:1rem var(--reading);padding:8px;min-height:44px;border:1px solid var(--ink);background:#fffdf6;width:9em}
+.roster textarea{width:100%;font:1rem/1.4 var(--reading);padding:8px;border:1px solid var(--ink);background:#fffdf6;margin-block:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-block:10px}
+.card{margin:0;border:1px dashed var(--ink);padding:8px;text-align:center;background:#fff;break-inside:avoid}
+.card figcaption{font:700 1.1rem var(--display)}.card small{display:block;font-size:.75rem}
+.results table{margin-block:8px;font-size:.92rem}.results progress{width:70px;margin-inline-start:6px;accent-color:var(--good)}
+.teacher-page button.small{min-height:36px;padding:2px 8px;font-size:.85rem;border:1px solid var(--ink)}
+.empty{font-style:italic}
+@media(max-width:560px){.share{grid-template-columns:1fr}.share .qr{max-width:240px}}
+@media print{
+ body.printing>header,body.printing main>*:not(#panel),body.printing #panel>*:not(#sessions),body.printing .session:not(.print-target){display:none!important}
+ body.printing .print-target>*:not(.roster),body.printing .roster>*:not(.cards){display:none!important}
+ body.printing .roster{display:block}body.printing .print-target{border:0;padding:0;background:none}
+ body.printing .cards{grid-template-columns:repeat(4,1fr)}
+}
+.teacher-form textarea{font:1rem/1.4 var(--reading);padding:8px;border:1px solid var(--ink);background:#fffdf6;width:100%}
+.teacher-form label.inline{display:flex;align-items:center;gap:8px}.teacher-form label.inline input{width:5em}
+.teacher-form .form-actions button:not(.primary){border:1px solid var(--ink);padding:8px 12px}
+[hidden]{display:none!important}
+.share>div{min-width:0}

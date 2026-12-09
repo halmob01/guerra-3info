@@ -347,5 +347,17 @@
   "step.locked.confirm": "Scegli prima due ordini.",
   "filter.on": "Mostri solo: {name}.",
   "filter.all": "Mostra tutti",
-  "details.more": "Dettagli: manodopera e cantieri"
+  "details.more": "Dettagli: manodopera e cantieri",
+  "join.title": "Entra nella classe",
+  "join.body": "Scrivi il codice che ti ha dato l’insegnante, oppure un codice personale: iniziali e un numero, senza nome e cognome. Usa sempre lo stesso codice su questo dispositivo.",
+  "join.label": "Il tuo codice",
+  "join.go": "Entra",
+  "join.wait": "Collegamento in corso…",
+  "join.error.session-unavailable": "La sessione è chiusa o scaduta: chiedi un nuovo link all’insegnante.",
+  "join.error.enrollment-paused": "Le iscrizioni sono sospese: chiedi all’insegnante di riaprirle.",
+  "join.error.class-full": "La classe è al completo (60 studenti).",
+  "join.error.invalid-alias": "Codice non valido: da 1 a 24 caratteri.",
+  "join.error.identity-conflict": "Su questo dispositivo sei già entrato con un altro codice: usa quello.",
+  "join.error.invalid-request": "Link della classe non valido: controlla di averlo copiato per intero.",
+  "join.error.generic": "Collegamento non riuscito. Controlla la rete e riprova."
 }

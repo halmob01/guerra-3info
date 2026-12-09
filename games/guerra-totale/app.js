@@ -203,11 +203,20 @@ function render(){
  const teacher=document.querySelector('#teacher');teacher.textContent=t('teacher.link');teacher.hidden=Boolean(classCode);
  root.replaceChildren();
  if(classCode&&!identity){
-  const p=el('section',null);
-  el('h1',lang==='ar'?'الانضمام إلى الصف':'Entra nella classe',p);
-  const field=el('input',null,p);field.placeholder=lang==='ar'?'رمز الطالب':'Codice studente';field.maxLength=24;
-  const status=el('p','',p);
-  button(lang==='ar'?'دخول':'Entra',async()=>{try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(s.index>identity.revision)await sync(identity,s.index);render();}catch(e){status.textContent=e.message;}},p);
+  const p=el('section',null);p.className='join-page';
+  el('h1',t('join.title'),p);
+  el('p',t('join.body'),p);
+  const form=el('form',null,p);form.className='join-form';
+  const label=el('label',t('join.label'),form);
+  const field=el('input',null,label);field.maxLength=24;field.required=true;field.autocomplete='off';
+  field.value=new URLSearchParams(location.search).get('codice')??'';
+  const status=el('p','',p);status.setAttribute('role','status');
+  const go=el('button',t('join.go'),form);go.className='primary';
+  form.onsubmit=async e=>{
+   e.preventDefault();go.disabled=true;status.textContent=t('join.wait');
+   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(s.index>identity.revision)await sync(identity,s.index);screen='home';render();}
+   catch(err){const k='join.error.'+err.message;status.textContent=dictionaries[lang][k]?t(k):t('join.error.generic');go.disabled=false;}
+  };
   return;
  }
  if(warning)el('p',t('saveWarning'));
