@@ -18,3 +18,5 @@ main{display:block;padding:14px 16px 32px}.turn-kicker{font:600 .85rem var(--ui)
 .narrative-page{max-width:760px;margin:0 auto;padding:24px 0}.narrative-kicker{font-weight:700;letter-spacing:.08em;color:#9c382d}.narrative-page h1{font-size:clamp(2.5rem,9vw,5rem);line-height:.95;margin:12px 0 20px}.narrative-art .hotspots,.narrative-art .scene-caption{display:none}.narrative-copy{font-size:1.12rem;line-height:1.6;margin:20px 0}.narrative-page .primary{width:100%;min-height:48px}
 
 #brand,#home-link{cursor:pointer;min-height:44px}#brand{background:none;color:inherit;border:0;text-align:start;padding-inline:0}#home-link{font-weight:700}header nav{display:flex;align-items:center;gap:4px}
+
+.orders .explained-order{display:block;text-align:start;white-space:normal;height:auto;min-height:64px;padding:12px}.order-description{display:block;font-size:.86rem;font-weight:400;line-height:1.45;text-transform:none;letter-spacing:normal;margin-block-start:5px}
