@@ -17,7 +17,7 @@ Stato: **bozza da rivedere con il docente.** Nessuna parte è implementata. Prog
   Il sistema registra il tempo per tappa: la durata reale va misurata, non questa stima.
 
 ## Che cosa vale il voto
-- **Il voto riguarda solo le quattro risposte aperte di riflessione** (R1–R4), corrette dal docente con la griglia qui sotto.
+- **Il voto lo dà il docente**, sulle quattro risposte aperte di riflessione (R1–R4). Il sistema non calcola né propone voti: raccoglie le risposte e lascia al docente un campo per il voto e uno per il commento.
 - Le domande chiuse sono formative: aiuti in tre gradini, nessun punteggio mostrato. Al docente arrivano risposte, tentativi e
   soluzioni viste, come informazione, non come voto.
 - Il risultato della partita (finale, consenso, crollo) **non entra nel voto**: si valuta come lo studente ragiona sulla partita,
@@ -25,16 +25,15 @@ Stato: **bozza da rivedere con il docente.** Nessuna parte è implementata. Prog
 - La correttezza linguistica dell'italiano non entra nel voto (proposta da confermare): si valuta il contenuto anche se scritto con
   errori. Risposta in arabo: da decidere con il docente (oggi nessuno la rivede).
 
-### Griglia comune (ogni risposta aperta, 0–9)
+### Griglia di riferimento (solo per il docente)
+Promemoria facoltativo nella pagina docente, accanto a ogni risposta aperta. Non è visibile agli studenti e non produce un voto.
+
 | Indicatore | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|
 | Concetti | assenti o sbagliati | un concetto, generico | concetti giusti, poco precisi | concetti giusti e usati al posto giusto |
 | Cause e conseguenze | solo elenco di fatti | un «perché» accennato | un collegamento causa → conseguenza chiaro | una catena di almeno due passaggi |
 | Prove | nessun esempio | un esempio vago | un esempio concreto (turno, ordine, documento) | due o più esempi concreti e pertinenti |
 
-Totale 36 punti. Conversione proposta in decimi: `voto = 4 + 6 × punti / 36`, arrotondato al mezzo voto (0 punti → 4, 36 → 10).
-Risposta vuota: 0 punti per quella domanda. Il docente può cambiare la conversione nella pagina docenti; il CSV riporta sempre i
-punti per indicatore.
 
 ## Tappe
 Codici dal catalogo di `progettazione-didattica` (`PATTERN.md`). «Personale» = domanda costruita sui dati della partita dello
@@ -98,14 +97,13 @@ commento che lo studente vede.
 
 ## Che cosa vede e scarica il docente
 - Avanzamento per tappa e tempo passato in ogni tappa.
-- Correzione delle risposte aperte: testo, griglia a tre indicatori, commento; voto calcolato con la conversione scelta.
-- CSV per studente: tappe completate, tempi, aiuti e soluzioni viste, R1–R4 (testo e punti per indicatore), totale, voto.
+- Risposte aperte: testo dello studente, griglia di riferimento a scomparsa, campo voto e campo commento compilati dal docente.
+- CSV per studente: tappe completate, tempi, aiuti e soluzioni viste, R1–R4 (testo, voto e commento del docente se inseriti).
 - CSV per risposta: una riga per ogni risposta (studente, domanda, risposta, tentativi, soluzione vista).
 
 ## Da decidere con il docente
-1. Conversione del voto (proposta 4–10) e se l'italiano scritto conta.
-2. Se ammettere risposte aperte in arabo.
-3. Testi D1–D3 e caso del 1919: verifica sul manuale della classe.
+1. Se ammettere risposte aperte in arabo.
+2. Testi D1–D3 e caso del 1919: verifica sul manuale della classe.
 
 ## QA (prima stesura)
 - Bloccanti: nessuno nella struttura; i documenti D1–D3 e il caso 1919 non sono ancora scritti per intero né verificati, quindi
