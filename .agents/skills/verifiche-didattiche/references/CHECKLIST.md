@@ -24,7 +24,23 @@
 - Nessun indizio nella domanda, nella risposta di una domanda precedente o nel contesto immediatamente visibile.
 - Non si richiede un'abilità non insegnata o materiale esterno inatteso; le domande d'applicazione devono trasferire il sapere, non anticipare contenuti nuovi.
 - Feedback corretto e scorretto spiegano il ragionamento e l'errore; evitare «riprova» senza indicazioni quando lo studente deve imparare in autonomia.
+- **Risposte già visibili**: la soluzione non compare parola per parola nella spiegazione, negli esempi o nel testo della stessa unità, salvo nella pratica guidata dichiarata come imitazione del modello. Controllare item per item e riportare quanti lo violano.
+- **Consegna che rivela la soluzione**: la consegna di un ordinamento o di un completamento non descrive già la risposta (per esempio «prima il lavoro, poi il pranzo» quando si chiede di ordinare lavoro e pranzo).
+- **Etichetta coerente con l'operazione**: un'attività chiamata «applicazione» richiede di usare la regola in un caso nuovo; se basta rileggere un testo è comprensione e va etichettata così.
+- **Risposte giuste rifiutate**: provare a mano le varianti realistiche da tastiera di telefono (accento mancante o sostituito da apostrofo, maiuscola iniziale, spazio doppio, parola in più come «ieri») e verificare che ognuna sia accettata oppure riceva un feedback che spiega l'errore.
 - Le modalità accessibili permettono di completare e correggere l'esercizio; l'interazione non è parte involontaria della difficoltà.
+
+## Progettazione dell'unità (aggiunta il 31 ottobre 2026)
+Criteri della skill `progettazione-didattica` (versione completa in `references/QA.md` di quella skill), nati dal laboratorio elettrico e da LAIKA. Valgono per ogni corso che usa il motore, con esempi diversi.
+- **Quattro perché**: la spiegazione dice a che cosa serve la forma o il concetto, come si fa, come si riconosce, che cosa cambia se si sbaglia. Se un esercizio chiede un perché che la lezione non dà: DA CORREGGERE.
+- **Esposizione**: ogni forma o concetto chiesto e ogni forma usata nei feedback sono stati mostrati prima nell'unità o in un prerequisito dichiarato. Altrimenti: BLOCCANTE nella verifica finale, DA CORREGGERE nella pratica.
+- **Lingua di supporto non rivista**: nessuna informazione necessaria per rispondere sta solo nella traduzione. Altrimenti: BLOCCANTE.
+- **Modello, pratica, trasferimento**: la pratica cambia almeno verbo o soggetto rispetto agli esempi; l'applicazione cambia verbo, soggetto e situazione. Contare gli item che violano la regola.
+- **Ordine di difficoltà**: dentro l'unità si riconosce, poi si sceglie, poi si scrive. Un completamento a digitazione come primo esercizio sulla forma nuova: DA RIVEDERE.
+- **Distrattori dal catalogo**: ogni distrattore e ogni errore noto corrisponde a un codice del catalogo degli errori del corso; un distrattore senza errore reale dietro: DA RIVEDERE.
+- **Il perché della risposta**: per la forma principale dell'unità c'è almeno un item che chiede il motivo, non solo la risposta.
+- **Feedback in tre gradini**: nessun «Riprova» senza indicazione; l'indizio non rivela la soluzione al primo errore.
+- **Prove con l'allievo finto** (da riportare nella PR quando eseguite): si risolve copiando gli esempi? si risolve con sola domanda e opzioni? la lezione basta per fare gli esercizi? Indicare se la prova è stata fatta o no: non dichiararla eseguita se non lo è.
 
 ## Difficoltà e varietà
 1. Non usare una percentuale fissa di domande 'facili/medie/difficili' come sostituto di obiettivi e destinatari. Esplicitare la difficoltà prevista per ciascun item.

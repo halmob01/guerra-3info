@@ -24,3 +24,9 @@ Puoi anche passare una singola unità JSON della repo `corso-arabofoni`. Il repo
 
 ## Origine delle regole
 La skill deriva dalle regole pedagogiche e dai test presenti il 18 ottobre 2026 nelle repository `halmob01/laboratorio-ele` e `halmob01/corso-arabofoni`, ma non importa moduli di queste repository e non altera i loro sistemi di valutazione.
+
+## Skill compagna
+Dal 31 ottobre 2026 c'è anche `progettazione-didattica` (stessa cartella `.agents/skills/`): progetta le unità e contiene un controllo qualità più ampio; le regole contro gli esercizi che si risolvono senza sapere sono riprese anche lì (`references/TRAPPOLE.md`), con le trappole dei tipi nuovi. Lo script resta solo qui. Questa resta lo strumento per controllare gli esercizi.
+
+## Copia in `corso-arabofoni`
+Copiata il 29 ottobre 2026 da `halmob01/laika` (`.agents/skills/verifiche-didattiche`) e adattata al corso: profilo B aggiornato ai tipi implementati, nuovi controlli in `references/CHECKLIST.md` su risposte già visibili, consegne che rivelano la soluzione e varianti da tastiera. Disponibile anche per Claude Code tramite il collegamento `.claude/skills/verifiche-didattiche`. Lo script è invariato rispetto all'originale: l'estensione a `multi-choice` e `match` è un compito aperto in `docs/direttive/2026-10-29-prossimi-passi.md`.

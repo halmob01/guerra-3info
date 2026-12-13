@@ -41,6 +41,9 @@ description: Crea, revisiona e controlla verifiche scolastiche, quiz, domande a 
 - Se lavori in una repo, leggi il contratto dati reale prima di scrivere JSON: la struttura semplificata usata dall'auditor **non** è lo schema runtime del corso arabofoni. Non modificare motore, punteggi o UX oltre il perimetro richiesto.
 - Nelle riscritture ri-esegui controlli e test regressivi; registra la dimensione del campione e la distinzione tra audit automatico e revisione umana.
 
+## Uso obbligatorio in `corso-arabofoni`
+In questa repository la skill si usa **sempre** quando si crea, modifica o revisiona un'unità, un esercizio, una verifica di modulo o una regola di correzione, anche per modifiche piccole. La PR riporta in sintesi il report del punto 10 (`bloccanti`, `da migliorare`, `verificati`, `limiti`) e l'esito di `python3 .agents/skills/verifiche-didattiche/scripts/audit_questions.py` sui file toccati. Un'attività con problemi `BLOCCANTE` o `DA CORREGGERE` aperti non passa da `draft` a pubblicata.
+
 ## Examples
 - «Prepara una verifica di storia da questi appunti, per la seconda, da 45 minuti» → matrice di copertura, prova differenziata, correzioni e QA.
 - «Crea dieci esercizi sul passato prossimo per il corso arabofoni» → scenari scuola/tirocinio, scelta/completamento/ordinamento, varianti linguistiche, nessun voto durante la lezione, audit delle scelte.
