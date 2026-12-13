@@ -347,3 +347,5 @@ header nav{align-items:center}
 .card-link{display:block;font:400 .62rem/1.25 var(--reading);color:var(--ink);word-break:break-all;margin-block-start:4px;text-decoration:none}
 .card .small{margin-block-start:4px}
 @media print{.no-print{display:none!important}}
+.event-tag{display:inline-block;font:600 .8rem var(--ui);text-transform:uppercase;letter-spacing:.04em;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin:0 0 6px}
+.order-repeated{display:block;font:600 .85rem var(--ui);margin-block-start:3px;font-style:italic}

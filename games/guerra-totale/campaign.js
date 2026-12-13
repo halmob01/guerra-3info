@@ -1,5 +1,5 @@
 // Campagna 1914-1919: calendario, ordini, dilemmi, crisi, collasso e finali.
-import {initial,cycle,catalogue,params} from './economy.js';
+import {initial,cycle,catalogue,params} from './economy.js?v=r2';
 import {canStart} from '../../src/economy/projects.js';
 import {pick} from '../../src/economy/event-deck.js';
 
@@ -32,10 +32,41 @@ export const actions=[
 ];
 export const dilemmas=[{"index":0,"id":"mobilize","options":[{"id":"reserve","mobilized":-5},{"id":"full","mobilized":5}]},{"index":3,"id":"school","options":[{"id":"convert","school":"hospital"},{"id":"preserve","school":"school"}]},{"index":7,"id":"materials","options":[{"id":"civil","militaryShare":35},{"id":"army","militaryShare":80}]},{"index":12,"id":"workers","options":[{"id":"talk","negotiate":true},{"id":"output","militaryShare":80}]},{"index":16,"id":"exhaustion","options":[{"id":"relief","militaryShare":30},{"id":"front","militaryShare":75}]},{"index":18,"id":"peace","options":[{"id":"return","mobilized":-4,"militaryShare":0},{"id":"gradual","mobilized":4,"militaryShare":25}]}];
 
+// Imprevisti simulati (regole 2): uno per turno quando non c'è un dilemma storico. Non sono fatti documentati.
+// [id, primo livello, ultimo livello, condizione, opzioni con variazioni (scorte, debito, consenso, tensione)]
+const ev=(id,from,to,when,a,b)=>({id,kind:'event',from,to,when,options:[{id:a[0],shock:a[1]},{id:b[0],shock:b[1]}]});
+export const events=[
+ ev('horses',0,2,null,['give',{food:-4,cash:3}],['buy',{cash:-4}]),
+ ev('rain',0,4,null,['buy',{food:-3,cash:-4}],['endure',{food:-8}]),
+ ev('goodharvest',0,4,null,['store',{food:8}],['share',{food:4,consent:2}]),
+ ev('bonds',1,4,null,['bonds',{cash:10,debt:10}],['print',{cash:10,tension:3}]),
+ ev('wounded',1,4,null,['host',{civil:-4,consent:2}],['divert',{consent:-1}]),
+ ev('women',1,3,null,['equal',{supplies:6,cash:-3}],['lower',{supplies:8,tension:4}]),
+ ev('refugees',1,3,null,['cities',{civil:-4,consent:2}],['farms',{food:6,tension:2}]),
+ ev('donations',1,3,null,['soldiers',{supplies:5}],['families',{civil:5,consent:1}]),
+ ev('coal',2,4,null,['homes',{materials:-5,consent:2}],['factories',{civil:-4,tension:2}]),
+ ev('allies',2,4,null,['grain',{food:10,debt:6}],['steel',{materials:10,debt:6}]),
+ ev('letters',2,4,null,['truth',{consent:-3,tension:-3}],['propaganda',{consent:2,tension:2}]),
+ ev('market',2,4,e=>e.price>=110,['controls',{cash:-5,tension:-3}],['tolerate',{food:6,tension:4}]),
+ ev('hours',2,4,e=>e.tension>=35,['wages',{cash:-6,tension:-5}],['longer',{supplies:6,tension:4}]),
+ ev('leave',2,4,null,['harvest',{food:8,supplies:-6}],['front',{supplies:4,consent:-2}]),
+ ev('prices',3,4,e=>e.price>=115,['subsidy',{cash:-6,tension:-4}],['cards',{food:6,consent:-2}]),
+ ev('orphans',3,4,null,['homes',{cash:-5,consent:2}],['charity',{tension:2}]),
+ ev('flu',4,5,null,['clinics',{cash:-6,tension:-2}],['work',{supplies:4,consent:-3}]),
+ ev('veterans',5,5,null,['pensions',{debt:6,consent:3}],['delay',{tension:3}]),
+ ev('jobs',5,5,null,['public',{cash:-8,tension:-4}],['private',{cash:2,consent:-2,tension:2}])
+];
+// Ordini che rendono meno se ripetuti nel turno successivo (regole 2): chiave della politica interessata.
+export const habitual=['wageRelief','maintenance','tax'];
+export const RULES=2;
+export const rulesOf=s=>s.rules??1;
+
 export const startPolicy=()=>({work:{farm:28,industry:16,transport:20,construction:6},militaryShare:60});
-export function start(seed=1){
+// rules: 1 = regole originali (salvataggi senza indicazione), 2 = imprevisti e abitudine.
+export function start(seed=1,rules=RULES){
  if(!Number.isSafeInteger(seed))throw Error('invalid seed');
- return {version:2,seed,index:0,economy:initial(),history:[],policy:startPolicy(),alarm:0,collapsed:false};
+ if(rules!==1&&rules!==2)throw Error('invalid rules');
+ return {version:2,rules,seed,index:0,economy:initial(),history:[],policy:startPolicy(),alarm:0,collapsed:false};
 }
 
 const crises=[{id:'food',when:s=>s.stocks.food<20},{id:'strike',when:s=>s.tension>=55},{id:'debt',when:s=>s.debt>=80}];
@@ -46,8 +77,21 @@ const over=s=>s.collapsed||s.index>=calendar.length;
 export function current(s){
  if(over(s))return null;
  const t=calendar[s.index];
- return {...t,frontDemand:Math.round(t.frontDemand*(0.8+0.4*draw(s.seed^0xf00d,s.index))),dilemma:dilemmas.find(d=>d.index===s.index)??null,crisis:pick(crises,s.economy,draw(s.seed,s.index))?.id??null};
+ let dilemma=dilemmas.find(d=>d.index===s.index)??null;
+ if(!dilemma&&rulesOf(s)>=2){
+  const used=new Set(s.history.map(h=>h.event).filter(Boolean));
+  const pool=events.filter(e=>!used.has(e.id)&&t.level>=e.from&&t.level<=e.to&&(!e.when||e.when(s.economy)));
+  dilemma=pool.length?pool[Math.floor(draw(s.seed^0xe7e47,s.index)*pool.length)]:null;
+ }
+ return {...t,frontDemand:Math.round(t.frontDemand*(0.8+0.4*draw(s.seed^0xf00d,s.index))),dilemma,crisis:pick(crises,s.economy,draw(s.seed,s.index))?.id??null};
 }
+// Ordine già dato il turno precedente e soggetto ad abitudine: effetto sociale ridotto.
+export function repeated(s,id){
+ if(rulesOf(s)<2)return false;
+ const a=actions.find(x=>x.id===id),prev=s.history.at(-1);
+ return Boolean(a&&prev?.ids.includes(id)&&habitual.includes(Object.keys(a.policy)[0]));
+}
+const habitFor=(s,ids)=>ids.filter(id=>repeated(s,id)).map(id=>Object.keys(actions.find(x=>x.id===id).policy)[0]);
 export function available(s){
  const t=current(s);if(!t)return [];
  return actions.filter(a=>a.min<=t.level&&(!a.policy.project||canStart(catalogue,s.economy.projects,a.policy.project))&&(!a.policy.borrow||s.economy.debt<100)&&(!a.policy.school||a.policy.school!==s.economy.school)&&!(a.id==='keep-school'&&t.level!==1)&&!(a.id==='school-hospital'&&t.level===5)&&!(a.id==='military'&&t.level===5)&&!(a.id==='maintenance'&&s.economy.stocks.cash<6));
@@ -57,12 +101,12 @@ function resolveDecision(t,decision){
  const option=t.dilemma?.options.find(o=>o.id===decision);
  if(t.dilemma&&!option)throw Error('dilemma decision required');
  if(!t.dilemma&&decision!==null)throw Error('unexpected dilemma');
- const {id:ignored,mobilized:delta=0,...effects}=option??{};
- return {delta,effects};
+ const {id:ignored,mobilized:delta=0,shock=null,...effects}=option??{};
+ return {delta,effects,shock};
 }
 const harvestFor=(s,t)=>Math.round((65+Math.floor(draw(s.seed^0x51f15e,s.index)*61))*(t.crisis==='food'?.9:1));
-function contextFor(s,t,delta){
- return {frontDemand:t.frontDemand,mobilized:Math.max(0,t.mobilized+delta),harvestPercent:harvestFor(s,t),level:t.level,strike:t.crisis==='strike',creditCrisis:t.crisis==='debt',peace:t.level===5,returning:t.level===5?Math.max(0,30-t.mobilized-delta):0};
+function contextFor(s,t,delta,shock=null){
+ return {...(shock?{shock}:{}),frontDemand:t.frontDemand,mobilized:Math.max(0,t.mobilized+delta),harvestPercent:harvestFor(s,t),level:t.level,strike:t.crisis==='strike',creditCrisis:t.crisis==='debt',peace:t.level===5,returning:t.level===5?Math.max(0,30-t.mobilized-delta):0};
 }
 
 // Ciò che il giocatore può sapere prima di decidere: richieste del turno e un'indicazione qualitativa del raccolto.
@@ -79,9 +123,10 @@ export function preview(s,ids,decision=null){
  if(choices.some(a=>!a))throw Error('unavailable order');
  const keys=choices.map(a=>Object.keys(a.policy)[0]);
  if(keys[0]===keys[1])throw Error('conflicting orders');
- const {delta,effects}=resolveDecision(t,decision);
- const policy={...s.policy,...choices[0].policy,...choices[1].policy,...effects};
- const result=cycle(s.economy,policy,contextFor(s,t,delta));
+ const {delta,effects,shock}=resolveDecision(t,decision);
+ const habit=habitFor(s,ids);
+ const policy={...s.policy,...choices[0].policy,...choices[1].policy,...effects,...(habit.length?{habit}:{})};
+ const result=cycle(s.economy,policy,contextFor(s,t,delta,shock));
  return {result,policy:{work:policy.work,militaryShare:policy.militaryShare},turn:t,ids:[...ids],decision};
 }
 
@@ -90,10 +135,11 @@ export function previewOrder(s,id,decision=null){
  const t=current(s),a=available(s).find(x=>x.id===id);
  if(!t||!a)return null;
  try{
-  const {delta,effects}=resolveDecision(t,t.dilemma?decision??t.dilemma.options[0].id:null);
-  const ctx=contextFor(s,t,t.dilemma&&decision===null?0:delta);
+  const {delta,effects,shock}=resolveDecision(t,t.dilemma?decision??t.dilemma.options[0].id:null);
+  const ctx=contextFor(s,t,t.dilemma&&decision===null?0:delta,decision===null?null:shock);
+  const habit=habitFor(s,[id]);
   const base=cycle(s.economy,{...s.policy,...(decision===null?{}:effects)},ctx);
-  const next=cycle(s.economy,{...s.policy,...(decision===null?{}:effects),...a.policy},ctx);
+  const next=cycle(s.economy,{...s.policy,...(decision===null?{}:effects),...a.policy,...(habit.length?{habit}:{})},ctx);
   const pick=r=>({food:r.state.stocks.food,supplies:r.state.stocks.supplies,cash:r.state.stocks.cash,consent:r.state.consent,tension:r.state.tension});
   const b=pick(base),n=pick(next);
   return Object.fromEntries(Object.keys(b).map(k=>[k,n[k]-b[k]]));
@@ -114,7 +160,7 @@ const stress=(economy,gaps)=>economy.tension>=85||economy.consent<=10||(economy.
 export function advance(s,ids,decision=null){
  const p=preview(s,ids,decision),e=p.result.state;
  const stressed=stress(e,p.result.gaps),alarm=stressed?s.alarm+1:Math.max(0,s.alarm-1);
- const entry={index:s.index,ids:p.ids,decision:p.decision,crisis:p.turn.crisis,gaps:p.result.gaps,ledger:p.result.ledger,after:{consent:e.consent,tension:e.tension,debt:e.debt,food:e.stocks.food,supplies:e.stocks.supplies,cash:e.stocks.cash},unpaid:p.result.unpaid,consentChange:p.result.consentChange};
+ const entry={index:s.index,ids:p.ids,decision:p.decision,...(p.turn.dilemma?.kind==='event'?{event:p.turn.dilemma.id}:{}),crisis:p.turn.crisis,gaps:p.result.gaps,ledger:p.result.ledger,after:{consent:e.consent,tension:e.tension,debt:e.debt,food:e.stocks.food,supplies:e.stocks.supplies,cash:e.stocks.cash},unpaid:p.result.unpaid,consentChange:p.result.consentChange};
  const level=p.turn.level,last=!calendar[s.index+1]||calendar[s.index+1].level!==level;
  let economy=e;
  if(last){

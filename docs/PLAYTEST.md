@@ -62,3 +62,20 @@ Limiti e problemi aperti:
 
 ## Prova umana (da fare)
 Non effettuata. Prima di dichiarare G4 approvato: almeno tre partite di persone non coinvolte nello sviluppo, una da smartphone, con registrazione di comprensione iniziale, tempo, punti morti, scelte spontanee, volontà di rigiocare; prova docente. Domande specifiche da verificare: si capisce perché il fronte non viene rifornito? Il pannello "Questo turno" aiuta a scegliere? Gli obiettivi di capitolo motivano o frustrano? Quante persone crollano al primo tentativo? Il browser è stato provato solo con test automatici (vedi docs/COLLAUDO.md).
+
+## Regole 2: imprevisti e abitudine (13 dicembre 2026)
+Misure sul motore reale dopo la modifica (vedi GAMEPLAY.md, "Regole 2"); prima e dopo con gli stessi script e seed. Nessuna prova umana.
+
+`node scripts/simulate-guerra.js 200` (200 seed per strategia; prima → dopo):
+| Strategia | Crolli | Consenso | Tensione | Debito | Finali dopo |
+|---|---|---|---|---|---|
+| civil | 0% → 0% | 73.3 → 78.0 | 1.1 → 1.3 | 221 → 227.5 | debito 200 |
+| industry | 90% → 93% | 47.2 → 48.3 | 97 → 97.9 | 281.3 → 286.7 | crollo 186, conflitto 14 |
+| balanced | 5% → 6.5% | 51.5 → 55.5 | 64.3 → 63 | 60.6 → 67.3 | crollo 13, conflitto 80, debito 44, provata 56, resiliente 7 |
+| opportunist | 0.5% → 8% | 40.6 → 38.1 | 47.3 → 72 | 100 → 107.8 | crollo 16, conflitto 128, debito 56 |
+| random | 27% → 16.5% | 44.2 → 48.3 | 68.6 → 64.1 | 100.6 → 119.9 | crollo 33, conflitto 66, debito 95, provata 5, resiliente 1 |
+| idle | 0% → 0% | 40.8 → 46.8 | 78.7 → 70.5 | 165 → 201 | conflitto 162, debito 38 |
+
+`node scripts/planner-guerra.js 20 3`: resiliente 19, debito 1 (prima 18 e 2); consenso 73.0, tensione 18.6, debito 38.1. Aiuti salariali scelti 90 volte su 400 ordini (prima 134): l'ordine "sempre giusto" pesa meno. Ordini più usati: priorità ai campi 133, produzione bellica 96, aiuti salariali 90, razionamento 88, manutenzione 84.
+
+Lettura: i finali sostenibili della strategia equilibrata restano simili (31.5% contro 33%); la strategia che ripete sempre gli stessi ordini (`opportunist`) peggiora, come voluto; il gioco casuale crolla meno spesso. Una prima taratura degli imprevisti aumentava troppo debito e crolli (equilibrata 13.5% di crolli): opzioni riequilibrate e due imprevisti favorevoli aggiunti prima di questa misura. La sensazione di monotonia e la leggibilità degli imprevisti vanno verificate con persone.

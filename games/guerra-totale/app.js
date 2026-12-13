@@ -1,7 +1,7 @@
 import {code as classCode,ticket,join,sync,restart} from './classroom.js?v=rc13';
-import {catalogue} from './economy.js';
+import {catalogue} from './economy.js?v=r2';
 import {board,plate,sceneState} from './board.js?v=rc12';
-import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook} from './campaign.js?v=rc6';
+import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook,repeated,rulesOf} from './campaign.js?v=rc7';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
 const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc13')).json()])));
@@ -23,7 +23,7 @@ try{
  if(raw){
   const data=JSON.parse(raw);
   if(data.version!==3||!Array.isArray(data.commands)||data.commands.length>20)throw Error('save');
-  let restored=start(data.seed);
+  let restored=start(data.seed,data.rules??1); // salvataggi senza regole: partite iniziate con le regole 1
   for(const cmd of data.commands)restored=advance(restored,cmd.ids,cmd.decision);
   s=restored;
   base=Number.isSafeInteger(data.base)&&data.base>=0?data.base:0;
@@ -34,7 +34,7 @@ function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==nu
 function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
 function save(){
  if(identity&&s.index>0)sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;render();});
- try{localStorage.setItem(key,JSON.stringify({version:3,seed:s.seed,base,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
+ try{localStorage.setItem(key,JSON.stringify({version:3,rules:rulesOf(s),seed:s.seed,base,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -77,6 +77,12 @@ function effectChips(effect,parent){
  const items=effect?INDICATORS.filter(id=>effect[id]!==0):[];
  if(!items.length){el('span',t('effects.none'),row).className='effect-none';return;}
  for(const id of items){const chip=el('span',t(id)+' '+signed(effect[id]),row);chip.className='effect '+tone(id,effect[id]);}
+}
+
+// Variazioni di un imprevisto (scorte, debito, consenso, tensione): i numeri vengono dai dati, non dai testi.
+function shockChips(shock,parent){
+ const row=el('span',null,parent);row.className='effect-row';
+ for(const [id,n] of Object.entries(shock)){const chip=el('span',t(id)+' '+signed(n),row);chip.className='effect '+(((id==='tension'||id==='debt')===(n<0))?'good':'bad');}
 }
 
 function workPlan(parent){
@@ -131,6 +137,7 @@ function orderCard(a,parent,chosen,disabled,blocker=null){
  el('span',t('action.'+a.id),b).className='order-title';
  const effect=previewOrder(s,a.id,decision);
  if(a.policy.project)el('span',t('projectCost',{n:catalogue[a.policy.project].cost}),b).className='order-cost';
+ if(repeated(s,a.id))el('span',t('order.repeated'),b).className='order-repeated';
  effectChips(effect,b);
  if(disabled&&!chosen){b.title=t(selected.length===2?'ordersSelected':'unavailable',{n:selected.length});if(blocker)el('span',t('order.conflict',{name:t('action.'+blocker)}),b).className='order-blocked';}
  // La spiegazione resta a portata di tocco ma non allunga la lista: si apre senza ridisegnare la pagina.
@@ -334,6 +341,7 @@ function flow(turn,result){
  if(turn.dilemma){
   const d=turn.dilemma,c=card('decide',t('step.decide'),decision!==null?t('dilemma.'+d.id+'.'+decision):'',()=>{decision=null;render();});
   if(active==='decide'){
+   if(d.kind==='event')el('p',t('event.tag'),c.body).className='event-tag';
    el('p',t('dilemma.'+d.id),c.body).className='step-question';
    const options=el('div',null,c.body);options.className='decision-panel';
    for(const o of d.options){
@@ -341,6 +349,7 @@ function flow(turn,result){
     b.setAttribute('aria-pressed',String(decision===o.id));
     el('span',t('dilemma.'+d.id+'.'+o.id),b).className='order-title';
     el('span',t('dilemma.desc.'+d.id+'.'+o.id),b).className='order-description';
+    if(o.shock)shockChips(o.shock,b);
    }
   }
  }

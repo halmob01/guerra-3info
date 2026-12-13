@@ -31,6 +31,16 @@ export function cycle(state,policy={},context={}){
  const s=structuredClone(state),l=ledger(s.stocks);
  const demand=context.frontDemand??20,mobilized=context.mobilized??20,weather=context.harvestPercent??100;
  if(![demand,mobilized,weather].every(nn)||mobilized>s.workforce||weather>150)throw Error('invalid context');
+ // Imprevisto del turno (regole 2): variazioni di scorte e debito all'apertura, di consenso e tensione alla chiusura.
+ const shock=context.shock??{};
+ for(const [id,n] of Object.entries(shock)){
+  if(!Number.isSafeInteger(n)||Math.abs(n)>30)throw Error('invalid shock');
+  if(id in s.stocks){if(n>0)l.add(id,n);else if(n<0)l.take(id,-n);}
+  else if(id==='debt')s.debt=Math.max(0,s.debt+n);
+  else if(id!=='consent'&&id!=='tension')throw Error('invalid shock');
+ }
+ // Abitudine (regole 2): un ordine ripetuto nel turno successivo rende meno.
+ const habit=new Set(policy.habit??[]);
 
  // Finanza e decisioni di spesa
  const borrowing=policy.borrow??0;
@@ -53,7 +63,7 @@ export function cycle(state,policy={},context={}){
  const a=allocate(s.workforce-mobilized,roles.map((id,i)=>({id,request:policy.work?.[id]??defaults[i],capacity:s.workforce})),'services');
  const p=projects.advance(catalogue,s.projects,a.construction);s.projects=p.state;
  if(policy.maintenance)l.take('cash',params.maintenanceCost);
- const logistics=a.transport*3+(policy.maintenance?5:0)+(active('rail')?params.railLogistics:0);
+ const logistics=a.transport*3+(policy.maintenance?(habit.has('maintenance')?2:5):0)+(active('rail')?params.railLogistics:0);
 
  // Produzione
  const harvest=Math.floor(a.farm*weather/100);l.add('food',harvest);
@@ -81,6 +91,7 @@ export function cycle(state,policy={},context={}){
  const wageRelief=policy.wageRelief??0;
  if(!nn(wageRelief)||wageRelief>10||wageRelief>l.stock('cash'))throw Error('invalid wage relief');
  l.take('cash',wageRelief);
+ const relief=habit.has('wageRelief')?Math.floor(wageRelief/2):wageRelief; // effetto sociale; il costo resta pieno
  const bill=params.wageBase+Math.floor(a.construction/3)+Math.ceil(front*params.stateCostPerSupply);
  const paidBill=l.take('cash',bill),unpaid=bill-paidBill;
  s.debt+=unpaid; // ciò che lo Stato non riesce a pagare diventa debito
@@ -91,13 +102,14 @@ export function cycle(state,policy={},context={}){
  const health=(s.school==='hospital'?5:0)+(active('hospital')?5:0);
  s.pressure=Object.fromEntries(Object.entries({food:foodGap,civil:civilGap,front:frontGap}).map(([id,gap])=>[id,Math.max(0,Math.min(4,(s.pressure?.[id]??0)+(gap>0?1:-1)))]));
  s.organization=clamp(s.organization+Math.floor(a.industry/12)+(policy.negotiate?2:0));
- s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?2:0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.civil-1)/2)+reconversionGap+Math.ceil(reintegrationGap/4)-Math.round(wageRelief*.7)-(policy.negotiate?5:0)-Math.floor(health/5)+(s.pressure.front>=3?1:0))+(50-s.tension)*0.035));
+ s.tension=clamp(Math.round(s.tension+0.65*((policy.ration?3:0)+(policy.tax?(habit.has('tax')?4:2):0)+Math.ceil(foodGap/3)+civilGap+Math.floor(Math.max(0,s.price-100)/25)+Math.floor(s.organization/25)+Math.ceil(Math.max(0,s.pressure.food-1)/2)+Math.ceil(Math.max(0,s.pressure.civil-1)/2)+reconversionGap+Math.ceil(reintegrationGap/4)-Math.round(relief*.7)-(policy.negotiate?5:0)-Math.floor(health/5)+(s.pressure.front>=3?1:0))+(50-s.tension)*0.035));
  const calm=foodGap===0&&civilGap===0&&frontGap<=Math.ceil(demand/4);
  const losses=(policy.ration?2:0)+(policy.tax?1:0)+Math.ceil(foodGap/5)+Math.ceil(frontGap/8)+Math.ceil(civilGap/6)+(s.tension>=60?1:0)+((context.level??0)>=2?params.weariness:0)+(s.pressure.front>=3?1:0);
- const gains=(health>0?2:0)+(policy.negotiate?2:0)+Math.floor(wageRelief/4)+(calm?1:0);
+ const gains=(health>0?2:0)+(policy.negotiate?2:0)+Math.floor(relief/4)+(calm?1:0);
  const consentChange=Math.round(gains*(100-s.consent)/40)-losses; // rendimenti decrescenti: il consenso alto non cresce all'infinito
- s.consent=clamp(s.consent+consentChange);
- s.relations=shift(s.relations,{workers:wageRelief-Math.ceil(foodGap/4),farmers:-Math.ceil(foodGap/5),families:-Math.ceil((foodGap+civilGap)/4),owners:Math.floor(capacity/10)-2,soldiers:-Math.ceil(frontGap/4)+Math.floor(health/5)});
+ s.consent=clamp(s.consent+consentChange+(shock.consent??0));
+ s.tension=clamp(s.tension+(shock.tension??0));
+ s.relations=shift(s.relations,{workers:relief-Math.ceil(foodGap/4),farmers:-Math.ceil(foodGap/5),families:-Math.ceil((foodGap+civilGap)/4),owners:Math.floor(capacity/10)-2,soldiers:-Math.ceil(frontGap/4)+Math.floor(health/5)});
  const rows=l.finish();s.stocks=Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,r.closing]));
  return {state:s,ledger:rows,allocation:{...a,army:mobilized},gaps:{food:foodGap,front:frontGap,civil:civilGap,...(context.peace?{reconversion:reconversionGap,reintegration:reintegrationGap}:{})},completed:p.completed,health,unpaid,consentChange,needs:{food:foodNeed,front:demand,civil:civilNeed}};
 }
