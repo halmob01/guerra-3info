@@ -7,6 +7,7 @@ export const code= new URLSearchParams(location.search).get('classe');
 export const ticket=new URLSearchParams(location.search).get('chiave');
 export async function join(alias){const k='guerra:identity:'+code;let identity=JSON.parse(localStorage.getItem(k)||'null');if(ticket&&identity?.secret!==ticket)identity={alias,secret:ticket};if(!identity)identity={alias,secret:crypto.randomUUID()};localStorage.setItem(k,JSON.stringify(identity));const result=await rpc('student','join',{code,...identity});return {...identity,...result};}
 // La revisione cresce sempre (anche dopo Ricomincia); il turno può tornare a 0 solo con restart.
-export async function sync(identity,cycle,ended=cycle===20,revision=cycle){return rpc('student','update',{code,secret:identity.secret,revision,cycle,score:0,status:ended?'ended':'playing'});}
+// save: {rules, commands} della partita in corso, per riprenderla da un altro dispositivo.
+export async function sync(identity,cycle,ended=cycle===20,revision=cycle,save=null){return rpc('student','update',{code,secret:identity.secret,revision,cycle,score:0,status:ended?'ended':'playing',...(save?{save}:{})});}
 // Nuova partita in classe: il server azzera il turno, conserva i progressi precedenti per il docente e restituisce la nuova revisione.
 export async function restart(identity){return rpc('student','restart',{code,secret:identity.secret});}

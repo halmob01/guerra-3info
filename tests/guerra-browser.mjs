@@ -158,6 +158,7 @@ try {
   await d.locator('.report-page').waitFor();
   await d.waitForFunction(()=>true);
   assert.ok(studentOps.some(o=>o.op==='update'&&o.cycle===1&&o.revision===1),'primo turno non sincronizzato');
+  assert.ok(studentOps.some(o=>o.op==='update'&&o.cycle===1&&o.save?.rules===2&&o.save.commands.length===1),'partita non inviata al server');
   await d.locator('.report-page .primary').click();
   d.once('dialog',x=>x.accept());
   await d.locator('button',{hasText:'Ricomincia'}).click();
@@ -170,7 +171,21 @@ try {
   await d.locator('.report-page').waitFor();
   await d.waitForFunction(()=>true);
   assert.ok(studentOps.some(o=>o.op==='update'&&o.cycle===1&&o.revision===10),'progresso dopo Ricomincia non sincronizzato con la nuova revisione');
-  assert.deepEqual(errs,[]);await ctx.close();}
+  assert.deepEqual(errs,[]);await ctx.close();
+  // Altro dispositivo: il server ha tre turni salvati, la partita riprende dal quarto.
+  const {start,current,available,advance}=await import('../games/guerra-totale/campaign.js');
+  let g=start(7);const commands=[];
+  for(let i=0;i<3;i++){const t=current(g),a=available(g).map(x=>x.id),ids=[a[0],a.find(x=>x!==a[0]&&!['farm-first','transport-first','industry-first','balanced'].includes(x))],decision=t.dilemma?.options[0].id??null;g=advance(g,ids,decision);commands.push({ids,decision});}
+  const other=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await other.route('**/rpc/guerra_student',r=>{const {p_op}=r.request().postDataJSON();
+   if(p_op==='join')return r.fulfill({json:{ok:true,player:'p0',session:'s1',seed:7,revision:3,cycle:3,save:{rules:2,commands}}});
+   return r.fulfill({json:{ok:true}});});
+  const o=await other.newPage();const oerr=[];o.on('pageerror',e=>oerr.push(e.message));
+  await o.goto(URL+'?classe=0123456789ABCDEF&codice=3C-01&chiave='+uuid(1));
+  await o.locator('.join-form .primary').click();
+  await o.waitForFunction(()=>{const x=JSON.parse(localStorage.getItem('guerra-3info:replay:v3:0123456789ABCDEF')||'null');return x?.commands?.length===3;});
+  assert.equal(JSON.parse(await o.evaluate(()=>localStorage.getItem('guerra-3info:replay:v3:0123456789ABCDEF'))).base,0,'revisione di partenza sbagliata');
+  assert.deepEqual(oerr,[]);await other.close();}
  // Partita completa fino al finale (desktop), con controllo di overflow a ogni turno.
  const desk=await browser.newContext({viewport:{width:1280,height:800}});
  const page=await desk.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

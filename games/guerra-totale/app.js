@@ -1,4 +1,4 @@
-import {code as classCode,ticket,join,sync,restart} from './classroom.js?v=rc13';
+import {code as classCode,ticket,join,sync,restart} from './classroom.js?v=rc14';
 import {catalogue} from './economy.js?v=r2';
 import {board,plate,sceneState} from './board.js?v=rc12';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook,repeated,rulesOf} from './campaign.js?v=rc7';
@@ -23,18 +23,20 @@ try{
  if(raw){
   const data=JSON.parse(raw);
   if(data.version!==3||!Array.isArray(data.commands)||data.commands.length>20)throw Error('save');
-  let restored=start(data.seed,data.rules??1); // salvataggi senza regole: partite iniziate con le regole 1
-  for(const cmd of data.commands)restored=advance(restored,cmd.ids,cmd.decision);
-  s=restored;
+  s=replay(data.seed,data.rules??1,data.commands); // salvataggi senza regole: partite iniziate con le regole 1
   base=Number.isSafeInteger(data.base)&&data.base>=0?data.base:0;
  }
 }catch{warning=true;}
 
+// Rigioca una partita salvata (seed, regole, ordini) con il motore: un comando non valido rende nullo il salvataggio.
+function replay(seed,rules,commands){let r=start(seed,rules);for(const cmd of commands)r=advance(r,cmd.ids,cmd.decision);return r;}
+const commandsOf=x=>x.history.map(h=>({ids:h.ids,decision:h.decision}));
+
 function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=txt;parent.append(e);return e;}
 function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
 function save(){
- if(identity&&s.index>0)sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;render();});
- try{localStorage.setItem(key,JSON.stringify({version:3,rules:rulesOf(s),seed:s.seed,base,commands:s.history.map(h=>({ids:h.ids,decision:h.decision}))}));warning=false;}catch{warning=true;}
+ if(identity&&s.index>0)sync(identity,s.index,!current(s),base+s.index,{rules:rulesOf(s),commands:commandsOf(s)}).catch(()=>{warning=true;render();});
+ try{localStorage.setItem(key,JSON.stringify({version:3,rules:rulesOf(s),seed:s.seed,base,commands:commandsOf(s)}));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -273,7 +275,7 @@ function render(){
   const go=el('button',t('join.go'),form);go.className='primary';
   form.onsubmit=async e=>{
    e.preventDefault();go.disabled=true;status.textContent=t('join.wait');
-   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);if(base+s.index<identity.revision){base=identity.revision;save();}else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;});screen='home';render();}
+   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);restoreFromServer();if(base+s.index<identity.revision){base=identity.revision;save();}else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;});screen='home';render();}
    catch(err){const k='join.error.'+err.message;status.textContent=dictionaries[lang][k]?t(k):t('join.error.generic');go.disabled=false;}
   };
   return;
@@ -424,6 +426,12 @@ function columns(){
  root.append(left,right);
 }
 
+// Il server ha una partita più avanti di questo dispositivo (giocata altrove): si riprende da lì.
+function restoreFromServer(){
+ const saved=identity?.save;
+ if(!saved||!Array.isArray(saved.commands)||identity.revision<=base+s.index)return;
+ try{const r=replay(identity.seed,saved.rules,saved.commands);s=r;base=identity.revision-r.index;selected=[];decision=null;last=null;save();}catch{/* salvataggio del server non rigiocabile: resta la partita locale */}
+}
 async function reset(){
  if(!confirm(t('restartConfirm')))return;
  // In classe il server registra la nuova partita (i progressi precedenti restano visibili al docente).
