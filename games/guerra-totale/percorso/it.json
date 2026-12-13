@@ -215,7 +215,7 @@
      "type": "open",
      "lines": 8,
      "minutes": 10,
-     "prompt": "Scegli un gruppo: contadini, operaie e operai, famiglie oppure studenti. Come è cambiata la sua vita nella tua partita, anche se non era al fronte?",
+     "prompt": "Scegli un gruppo: contadini, operaie e operai, famiglie oppure studenti. Come è cambiata la loro vita nella tua partita, anche se non erano al fronte?",
      "help": "Usa almeno un esempio preciso della tua partita: un anno, un ordine, un imprevisto."
     }
    ]

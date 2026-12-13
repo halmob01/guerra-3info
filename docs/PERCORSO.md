@@ -55,7 +55,7 @@ studente, corretta dal motore; si usa l'ultima partita finita, altrimenti quella
 | T2.2 | `FO-PREVEDI` personale | Si torna a un turno della propria partita del 1916. «Se avessi dato priorità alla produzione e produzione bellica, che cosa sarebbe successo al cibo?» cala / resta uguale / cresce. Dopo la risposta il motore simula davvero e mostra il risultato | calcolata dal motore | dopo la simulazione: «Guarda quanti lavoratori sono passati dai campi alle fabbriche.» |
 | T2.3 | `FO-PERCHE` | «Perché cambia il cibo, se l'ordine riguarda le fabbriche?» | a) i lavoratori spostati nelle fabbriche mancano nei campi ✔ b) le fabbriche comprano il cibo destinato alle famiglie c) i soldati al fronte mangiano il cibo dei magazzini | a | «Da dove arrivano i lavoratori delle fabbriche?» |
 | T2.4 | `PR-TESSERE` | Costruisci la catena: [più uomini al fronte] → [meno lavoratori nei campi] → [meno cibo] → [prezzi più alti] → [più tensione]; tessere in più: [più raccolto], [prezzi più bassi] | la sequenza | «Parti da chi lascia il lavoro per andare al fronte.» |
-| **R2** | aperta, **valutata** | «Scegli un gruppo (contadini, operaie e operai, famiglie, studenti). Come è cambiata la sua vita nella tua partita, anche se non era al fronte?» (5–8 righe) | griglia | — |
+| **R2** | aperta, **valutata** | «Scegli un gruppo (contadini, operaie e operai, famiglie, studenti). Come è cambiata la loro vita nella tua partita, anche se non erano al fronte?» (5–8 righe) | griglia | — |
 
 ### Tappa 3 — Dare un nome a quello che hai visto (circa 15 min)
 | ID | Codice | Che cosa chiede | Risposta | FB-1 |
