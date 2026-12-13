@@ -1,0 +1,704 @@
+{
+ "title": "Indagine sulla tua partita",
+ "intro": "Hai governato un paese in guerra dal 1914 al 1919. Ora indaghi sulla tua partita: che cosa è successo, a chi, e perché. Cinque tappe, circa un quarto d'ora ciascuna. Le risposte si salvano da sole: puoi fermarti e continuare un'altra volta.",
+ "example": "Non troviamo una tua partita con almeno sette turni: usi la partita di esempio di un'altra persona. Le domande sono le stesse.",
+ "stages": [
+  {
+   "id": 1,
+   "title": "Il tuo diario di guerra",
+   "minutes": 15,
+   "intro": "Guarda come è andata la tua partita, anno per anno.",
+   "items": [
+    {
+     "id": "T1.0",
+     "code": "IN-EPISODIO",
+     "type": "diary"
+    },
+    {
+     "id": "T1.1",
+     "code": "CO-SCEGLI",
+     "type": "p-peak",
+     "prompt": "In quale anno la tensione sociale è stata più alta nella tua partita?",
+     "fb1": "Guarda la colonna della tensione nel diario.",
+     "fb2": "Cerca il numero più alto nella colonna della tensione: a sinistra c'è l'anno.",
+     "why": "Nel diario la tensione arriva al punto più alto in quell'anno."
+    },
+    {
+     "id": "T1.2",
+     "code": "CO-ORDINE",
+     "type": "p-order",
+     "prompt": "Rimetti in ordine tre scelte che hai fatto, dalla prima all'ultima. Tocca le carte nell'ordine giusto.",
+     "fb1": "Ogni scelta è avvenuta in un anno diverso: cercala nel diario.",
+     "fb2": "Comincia dalla scelta dell'anno più vicino al 1914.",
+     "why": "Nel diario le scelte sono in ordine di turno."
+    },
+    {
+     "id": "T1.3",
+     "code": "CO-VFN",
+     "type": "p-front",
+     "prompt": "Vero o falso? «Nella mia partita il fronte è rimasto almeno una volta senza tutti i rifornimenti che chiedeva.»",
+     "fb1": "Nel diario guarda la riga «Turni con il fronte non rifornito».",
+     "fb2": "Se il numero è più di zero, è successo almeno una volta.",
+     "why": "Il diario conta i turni in cui il fronte non ha ricevuto tutto."
+    },
+    {
+     "id": "R1",
+     "code": "aperta",
+     "type": "open",
+     "lines": 8,
+     "minutes": 10,
+     "prompt": "Scegli il turno più difficile della tua partita. Che cosa hai deciso? Che cosa è successo dopo, e perché?",
+     "help": "Scrivi l'anno, gli ordini che hai dato e che cosa è cambiato dopo (cibo, consenso, tensione, fronte). Spiega il perché con le tue parole."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Chi ha pagato la guerra?",
+   "minutes": 18,
+   "intro": "Al fronte combattono i soldati. Ma chi altro è coinvolto?",
+   "items": [
+    {
+     "id": "T2.1",
+     "code": "FO-SMISTA",
+     "type": "sort",
+     "prompt": "Per ogni ordine del gioco, scegli il gruppo che deve cambiare vita per primo.",
+     "groups": [
+      {
+       "id": "families",
+       "text": "Famiglie"
+      },
+      {
+       "id": "workers",
+       "text": "Operai e fabbriche"
+      },
+      {
+       "id": "school",
+       "text": "Studenti e feriti"
+      },
+      {
+       "id": "peasants",
+       "text": "Famiglie contadine"
+      },
+      {
+       "id": "citizens",
+       "text": "Cittadini che prestano denaro"
+      }
+     ],
+     "cards": [
+      {
+       "id": "ration",
+       "text": "Razionamento del cibo",
+       "group": "families"
+      },
+      {
+       "id": "production",
+       "text": "Priorità alla produzione",
+       "group": "workers"
+      },
+      {
+       "id": "hospital",
+       "text": "La scuola diventa ospedale",
+       "group": "school"
+      },
+      {
+       "id": "mobilize",
+       "text": "Mobilitazione estesa",
+       "group": "peasants"
+      },
+      {
+       "id": "loan",
+       "text": "Prestito di guerra",
+       "group": "citizens"
+      }
+     ],
+     "fb1": "Per ogni ordine chiediti: chi deve cambiare le sue abitudini?",
+     "fb2": "La mobilitazione porta al fronte soprattutto uomini delle campagne.",
+     "why": "Ogni ordine del gioco tocca un gruppo diverso: la guerra arriva in tutte le case."
+    },
+    {
+     "id": "T2.2",
+     "code": "FO-PREVEDI",
+     "type": "p-predict",
+     "prompt": "Torniamo al primo turno del 1916 della tua partita. Tu hai scelto: {chosen}. Se invece avessi scelto «{alternative}», che cosa sarebbe successo al cibo alla fine del turno?",
+     "options": [
+      {
+       "id": "down",
+       "text": "Ci sarebbe stato meno cibo"
+      },
+      {
+       "id": "same",
+       "text": "Il cibo sarebbe rimasto uguale"
+      },
+      {
+       "id": "up",
+       "text": "Ci sarebbe stato più cibo"
+      }
+     ],
+     "fb1": "Pensa a dove lavorano le persone con quell'ordine.",
+     "fb2": "Guarda quanti lavoratori restano nei campi nella simulazione.",
+     "why": "Il gioco ha simulato davvero le due scelte: guarda i numeri qui sotto."
+    },
+    {
+     "id": "T2.3",
+     "code": "FO-PERCHE",
+     "type": "choice",
+     "prompt": "Perché il cibo cambia, anche se l'ordine riguarda le fabbriche?",
+     "options": [
+      {
+       "id": "a",
+       "text": "I lavoratori spostati nelle fabbriche mancano nei campi"
+      },
+      {
+       "id": "b",
+       "text": "Le fabbriche comprano il cibo destinato alle famiglie"
+      },
+      {
+       "id": "c",
+       "text": "I soldati al fronte mangiano il cibo dei magazzini"
+      }
+     ],
+     "answer": "a",
+     "fb1": "Da dove arrivano i lavoratori delle fabbriche?",
+     "fb2": "Le persone sono sempre le stesse: se vanno in un posto, mancano in un altro.",
+     "why": "Le persone che lavorano sono poche e sempre le stesse: più operai vuol dire meno contadini, e meno raccolto."
+    },
+    {
+     "id": "T2.4",
+     "code": "PR-TESSERE",
+     "type": "chain",
+     "prompt": "Costruisci la catena: tocca le tessere in ordine, dalla causa alla conseguenza finale. Due tessere non servono.",
+     "tiles": [
+      {
+       "id": "front",
+       "text": "Più uomini al fronte"
+      },
+      {
+       "id": "fields",
+       "text": "Meno lavoratori nei campi"
+      },
+      {
+       "id": "food",
+       "text": "Meno cibo"
+      },
+      {
+       "id": "prices",
+       "text": "Prezzi più alti"
+      },
+      {
+       "id": "tension",
+       "text": "Più tensione sociale"
+      },
+      {
+       "id": "harvest",
+       "text": "Raccolto più grande"
+      },
+      {
+       "id": "cheap",
+       "text": "Prezzi più bassi"
+      }
+     ],
+     "answer": [
+      "front",
+      "fields",
+      "food",
+      "prices",
+      "tension"
+     ],
+     "fb1": "Parti da chi lascia il lavoro per andare al fronte.",
+     "fb2": "Quando una cosa scarseggia, il suo prezzo sale o scende?",
+     "why": "Ogni anello causa il successivo: per questo la guerra al fronte cambia la vita di chi resta a casa."
+    },
+    {
+     "id": "R2",
+     "code": "aperta",
+     "type": "open",
+     "lines": 8,
+     "minutes": 10,
+     "prompt": "Scegli un gruppo: contadini, operaie e operai, famiglie oppure studenti. Come è cambiata la sua vita nella tua partita, anche se non era al fronte?",
+     "help": "Usa almeno un esempio preciso della tua partita: un anno, un ordine, un imprevisto."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Dare un nome a quello che hai visto",
+   "minutes": 15,
+   "intro": "Hai visto molti cambiamenti. Hanno qualcosa in comune?",
+   "items": [
+    {
+     "id": "T3.1",
+     "code": "FO-SCOPRI",
+     "type": "choice",
+     "prompt": "Tre situazioni della tua partita: la scuola diventa un ospedale; le donne vengono assunte nelle fabbriche; il cibo è distribuito con il razionamento. Quale regola le spiega tutte e tre?",
+     "options": [
+      {
+       "id": "a",
+       "text": "La guerra coinvolge tutta la società, non solo l'esercito"
+      },
+      {
+       "id": "b",
+       "text": "La guerra si combatte con più soldati e con armi più grandi"
+      },
+      {
+       "id": "c",
+       "text": "La guerra riguarda soprattutto chi abita vicino al fronte"
+      }
+     ],
+     "answer": "a",
+     "fb1": "In quale delle tre situazioni c'è un soldato?",
+     "fb2": "Scuola, fabbrica e cibo: dove si trovano, al fronte o a casa?",
+     "why": "In nessuna delle tre situazioni c'è un soldato: la guerra cambia scuola, lavoro e cibo di chi resta a casa."
+    },
+    {
+     "id": "T3.2",
+     "code": "FO-SMISTA",
+     "type": "sort",
+     "prompt": "Gli storici chiamano «guerra totale» una guerra che coinvolge tutta la società. Per ogni situazione scegli: è guerra totale oppure no?",
+     "groups": [
+      {
+       "id": "yes",
+       "text": "Guerra totale"
+      },
+      {
+       "id": "no",
+       "text": "Non è guerra totale"
+      }
+     ],
+     "cards": [
+      {
+       "id": "state",
+       "text": "Lo Stato decide che cosa producono le fabbriche",
+       "group": "yes"
+      },
+      {
+       "id": "food",
+       "text": "Il cibo è razionato per tutti",
+       "group": "yes"
+      },
+      {
+       "id": "press",
+       "text": "I giornali devono tenere alto il morale",
+       "group": "yes"
+      },
+      {
+       "id": "king",
+       "text": "Un piccolo esercito pagato dal re combatte lontano e nei villaggi la vita continua uguale",
+       "group": "no"
+      },
+      {
+       "id": "workers",
+       "text": "Gli operai non possono lasciare la fabbrica perché serve alla guerra",
+       "group": "yes"
+      },
+      {
+       "id": "border",
+       "text": "I soldati combattono al confine, ma fabbriche, scuole e mercati restano come prima",
+       "group": "no"
+      }
+     ],
+     "fb1": "Chiediti: chi vive lontano dal fronte deve cambiare vita?",
+     "fb2": "Se la vita di chi resta a casa non cambia, non è guerra totale.",
+     "why": "C'è guerra totale quando lo Stato organizza lavoro, cibo e informazione di tutti per la guerra."
+    },
+    {
+     "id": "T3.3",
+     "code": "FO-ERRORE",
+     "type": "error",
+     "prompt": "In questa frase c'è un errore. Tocca la parte sbagliata, poi scegli la correzione.",
+     "segments": [
+      {
+       "id": "s1",
+       "text": "Nella guerra totale"
+      },
+      {
+       "id": "s2",
+       "text": "solo i soldati"
+      },
+      {
+       "id": "s3",
+       "text": "sono coinvolti:"
+      },
+      {
+       "id": "s4",
+       "text": "lo Stato organizza lavoro, cibo e informazione per vincere."
+      }
+     ],
+     "wrong": "s2",
+     "options": [
+      {
+       "id": "a",
+       "text": "anche i civili"
+      },
+      {
+       "id": "b",
+       "text": "solo i generali"
+      },
+      {
+       "id": "c",
+       "text": "solo i governi"
+      }
+     ],
+     "answer": "a",
+     "fb1": "La seconda parte della frase dice chi viene organizzato.",
+     "fb2": "Lavoro e cibo riguardano solo i soldati?",
+     "why": "Se lo Stato organizza lavoro, cibo e informazione, sono coinvolti anche i civili."
+    },
+    {
+     "id": "R3",
+     "code": "aperta",
+     "type": "open",
+     "lines": 8,
+     "minutes": 10,
+     "prompt": "Con parole tue: che cos'è una guerra totale? Usa almeno due esempi della tua partita.",
+     "help": "Prima la spiegazione, poi due esempi: per ogni esempio scrivi chi era coinvolto e come."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Gioco o storia?",
+   "minutes": 20,
+   "intro": "Il gioco è inventato: il paese non esiste e i numeri sono una simulazione. Ma quello che hai visto è successo davvero? Leggi tre documenti sull'Italia del 1915-1918.",
+   "items": [
+    {
+     "id": "T4.0",
+     "code": "IN-FONTE",
+     "type": "documents",
+     "documents": [
+      "D1",
+      "D2",
+      "D3"
+     ]
+    },
+    {
+     "id": "T4.1",
+     "code": "CO-VFN",
+     "type": "choice",
+     "document": "D1",
+     "prompt": "Documento 1. «Nelle fabbriche ausiliarie gli operai potevano cambiare lavoro quando volevano.»",
+     "options": [
+      {
+       "id": "v",
+       "text": "Vero"
+      },
+      {
+       "id": "f",
+       "text": "Falso"
+      },
+      {
+       "id": "n",
+       "text": "Il testo non lo dice"
+      }
+     ],
+     "answer": "f",
+     "fixedOrder": true,
+     "fb1": "Rileggi che cosa possono e non possono fare gli operai.",
+     "fb2": "Il testo dice: «Non possono lasciare il posto di lavoro».",
+     "why": "Erano sottoposti alla disciplina militare: non potevano lasciare il posto di lavoro."
+    },
+    {
+     "id": "T4.2",
+     "code": "CO-VFN",
+     "type": "choice",
+     "document": "D2",
+     "prompt": "Documento 2. «Durante la guerra le donne lavoravano anche negli ospedali.»",
+     "options": [
+      {
+       "id": "v",
+       "text": "Vero"
+      },
+      {
+       "id": "f",
+       "text": "Falso"
+      },
+      {
+       "id": "n",
+       "text": "Il testo non lo dice"
+      }
+     ],
+     "answer": "n",
+     "fixedOrder": true,
+     "fb1": "Cerca nel testo la parola «ospedale».",
+     "fb2": "Il testo parla di campi, tram, posta e fabbriche. E degli ospedali?",
+     "why": "Il documento 2 non parla di ospedali: forse è vero, ma questo testo non lo dice. Una fonte dice solo quello che c'è scritto."
+    },
+    {
+     "id": "T4.3",
+     "code": "CO-VFN",
+     "type": "choice",
+     "document": "D3",
+     "prompt": "Documento 3. «Per pagare la guerra lo Stato chiedeva denaro anche ai cittadini.»",
+     "options": [
+      {
+       "id": "v",
+       "text": "Vero"
+      },
+      {
+       "id": "f",
+       "text": "Falso"
+      },
+      {
+       "id": "n",
+       "text": "Il testo non lo dice"
+      }
+     ],
+     "answer": "v",
+     "fixedOrder": true,
+     "fb1": "Rileggi l'inizio del documento 3.",
+     "fb2": "Che cosa sono i «prestiti nazionali»?",
+     "why": "Con i prestiti nazionali i cittadini prestavano denaro allo Stato per la guerra."
+    },
+    {
+     "id": "T4.4",
+     "code": "CO-TOCCA",
+     "type": "touch",
+     "document": "D1",
+     "prompt": "Documento 1. Tocca la frase che mostra che lo Stato decide che cosa si produce.",
+     "answer": 2,
+     "fb1": "Cerca una frase con «lo Stato».",
+     "fb2": "La frase parla di proiettili, armi, camion e divise.",
+     "why": "«Lo Stato controlla che cosa si produce»: non decide più solo il padrone della fabbrica."
+    },
+    {
+     "id": "T4.5",
+     "code": "CO-TOCCA",
+     "type": "touch",
+     "document": "D2",
+     "prompt": "Documento 2. Tocca la frase che mostra che il lavoro delle donne non era trattato come quello degli uomini.",
+     "answer": 7,
+     "fb1": "Cerca una frase che confronta donne e uomini.",
+     "fb2": "Pensa a quanto venivano pagate.",
+     "why": "Facevano gli stessi lavori, ma con paghe più basse."
+    },
+    {
+     "id": "T4.6",
+     "code": "CO-TOCCA",
+     "type": "touch",
+     "document": "D3",
+     "prompt": "Documento 3. Tocca la frase che spiega perché i prezzi salgono.",
+     "answer": 3,
+     "fb1": "Cerca la parola «prezzi».",
+     "fb2": "Che cosa fa lo Stato, oltre a chiedere prestiti?",
+     "why": "Più moneta in giro e meno merci: i prezzi salgono. È successo anche nel gioco con il debito."
+    },
+    {
+     "id": "T4.7",
+     "code": "FO-SMISTA",
+     "type": "sort",
+     "prompt": "Per ogni frase scegli: c'è solo nel gioco, solo nella storia documentata, oppure in tutti e due?",
+     "groups": [
+      {
+       "id": "game",
+       "text": "Solo nel gioco"
+      },
+      {
+       "id": "history",
+       "text": "Solo nella storia"
+      },
+      {
+       "id": "both",
+       "text": "In tutti e due"
+      }
+     ],
+     "cards": [
+      {
+       "id": "country",
+       "text": "Il paese non ha un nome vero",
+       "group": "game"
+      },
+      {
+       "id": "number",
+       "text": "Il consenso è un numero da 0 a 100",
+       "group": "game"
+      },
+      {
+       "id": "women",
+       "text": "Le donne lavorano nelle fabbriche",
+       "group": "both"
+      },
+      {
+       "id": "state",
+       "text": "Lo Stato dirige la produzione",
+       "group": "both"
+      },
+      {
+       "id": "cards",
+       "text": "Il cibo si compra con la tessera",
+       "group": "both"
+      },
+      {
+       "id": "discipline",
+       "text": "Gli operai sono sotto disciplina militare",
+       "group": "history"
+      }
+     ],
+     "fb1": "Per «storia» guarda i documenti; per «gioco» ripensa alla tua partita.",
+     "fb2": "Nel gioco gli operai potevano essere puniti come soldati?",
+     "why": "Il gioco semplifica: alcune cose sono inventate (i numeri, il paese), altre sono prese dalla storia, altre ancora mancano."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Usarlo da solo",
+   "minutes": 18,
+   "intro": "Ultima tappa: un caso nuovo, il dopoguerra in Italia. Prima prova a prevedere, poi leggi che cosa è successo davvero.",
+   "items": [
+    {
+     "id": "T5.1",
+     "code": "FO-PREVEDI",
+     "type": "choice",
+     "prompt": "Prima di leggere: la guerra è finita. Che cosa succede alle fabbriche quando lo Stato smette di comprare armi?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Devono cambiare produzione e molti perdono il lavoro"
+      },
+      {
+       "id": "b",
+       "text": "Continuano a produrre armi per i magazzini dello Stato"
+      },
+      {
+       "id": "c",
+       "text": "Assumono i soldati che tornano dal fronte"
+      }
+     ],
+     "answer": "a",
+     "fb1": "Chi comprava le armi durante la guerra?",
+     "fb2": "Se nessuno compra più quello che produci, che cosa devi fare?",
+     "why": "Senza gli ordini dello Stato la produzione va cambiata: nel frattempo il lavoro manca."
+    },
+    {
+     "id": "T5.0",
+     "code": "IN-FONTE",
+     "type": "documents",
+     "documents": [
+      "C1919"
+     ]
+    },
+    {
+     "id": "T5.2",
+     "code": "CO-SCEGLI",
+     "type": "choice",
+     "prompt": "Perché le tensioni continuano anche dopo la pace?",
+     "options": [
+      {
+       "id": "a",
+       "text": "Lavoro, prezzi e debiti creati dalla guerra restano anche dopo la pace"
+      },
+      {
+       "id": "b",
+       "text": "Dopo la pace lo Stato decide di razionare ancora di più il cibo"
+      },
+      {
+       "id": "c",
+       "text": "I soldati tornano e chiedono di ricominciare subito la guerra"
+      }
+     ],
+     "answer": "a",
+     "fb1": "Rileggi l'ultima frase del testo.",
+     "fb2": "Che cosa resta uguale dopo la fine della guerra?",
+     "why": "La pace ferma i combattimenti, non i problemi: disoccupazione, prezzi alti e debiti restano."
+    },
+    {
+     "id": "R4",
+     "code": "aperta",
+     "type": "open",
+     "lines": 10,
+     "minutes": 12,
+     "prompt": "Perché in una guerra totale anche chi non combatte è coinvolto? Usa un esempio della tua partita e uno dei documenti.",
+     "help": "Spiega il perché, poi i due esempi: uno del gioco (anno, ordine o imprevisto) e uno dei documenti (quale documento e che cosa dice)."
+    },
+    {
+     "id": "T5.3",
+     "code": "PR-MIO",
+     "type": "open",
+     "optional": true,
+     "lines": 4,
+     "prompt": "Facoltativa, non conta per il voto: che cosa ti ha sorpreso di più?"
+    },
+    {
+     "id": "T5.4",
+     "code": "sintesi",
+     "type": "synthesis"
+    }
+   ]
+  }
+ ],
+ "documents": {
+  "D1": {
+   "title": "Documento 1 — Fabbriche al servizio della guerra",
+   "sentences": [
+    "Giugno 1915. L'Italia è in guerra da un mese.",
+    "Il governo firma un decreto: le fabbriche utili alla guerra possono diventare «stabilimenti ausiliari».",
+    "In queste fabbriche lo Stato controlla che cosa si produce: proiettili, armi, camion, divise.",
+    "Gli operai che ci lavorano sono sottoposti alla disciplina militare.",
+    "Non possono lasciare il posto di lavoro e non possono scioperare.",
+    "Chi sbaglia può essere punito come un soldato.",
+    "Molti operai esperti non partono per il fronte, perché servono in fabbrica.",
+    "L'ufficio che dirige tutto questo si chiama «Mobilitazione industriale»."
+   ],
+   "source": "Testo adattato dal decreto n. 993 del 26 giugno 1915 (Gazzetta Ufficiale, 5 luglio 1915).",
+   "url": "https://www.gazzettaufficiale.it/eli/gu/1915/07/05/167/sg/pdf"
+  },
+  "D2": {
+   "title": "Documento 2 — Al posto degli uomini",
+   "sentences": [
+    "Gli uomini partono per il fronte.",
+    "Chi lavora al loro posto?",
+    "Nelle campagne le donne arano i campi, raccolgono il grano, curano gli animali.",
+    "In città guidano i tram e portano la posta.",
+    "Molte entrano nelle fabbriche di armi: riempiono proiettili e bombe.",
+    "È un lavoro faticoso e pericoloso.",
+    "Prima della guerra pochi pensavano che le donne potessero fare questi lavori.",
+    "Le paghe delle donne però restano più basse di quelle degli uomini.",
+    "Quando la guerra finisce, molte donne devono lasciare il posto agli uomini che tornano."
+   ],
+   "source": "Testo adattato da «Il lavoro femminile», Storia e memoria di Bologna.",
+   "url": "https://www.storiaememoriadibologna.it/sites/default/files/2024-01/Il%2520lavoro%2520femminile.pdf"
+  },
+  "D3": {
+   "title": "Documento 3 — Pagare e nutrire la guerra",
+   "sentences": [
+    "Per pagare armi e soldati lo Stato ha bisogno di moltissimo denaro.",
+    "Chiede soldi in prestito ai cittadini: sono i «prestiti nazionali».",
+    "I manifesti invitano tutti a fare «il proprio dovere».",
+    "Lo Stato stampa anche nuova moneta, e i prezzi salgono.",
+    "Il cibo diventa scarso.",
+    "Nel 1917 arriva il razionamento: ogni famiglia riceve una tessera annonaria con il nome del capofamiglia, quante persone vivono in casa, la loro età e il loro lavoro.",
+    "Con la tessera si può comprare solo una quantità fissa di pane, pasta e riso."
+   ],
+   "source": "Testo adattato da «Razionamento», Storia Tifernate, e da MuseoTorino.",
+   "url": "https://www.storiatifernate.it/wp-content/uploads/2023/01/01-d-razionamento.pdf"
+  },
+  "C1919": {
+   "title": "La pace difficile (1919-1920)",
+   "sentences": [
+    "Novembre 1918: la guerra finisce.",
+    "Milioni di soldati tornano a casa e cercano lavoro.",
+    "Lo Stato non compra più armi: molte fabbriche devono cambiare produzione e licenziano.",
+    "I prezzi restano alti e lo Stato ha grandi debiti.",
+    "Nel 1919 e nel 1920 ci sono molti scioperi.",
+    "Nelle campagne i contadini occupano le terre.",
+    "Nel settembre 1920 gli operai occupano le fabbriche del Nord.",
+    "Questi due anni si chiamano «Biennio rosso».",
+    "La pace è arrivata, ma i problemi creati dalla guerra no."
+   ],
+   "source": "Testo scritto per questo percorso su fatti documentati del dopoguerra italiano.",
+   "url": ""
+  }
+ },
+ "synthesis": {
+  "title": "Che cosa dicono gli storici",
+  "intro": "Uno storico inglese, Eric Hobsbawm, ha scritto che dal 1914 le guerre diventano «guerre di massa»:",
+  "points": [
+   "coinvolgono quasi tutta la popolazione, non solo l'esercito;",
+   "servono armi in quantità mai viste, quindi tutta l'economia deve cambiare: fabbriche, campi e trasporti lavorano per la guerra;",
+   "servono tutte le braccia: chi non combatte, e soprattutto le donne, fa lavori nuovi;",
+   "lo Stato dirige: decide che cosa produrre, chiede prestiti, raziona il cibo, cerca il consenso;",
+   "la guerra cambia la vita dei paesi anche dopo la pace."
+  ],
+  "outro": "È quello che hai visto nella tua partita. Per saperne di più: E. J. Hobsbawm, «Il secolo breve», capitolo I, «L'epoca della guerra totale»."
+ }
+}

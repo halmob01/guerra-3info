@@ -1,4 +1,5 @@
-import {request,rpc as call} from './classroom.js?v=rc13';
+import {request,rpc as call} from './classroom.js?v=rc14';
+import {percorsoPanel} from './teacher-percorso.js?v=p1';
 
 // Pannello docente: classi, studenti salvati nel database con QR personale, progressi.
 // Operazioni add-players ed extend: supabase/guerra-classroom-roster.sql. Ricomincia dello studente: supabase/guerra-classroom-restart.sql.
@@ -97,6 +98,18 @@ async function session(s,parent){
   btn('Chiudi classe',async()=>{if(confirm('Chiudere la classe? Gli studenti non potranno più entrare né salvare i progressi.')){await rpc('teacher','close',{id:s.id});await refresh();}},tools);
  }else btn('Elimina classe',async()=>{if(confirm('Eliminare la classe, gli studenti e i progressi registrati?')){await rpc('teacher','delete',{id:s.id});await refresh();}},tools);
  await roster(s,students);
+ // Percorso dopo la partita (supabase/guerra-percorso.sql): se la migrazione manca, il pannello lo dice all'apertura.
+ const percorsoLink=new URL('percorso.html?classe='+s.code,location.href).href;
+ await percorsoPanel(s,row,{api:percorsoApi,el,btn,say,link:percorsoLink});
+}
+async function percorsoApi(op,data){
+ const go=()=>request('/rest/v1/rpc/guerra_percorso_teacher',{p_op:op,p_data:data},token);
+ try{return await go();}
+ catch(err){
+  if(/JWT|expired|401/i.test(err.message)&&await renew())return go();
+  if(/guerra_percorso_teacher|PGRST202|Could not find/i.test(err.message))throw Error('Il database non ha ancora il percorso: va applicata la migrazione supabase/guerra-percorso.sql.');
+  throw err;
+ }
 }
 
 // Elenco studenti dal database: codice, avanzamento, scheda con QR personale, rimozione; stampa e CSV.
@@ -139,6 +152,7 @@ async function roster(s,box,rows){
    cards.hidden=false;document.body.classList.add('printing');box.closest('.session').classList.add('print-target');print();
   },tools);
  }
+ if(live&&withKey.length)btn('Copia i link del percorso',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p).replace(/\/\?/,'/percorso.html?')).join('\n'),withKey.length+' link del percorso copiati.'),tools);
  if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
  btn('Scarica CSV',()=>{
   const safe=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';

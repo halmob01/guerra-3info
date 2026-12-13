@@ -349,3 +349,8 @@ header nav{align-items:center}
 @media print{.no-print{display:none!important}}
 .event-tag{display:inline-block;font:600 .8rem var(--ui);text-transform:uppercase;letter-spacing:.04em;border:1px solid currentColor;border-radius:4px;padding:1px 6px;margin:0 0 6px}
 .order-repeated{display:block;font:600 .85rem var(--ui);margin-block-start:3px;font-style:italic}
+/* Area docenti: pannello del percorso dopo la partita */
+.percorso-table{border-collapse:collapse;inline-size:100%;margin-block:8px;font:.9rem var(--ui)}.percorso-table th,.percorso-table td{padding:4px 6px;border-block-end:1px solid #0002;text-align:start}
+.student-answers{margin-block:6px}.open-answer{padding:8px 0;border-block-end:1px solid #0002}.open-answer h4{margin:0 0 4px;font:600 .95rem var(--ui)}
+.answer-text{white-space:pre-wrap;background:#fffdf6;padding:8px;border-inline-start:3px solid var(--blue)}
+.grade-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.grade-form input{inline-size:6rem;min-height:40px}.grade-form textarea{flex:1 1 16rem}

@@ -1,6 +1,6 @@
 # Percorso dopo la partita — «Indagine sulla tua partita»
 
-Stato: **bozza da rivedere con il docente.** Nessuna parte è implementata. Progettata con le skill `progettazione-didattica` e
+Stato: **implementato, da provare in classe.** Pagina studente `games/guerra-totale/percorso.html`, contenuti `games/guerra-totale/percorso/it.json`, logica `percorso-core.js`, pannello docente `teacher-percorso.js`, backend `supabase/guerra-percorso.sql` (non applicato al database reale). Progettata con le skill `progettazione-didattica` e
 `verifiche-didattiche` (repo `halmob01/corso-arabofoni`, commit 88a9b02). Non è stata provata con studenti.
 
 ## Scopo e contesto
@@ -43,7 +43,7 @@ studente, corretta dal motore; si usa l'ultima partita finita, altrimenti quella
 | ID | Codice | Che cosa chiede | Risposta | FB-1 |
 |---|---|---|---|---|
 | T1.0 | `IN-EPISODIO` | Il riepilogo della propria partita: andamento anno per anno di consenso, tensione, cibo; ordini più usati; dilemmi e imprevisti; finale | — | — |
-| T1.1 | `CO-SCEGLI` personale | «In quale anno la tensione è stata più alta nella tua partita?» (tre anni) | l'anno del massimo; a parità vale il primo | «Guarda la linea della tensione nel grafico.» |
+| T1.1 | `CO-SCEGLI` personale | «In quale anno la tensione è stata più alta nella tua partita?» (tre anni) | l'anno del massimo; a parità vale il primo | «Guarda la colonna della tensione nel diario.» |
 | T1.2 | `CO-ORDINE` personale | Rimetti in ordine tre scelte che hai fatto (dilemmi o imprevisti della partita) | ordine dei turni | «Il diario è in ordine di anno: cerca l'anno di ogni scelta.» |
 | T1.3 | `CO-VFN` personale | «Nella tua partita il fronte è rimasto almeno una volta senza tutti i rifornimenti» V/F | dai dati | «Cerca i turni con la richiesta del fronte non coperta.» |
 | **R1** | aperta, **valutata** | «Scegli il turno più difficile della tua partita. Che cosa hai deciso? Che cosa è successo dopo, e perché?» (5–8 righe, 8–10 min) | griglia | — |
@@ -175,5 +175,17 @@ commento che lo studente vede.
 - Bloccanti: nessuno. Testi D1–D3 e caso 1919 scritti; da rileggere dal docente prima dell'uso; licenza del manifesto da controllare.
 - Da migliorare: le domande personali vanno provate
   su partite molto diverse (crollo al turno 8, partita senza dilemmi difficili).
-- Verificati: audit automatico (`audit_questions.py`) delle 5 domande a scelta fisse in `docs/percorso-audit.json`: 0 errori, 0 avvisi dopo due correzioni di lunghezza (T3.3, T5.2). Nel file la corretta è sempre la prima: le opzioni vanno mescolate a schermo con seme stabile e la distribuzione va controllata nell'interfaccia, non nel JSON. T3.2 ha ora quattro «sì» e due «no».
-- Limiti: nessuna prova con studenti; traduzione araba non scritta; durata stimata, non misurata.
+- Verificati (13 dicembre 2026, dopo l'implementazione):
+  - audit automatico: `node scripts/audit-percorso.mjs > docs/percorso-audit.json` e `audit_questions.py`: 5 domande a scelta, 0 errori,
+    0 avvisi; la corretta è l'unica più lunga in 2 casi su 5 (T2.3 e T5.2, rapporti dentro 0,85–1,15): da rivedere, non sistematico;
+  - posizioni a schermo: le opzioni sono mescolate con seme stabile per studente; su 90 studenti simulati la corretta cade in ognuna
+    delle tre posizioni almeno 15 volte (`tests/guerra-percorso.test.js`); le tre domande vero/falso/non lo dice hanno ordine fisso e
+    risposte V, F, N una per tipo;
+  - revisione semantica: T5.1 risultava già scritta nel testo del caso 1919 (etichettata «prevedi» ma risolvibile rileggendo):
+    corretta spostandola **prima** del testo; nessuna altra risposta compare parola per parola prima della domanda; ogni concetto
+    chiesto è mostrato prima (la parola «guerra totale» compare la prima volta nella consegna di T3.2, dopo T3.1);
+  - domande personali costruite e corrette su 5 partite registrate e sulla partita di esempio; salvataggio non rigiocabile scartato.
+- Limiti: nessuna prova con studenti né con l'allievo finto della skill (il test browser risponde a caso e usa «Mostra la
+  soluzione»: verifica il funzionamento, non la comprensione); distrattori ricavati dalle idee sbagliate attese (guerra «più grande»,
+  guerra «solo vicino al fronte»), non da un catalogo di errori osservati; percorso solo in italiano; durata stimata, non misurata
+  (la misura il pannello docente).

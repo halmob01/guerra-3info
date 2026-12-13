@@ -1,0 +1,30 @@
+/* Percorso dopo la partita: stessa carta e inchiostro del gioco, una colonna, mobile-first. */
+.brand-title{font:600 1.2rem var(--ui);letter-spacing:.03em;min-height:44px;display:flex;align-items:center}
+.percorso{max-inline-size:46rem;margin-inline:auto;padding:16px max(16px,env(safe-area-inset-left)) 80px}
+.percorso h2{font:700 1.6rem/1.15 var(--display);margin:12px 0 6px}.percorso h3{font:700 1.25rem var(--display);margin:0 0 8px}
+.percorso button{min-height:44px;font:600 1rem var(--ui);border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:6px;padding:6px 14px;cursor:pointer}
+.percorso button.primary{background:var(--ink);color:var(--paper)}.percorso button.quiet{border-color:transparent;text-decoration:underline;padding-inline:0}
+.percorso button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.percorso button:disabled{opacity:.45;cursor:default}
+.lead{font-size:1.05rem}.note{font:400 .95rem/1.4 var(--reading);color:#4a4a44}
+.card,.item{background:var(--paper-2);border-inline-start:4px solid var(--red);padding:14px;margin-block:14px;border-radius:4px}
+.join{display:flex;flex-wrap:wrap;gap:8px}.join input{min-height:44px;font:1rem var(--reading);padding:6px 10px;flex:1 1 12rem}
+.stages{list-style:none;padding:0}.stage-row{display:grid;gap:4px;padding:12px;margin-block:8px;background:var(--paper-2);border-radius:4px}
+.stage-row.done{border-inline-start:4px solid var(--good)}.stage-state{font:600 .9rem var(--ui)}.stage-row button{justify-self:start}
+.prompt{font:600 1.1rem/1.35 var(--reading);margin-block:0 10px}
+.answer-area{display:grid;gap:8px}.answer-area .choice{text-align:start}
+.sort-row{display:grid;gap:6px;padding-block:6px;border-block-end:1px solid #0002}.groups{display:flex;flex-wrap:wrap;gap:6px}.card-text{font-weight:600}
+.sequence{min-block-size:3rem;padding-inline-start:1.4rem;display:grid;gap:6px;margin:0}.sequence .placeholder{list-style:none;color:#555;font-style:italic;margin-inline-start:-1.4rem}
+.pool{display:flex;flex-wrap:wrap;gap:6px}.tile{text-align:start}
+.segments{display:flex;flex-wrap:wrap;gap:6px}
+.document{background:var(--paper);padding:10px 12px;border:1px solid #0003;border-radius:4px;margin-block:8px}
+.document h4{margin:0 0 6px;font:700 1.05rem var(--display)}.document .sentence{display:inline;border:0;border-block-end:2px dotted var(--blue);background:none;padding:0 2px;font:400 1rem/1.7 var(--reading);min-height:0;text-align:start;margin:0 2px 0 0}
+.source{font-size:.85rem;color:#555}
+.feedback .good{color:var(--good);font-weight:700}.feedback .shown{color:var(--red);font-weight:700}.feedback .hint{font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-block-start:10px}
+textarea{inline-size:100%;font:1rem/1.5 var(--reading);padding:8px;border:2px solid var(--ink);border-radius:4px;background:#fffdf6}
+.diary{border-collapse:collapse;inline-size:100%}.diary th,.diary td{padding:4px 6px;text-align:start;border-block-end:1px solid #0002;font-size:.95rem}
+.diary td{position:relative}.diary .bar{display:block;block-size:5px;background:var(--blue);margin-block-start:2px}.diary .bar.tension{background:var(--red)}.diary .bar.food{background:var(--ochre)}
+.sim{border-collapse:collapse;margin-block:8px}.sim th,.sim td{padding:4px 8px;border:1px solid #0003;font-size:.9rem;text-align:start}
+.comment{background:#fff8e0;border-inline-start:4px solid var(--ochre);padding:8px;margin-block-start:10px}
+.save-status{color:var(--bad);font-weight:600}
