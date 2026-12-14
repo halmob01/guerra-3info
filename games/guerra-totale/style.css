@@ -354,3 +354,4 @@ header nav{align-items:center}
 .student-answers{margin-block:6px}.open-answer{padding:8px 0;border-block-end:1px solid #0002}.open-answer h4{margin:0 0 4px;font:600 .95rem var(--ui)}
 .answer-text{white-space:pre-wrap;background:#fffdf6;padding:8px;border-inline-start:3px solid var(--blue)}
 .grade-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.grade-form input{inline-size:6rem;min-height:40px}.grade-form textarea{flex:1 1 16rem}
+.boot-error{max-width:40rem;margin:2rem auto;padding:1rem 1.25rem;border:2px solid #b3261e;background:#fff}.boot-error pre{white-space:pre-wrap;font-size:.8rem}
