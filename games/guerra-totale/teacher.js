@@ -39,6 +39,8 @@ function qr(link,label,parent,cell=4){
  return box;
 }
 const fields=s=>({closed:s.closed??s.closed_at??null,expires:s.expires??s.expires_at,open:s.enrollmentOpen??s.enrollment_open??true});
+// Classi senza scadenza (supabase/guerra-no-expiry.sql): la data è il 2100.
+const endless=s=>new Date(fields(s).expires).getUTCFullYear()>=2100;
 const isLive=s=>{const f=fields(s);return !f.closed&&Date.parse(f.expires)>Date.now();};
 // Link della classe; per uno studente creato dal docente aggiunge codice e chiave personale (entra senza digitare nulla).
 const classLink=(code,p)=>{const u=new URL('./',location.href);u.searchParams.set('classe',code);if(p){u.searchParams.set('codice',p.alias);if(p.ticket)u.searchParams.set('chiave',p.ticket);}return u.href;};
@@ -64,7 +66,7 @@ async function refresh(){
 async function session(s,parent){
  const f=fields(s),live=isLive(s),row=el('section',null,parent);row.className='session'+(live?'':' is-closed');row.dataset.id=s.id;row.dataset.code=s.code;
  el('h3',s.label,row);
- el('p',live?(f.open?'Attiva':'Attiva, nuove iscrizioni libere sospese')+' · fino al '+date(f.expires):f.closed?'Chiusa':'Scaduta il '+date(f.expires),row).className='session-state';
+ el('p',live?(f.open?'Attiva':'Attiva, nuove iscrizioni libere sospese')+(endless(s)?' · senza scadenza':' · fino al '+date(f.expires)):f.closed?'Chiusa':'Scaduta il '+date(f.expires),row).className='session-state';
  const students=el('div',null,row);students.className='students';
  if(live){
   const add=el('details',null,row);add.className='roster';add.open=s.code===openAdd;
@@ -94,7 +96,7 @@ async function session(s,parent){
  }
  const tools=el('div',null,row);tools.className='actions';
  if(live){
-  btn('Proroga di 30 giorni',async()=>{await rpc('teacher','extend',{id:s.id});await refresh();say('Classe prorogata.');},tools);
+  if(!endless(s))btn('Proroga di 30 giorni',async()=>{await rpc('teacher','extend',{id:s.id});await refresh();say('Classe prorogata.');},tools);
   btn('Chiudi classe',async()=>{if(confirm('Chiudere la classe? Gli studenti non potranno più entrare né salvare i progressi.')){await rpc('teacher','close',{id:s.id});await refresh();}},tools);
  }else btn('Elimina classe',async()=>{if(confirm('Eliminare la classe, gli studenti e i progressi registrati?')){await rpc('teacher','delete',{id:s.id});await refresh();}},tools);
  await roster(s,students);
