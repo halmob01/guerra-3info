@@ -4,7 +4,7 @@ import {board,plate,sceneState} from './board.js?v=rc12';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook,repeated,rulesOf} from './campaign.js?v=rc7';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc15')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc17')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
@@ -15,7 +15,7 @@ const primary={'farm-first':'farm',imports:'farm',ration:'farm','industry-first'
 const groupOrder=['farm','industry','transport','school','state'];
 
 // base: revisione del server all'inizio della partita in corso (cresce a ogni Ricomincia in classe).
-let base=0,identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null,nextScreen='game';
+let base=0,owner=null,identity=null,lang='it',s=start(),selected=[],decision=null,last=null,warning=false,t,sector='all',screen='home',prologue=0,skipTutorial=false,editOrders=false,activeStep=null,nextScreen='game';
 try{
  lang=localStorage.getItem(key+':lang')==='ar'?'ar':'it';
  skipTutorial=localStorage.getItem(key+':tutorial')==='skip';
@@ -25,6 +25,7 @@ try{
   if(data.version!==3||!Array.isArray(data.commands)||data.commands.length>20)throw Error('save');
   s=replay(data.seed,data.rules??1,data.commands); // salvataggi senza regole: partite iniziate con le regole 1
   base=Number.isSafeInteger(data.base)&&data.base>=0?data.base:0;
+  owner=typeof data.owner==='string'?data.owner:null;
  }
 }catch{warning=true;}
 
@@ -36,7 +37,10 @@ function el(tag,txt,parent=root){const e=document.createElement(tag);if(txt!==nu
 function button(txt,fn,parent=root,disabled=false){const b=el('button',txt,parent);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
 function save(){
  if(identity&&s.index>0)sync(identity,s.index,!current(s),base+s.index,{rules:rulesOf(s),commands:commandsOf(s)}).catch(()=>{warning=true;render();});
- try{localStorage.setItem(key,JSON.stringify({version:3,rules:rulesOf(s),seed:s.seed,base,commands:commandsOf(s)}));warning=false;}catch{warning=true;}
+ storeLocal();
+}
+function storeLocal(){
+ try{localStorage.setItem(key,JSON.stringify({version:3,rules:rulesOf(s),seed:s.seed,base,commands:commandsOf(s),...(identity?{owner:identity.player}:{})}));warning=false;}catch{warning=true;}
 }
 const number=n=>new Intl.NumberFormat(lang).format(n);
 const yearText=y=>String(y); // gli anni non hanno separatore delle migliaia
@@ -261,6 +265,7 @@ function render(){
  document.querySelector('#brand').textContent=t('title');document.title=t('title');
  for(const l of ['it','ar'])document.querySelector('#'+l).setAttribute('aria-pressed',String(lang===l));
  const teacher=document.querySelector('#teacher');teacher.textContent=t('teacher.link');teacher.hidden=Boolean(classCode);
+ const login=document.querySelector('#login');login.textContent=t('login.link');login.hidden=Boolean(classCode&&identity);
  root.replaceChildren();
  if(classCode&&!identity){
   const p=el('section',null);p.className='join-page';
@@ -273,9 +278,10 @@ function render(){
   if(ticket&&field.value){field.readOnly=true;el('p',t('join.ticket'),p).className='hint';p.append(form);}
   const status=el('p','',p);status.setAttribute('role','status');
   const go=el('button',t('join.go'),form);go.className='primary';
+  if(!ticket){const a=el('a',t('join.login'),p);a.className='login-hint';a.href='accedi.html?dopo=gioco';}
   form.onsubmit=async e=>{
    e.preventDefault();go.disabled=true;status.textContent=t('join.wait');
-   try{identity=await join(field.value.trim());if(!s.index)s=start(identity.seed);restoreFromServer();if(base+s.index<identity.revision){base=identity.revision;save();}else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;});screen='home';render();}
+   try{identity=await join(field.value.trim());claimLocal();if(!s.index)s=start(identity.seed);restoreFromServer();if(base+s.index<identity.revision){base=identity.revision;save();}else if(s.index&&base+s.index>identity.revision)await sync(identity,s.index,!current(s),base+s.index).catch(()=>{warning=true;});screen='home';render();}
    catch(err){const k='join.error.'+err.message;status.textContent=dictionaries[lang][k]?t(k):t('join.error.generic');go.disabled=false;}
   };
   return;
@@ -427,6 +433,13 @@ function columns(){
 }
 
 // Il server ha una partita più avanti di questo dispositivo (giocata altrove): si riprende da lì.
+// Computer condiviso: la partita sul dispositivo vale solo se è di questo studente. Un salvataggio senza proprietario
+// (versioni precedenti) si tiene solo se coincide con i progressi registrati sul server; altrimenti si riparte dal server.
+function claimLocal(){
+ const mine=owner?owner===identity.player:base+s.index===identity.revision;
+ if(!mine){s=start(identity.seed);base=0;selected=[];decision=null;last=null;}
+ owner=identity.player;storeLocal();
+}
 function restoreFromServer(){
  const saved=identity?.save;
  if(!saved||!Array.isArray(saved.commands)||identity.revision<=base+s.index)return;

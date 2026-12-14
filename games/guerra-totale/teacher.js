@@ -122,10 +122,10 @@ async function roster(s,box,rows){
  const ended=rows.filter(p=>p.status==='ended'||p.finished>0).length;
  el('p',rows.length+' studenti · '+ended+' hanno finito la partita',box).className='session-state';
  const table=el('table',null,box);const head=el('tr',null,el('thead',null,table));
- for(const h of ['Codice','Turno','Stato',''])el('th',h,head);
+ for(const h of ['Codice','PIN','Turno','Stato',''])el('th',h,head);
  const body=el('tbody',null,table);
  for(const p of rows){
-  const tr=el('tr',null,body);el('td',p.alias,tr);
+  const tr=el('tr',null,body);el('td',p.alias,tr);el('td',pinText(p),tr).className='pin';
   const turn=el('td',null,tr);el('span',p.cycle+'/20',turn);const bar=el('progress',null,turn);bar.max=20;bar.value=p.cycle;
   const state=el('td',STATUS[p.status]??p.status,tr);
   // Partite precedenti (dopo Ricomincia): restano visibili, il turno attuale riparte da 0.
@@ -153,17 +153,20 @@ async function roster(s,box,rows){
   },tools);
  }
  if(live&&withKey.length)btn('Copia i link del percorso',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p).replace(/\/\?/,'/percorso.html?')).join('\n'),withKey.length+' link del percorso copiati.'),tools);
- if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
+ if(live&&withKey.length)btn('Copia tutti i link',()=>copy(withKey.map(p=>p.alias+(p.pin?' (PIN '+pinText(p)+')':'')+': '+classLink(s.code,p)).join('\n'),withKey.length+' link copiati: incollali nel registro o in un messaggio.'),tools);
  btn('Scarica CSV',()=>{
   const safe=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
-  const csv=['codice,turno,stato,ripartenze,turno massimo,partite finite,link',...rows.map(p=>[safe(p.alias),p.cycle,p.status,p.restarts??0,p.bestCycle??p.cycle,p.finished??(p.status==='ended'?1:0),p.ticket&&live?safe(classLink(s.code,p)):''].join(','))].join('\n');
+  const csv=['codice,pin,turno,stato,ripartenze,turno massimo,partite finite,link',...rows.map(p=>[safe(p.alias),safe(pinText(p)),p.cycle,p.status,p.restarts??0,p.bestCycle??p.cycle,p.finished??(p.status==='ended'?1:0),p.ticket&&live?safe(classLink(s.code,p)):''].join(','))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='progressi-'+s.label.replace(/\W+/g,'-')+'.csv';a.click();URL.revokeObjectURL(a.href);
  },tools);
 }
+// PIN mostrato in due gruppi di quattro, più facile da copiare (il server ignora il trattino).
+const pinText=p=>p.pin?p.pin.slice(0,4)+'-'+p.pin.slice(4):'';
 // Scheda studente: QR, nome, classe e link scritto (se la fotocamera non legge il QR).
 function card(s,p,parent){
  const link=classLink(s.code,p),c=el('figure',null,parent);c.className='card';
  qr(link,'QR di '+p.alias,c,3);el('figcaption',p.alias,c);el('small',s.label,c);
+ if(p.pin){const k=el('p',null,c);k.className='card-pin';k.append('Accedi: '+new URL('accedi.html',location.href).href.replace(/^https?:\/\//,''));el('br',null,k);k.append('Codice ');el('b',p.alias,k);k.append(' · PIN ');el('b',pinText(p),k);}
  const a=el('a',link,c);a.href=link;a.className='card-link';
  btn('Copia link',()=>copy(link,'Link di '+p.alias+' copiato.'),c,'small no-print');
 }

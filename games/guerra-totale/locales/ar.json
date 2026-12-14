@@ -472,5 +472,19 @@
   "dilemma.donations.soldiers": "للجنود",
   "dilemma.donations.families": "للعائلات",
   "dilemma.desc.donations.soldiers": "طرود للجبهة.",
-  "dilemma.desc.donations.families": "مساعدة لمن بقي في البيت."
+  "dilemma.desc.donations.families": "مساعدة لمن بقي في البيت.",
+  "login.link": "الدخول",
+  "login.title": "الدخول",
+  "login.body": "اكتب رمزك والرقم السري (PIN) الذي أعطاك إياه المعلّم. ستجد لعبتك ومسارك، حتى من حاسوب آخر.",
+  "login.alias": "رمزك",
+  "login.pin": "الرقم السري PIN (8 رموز)",
+  "login.go": "ادخل",
+  "login.wait": "جارٍ التحقق…",
+  "login.error.login-failed": "الرمز أو الرقم السري غير صحيح، أو أن الصف مغلق. تحقّق وحاول مرة أخرى.",
+  "login.error.generic": "تعذّر الاتصال. تحقّق من الشبكة وحاول مرة أخرى.",
+  "login.hello": "مرحبًا {alias}. إلى أين تريد أن تذهب؟",
+  "login.play": "العب المحاكاة",
+  "login.percorso": "المسار بعد اللعبة",
+  "login.other": "لست أنت؟ ادخل برمز آخر",
+  "join.login": "هل لديك رقم سري PIN؟ ادخل بالرمز والرقم السري"
 }

@@ -11,3 +11,5 @@ jobs:
       - run: npm install --ignore-scripts
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/guerra-browser.mjs
+      - run: node tests/guerra-percorso-browser.mjs
+      - run: node tests/guerra-login-browser.mjs

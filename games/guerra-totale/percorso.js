@@ -41,7 +41,7 @@ const actionText=id=>L['action.'+id]??id;
 
 function render(){
  root.textContent='';document.querySelector('#title').textContent=C.title;
- if(!code){el('p','Apri il percorso dal link o dal QR che ti ha dato il docente.',root,'note');return;}
+ if(!code){el('p','Apri il percorso dal link o dal QR che ti ha dato il docente, oppure accedi con codice e PIN.',root,'note');const a=el('a','Accedi con codice e PIN',root,'login-hint');a.href='accedi.html?dopo=percorso';return;}
  if(!identity)return joinForm();
  if(stageId===null)return home();
  stagePage(stageOf(stageId));
@@ -53,6 +53,7 @@ function joinForm(){
  const f=el('form',null,p,'join');const field=el('input',null,f);field.maxLength=24;field.required=true;field.autocomplete='off';field.setAttribute('aria-label','Il tuo codice');
  field.value=new URLSearchParams(location.search).get('codice')??'';if(ticket&&field.value)field.readOnly=true;
  const go=el('button','Entra',f,'primary');go.type='submit';const msg=el('p','',p,'note');msg.setAttribute('role','status');
+ if(!ticket){const a=el('a','Hai un PIN? Accedi con codice e PIN',p,'login-hint');a.href='accedi.html?dopo=percorso';}
  f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.textContent='Un momento…';
   try{identity=await join(field.value.trim());await load();render();}
   catch(err){go.disabled=false;msg.textContent=err.message==='session-unavailable'?'La classe è chiusa o scaduta.':err.message==='enrollment-paused'?'Ingresso sospeso dal docente.':'Non riesco a entrare: controlla il codice e la rete.';}};
@@ -73,7 +74,7 @@ function home(){
   const li=el('li',null,list,'stage-row'+(isDone(s.id)?' done':''));
   const done=s.items.filter(itemDone).length;
   el('strong','Tappa '+s.id+' · '+s.title,li);
-  el('span',isDone(s.id)?'Completata':done?'In corso: '+done+' di '+s.items.length:'Circa '+s.minutes+' minuti',li,'stage-state');
+  el('span',isDone(s.id)?'Completata':s.items.some(i=>answers[i.id])?'In corso: '+done+' di '+s.items.length:'Circa '+s.minutes+' minuti',li,'stage-state');
   btn(isDone(s.id)?'Rivedi':done?'Continua':'Comincia',()=>{stageId=s.id;since=Date.now();render();window.scrollTo(0,0);},li,'primary');
  }
  el('p',status,root,'save-status');

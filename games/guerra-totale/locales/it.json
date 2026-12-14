@@ -472,5 +472,19 @@
   "dilemma.donations.soldiers": "Ai soldati",
   "dilemma.donations.families": "Alle famiglie",
   "dilemma.desc.donations.soldiers": "Pacchi per il fronte.",
-  "dilemma.desc.donations.families": "Aiuto a chi è rimasto a casa."
+  "dilemma.desc.donations.families": "Aiuto a chi è rimasto a casa.",
+  "login.link": "Accedi",
+  "login.title": "Accedi",
+  "login.body": "Scrivi il tuo codice e il PIN che ti ha dato l’insegnante. Ritrovi la tua partita e il tuo percorso, anche da un altro computer.",
+  "login.alias": "Il tuo codice",
+  "login.pin": "PIN (8 caratteri)",
+  "login.go": "Entra",
+  "login.wait": "Controllo in corso…",
+  "login.error.login-failed": "Codice o PIN non corretti, oppure la classe è chiusa. Controlla e riprova.",
+  "login.error.generic": "Collegamento non riuscito. Controlla la rete e riprova.",
+  "login.hello": "Ciao {alias}. Dove vuoi andare?",
+  "login.play": "Gioca la simulazione",
+  "login.percorso": "Percorso dopo la partita",
+  "login.other": "Non sei tu? Accedi con un altro codice",
+  "join.login": "Hai un PIN? Accedi con codice e PIN"
 }

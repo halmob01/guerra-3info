@@ -355,3 +355,13 @@ header nav{align-items:center}
 .answer-text{white-space:pre-wrap;background:#fffdf6;padding:8px;border-inline-start:3px solid var(--blue)}
 .grade-form{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}.grade-form input{inline-size:6rem;min-height:40px}.grade-form textarea{flex:1 1 16rem}
 .boot-error{max-width:40rem;margin:2rem auto;padding:1rem 1.25rem;border:2px solid #b3261e;background:#fff}.boot-error pre{white-space:pre-wrap;font-size:.8rem}
+#login.head-link{color:inherit;font:600 .95rem var(--ui);text-decoration:none;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-inline-end:1px solid #e8dfc855}
+#login.head-link:hover{box-shadow:inset 0 -3px var(--red)}#login.head-link:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a#brand.brand-title{color:inherit;text-decoration:none}
+.login-hint{display:inline-block;margin-block-start:14px;color:var(--ink);font:600 1rem var(--ui)}
+.pin-field{letter-spacing:.2em;text-transform:uppercase;font-family:var(--ui)!important}
+.login-choices{display:grid;gap:12px;margin-block:16px}
+.login-choices a.button{display:flex;align-items:center;justify-content:center;min-height:52px;text-decoration:none;font:700 1.15rem var(--display);border:1px solid var(--ink);color:var(--ink);padding:12px}
+.login-choices a.button.primary{color:#fff;border-color:var(--red)}
+.link-button{border:0;text-decoration:underline;padding:8px 0}
+.card-pin{font:400 .8rem/1.35 var(--ui);margin:6px 0 0}.card-pin b{font-family:var(--ui);letter-spacing:.08em}td.pin{font-family:var(--ui);letter-spacing:.06em;white-space:nowrap}
