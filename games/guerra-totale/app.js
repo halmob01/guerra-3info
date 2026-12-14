@@ -4,7 +4,7 @@ import {board,plate,sceneState} from './board.js?v=rc12';
 import {start,current,available,preview,previewOrder,advance,summary,calendar,outlook,repeated,rulesOf} from './campaign.js?v=rc7';
 import {translator,applyLanguage} from '../../src/i18n/index.js';
 
-const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc13')).json()])));
+const dictionaries=Object.fromEntries(await Promise.all(['it','ar'].map(async l=>[l,await (await fetch('./locales/'+l+'.json?v=rc15')).json()])));
 const key='guerra-3info:replay:v3'+(classCode?':'+classCode:'');
 const root=document.querySelector('#game');
 const PROLOGUE=4;
